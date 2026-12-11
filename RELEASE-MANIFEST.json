@@ -1,0 +1,158 @@
+{
+  "name": "@local/yunwen-studio",
+  "version": "0.4.2",
+  "privateMaterialIncluded": false,
+  "fileCount": 30,
+  "files": [
+    {
+      "path": "client.js",
+      "bytes": 72025,
+      "sha256": "baf1f925db94cfaabe2fce460e8085d83ba2a7922d0746f8bf582ed418fed82d"
+    },
+    {
+      "path": "cordis.patch.yml",
+      "bytes": 86,
+      "sha256": "ca8df0d5321230f95ddede6b525cf99152ca70f0f1b69374e7dcf2cf9a965907"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "bytes": 4859,
+      "sha256": "ea6cad52b4a5b3586a60442cb9e604bf291b3ca73c2df26e01b56d5a301a3a47"
+    },
+    {
+      "path": "docs/DETAIL.md",
+      "bytes": 148,
+      "sha256": "a65c6b78ffb386ede248ad7babb499f4f1b2a2aa2039a0946cce0342fc7c5e69"
+    },
+    {
+      "path": "docs/HOST-API.md",
+      "bytes": 18677,
+      "sha256": "1989f503940dbd6904ac0d40b29f64ac7ca417aaa8633e2ce856ac5bdaae860e"
+    },
+    {
+      "path": "docs/preview.svg",
+      "bytes": 943,
+      "sha256": "5e6d9736ebd123c6b5c2edfdf0756d4790ab9bdb0ebbef51993f73be4b88ae2d"
+    },
+    {
+      "path": "docs/VERIFICATION.md",
+      "bytes": 10975,
+      "sha256": "b11d45f86956d03f85969699145761f07bbb0b3a2f7dcb4116172744ae4d7c88"
+    },
+    {
+      "path": "icon.svg",
+      "bytes": 345,
+      "sha256": "b0dd3d9988f9eefd02b9a435c30ed284d22bb3b659960fd068b038e35d1d0ea1"
+    },
+    {
+      "path": "index.js",
+      "bytes": 4840,
+      "sha256": "daa3a2b0f658dc3d782a2265cc08ca7bf28a4767071a1f59ffb9cc95881886a3"
+    },
+    {
+      "path": "lib/design-guidance.js",
+      "bytes": 8415,
+      "sha256": "9ce95b1ab555d902a1fe5d55e87934d9218148ca4f068d812631ce50d19f61c1"
+    },
+    {
+      "path": "lib/self-test.js",
+      "bytes": 29054,
+      "sha256": "a3ac3915fd7d11ba9d704e9bf5db02b72708f75bf67079f17cd5236afdf52694"
+    },
+    {
+      "path": "lib/service.js",
+      "bytes": 59985,
+      "sha256": "0117af0e88693d0320ce0beb5b7ae6742b857dd61e84c0077720435b0717fc2e"
+    },
+    {
+      "path": "lib/worker.js",
+      "bytes": 2926,
+      "sha256": "77a7cb5e15b4a89ee9a93a2354391daa12d64aedd4fa7d974a1588b476e61f06"
+    },
+    {
+      "path": "lib/writing-audit.js",
+      "bytes": 24099,
+      "sha256": "6458bb5099b74a8944383c33abf87a4c08e1a1ba23f020627810625940db0887"
+    },
+    {
+      "path": "locale/en.json",
+      "bytes": 3840,
+      "sha256": "52f41144ce41bd58a2d0b618291be64314dd6bf70001531b0a144728fb5a7ebe"
+    },
+    {
+      "path": "locale/zh.json",
+      "bytes": 3037,
+      "sha256": "db2998a393ba5274670333ad557a056d7984cb50a6f988b978ac5f0c1cd74eb7"
+    },
+    {
+      "path": "native/bin/core.exe",
+      "bytes": 1189902,
+      "sha256": "d477993c2378821b6d2cc9f9ab15834cd53df32bdb891b744dcc99aa68bead7f"
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "bytes": 344,
+      "sha256": "9969229f4a27b1a32c7e30ccb8c633c25d9ee769fb19d953e85927c00ed7f518"
+    },
+    {
+      "path": "native/core.cpp",
+      "bytes": 2379,
+      "sha256": "ce2933bb91d2551837eade4c9c579edf9340d9665df872f0ab008be89acb9cd8"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1043,
+      "sha256": "45f579b26086bcfd2d11ea5936916c7b3303866963312dfc173a13fb31ef71ed"
+    },
+    {
+      "path": "python/API.md",
+      "bytes": 7437,
+      "sha256": "22777d5b1509060d0e2475ef6889326c53b62f2babe22d4c95b38e0779d9ea1b"
+    },
+    {
+      "path": "python/deck_engine.py",
+      "bytes": 26940,
+      "sha256": "7c96a5efa77505dce3c6d33d86ae2f2e09550819849fe86ade418bba1f69cb3f"
+    },
+    {
+      "path": "python/importer.py",
+      "bytes": 3788,
+      "sha256": "f2242418a74dc3e7c2c2e1419176ab73cae03fde038207aa1d05363a2a71a7a8"
+    },
+    {
+      "path": "python/text_engine.py",
+      "bytes": 9918,
+      "sha256": "e89f3c97d4bfe4f917d7a2188576576bc7665df79537b2a1da4ee5b1f1356e18"
+    },
+    {
+      "path": "python/worker.py",
+      "bytes": 4256,
+      "sha256": "9ee318bc5028431af12bd969cfb3855b050edd02d75217271650d21ab64154b4"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9334,
+      "sha256": "ae3e68ebee388e27f9e2d793fec1ad3cab6f0a92cc9af626131d6010392f10c7"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 60,
+      "sha256": "1ab5065cdbc4b77e5e4ab9df1f8adf38735aefccd66bb92bd517afd45413f301"
+    },
+    {
+      "path": "resources/reference-style.json",
+      "bytes": 2405,
+      "sha256": "3e424b79534d27a423f8a417e1a3164e22fa7bf42684369b024f2e94e3b08d81"
+    },
+    {
+      "path": "scripts/release.py",
+      "bytes": 3710,
+      "sha256": "372e15d1b6b7b5c905a861db97d64312c56d75d09c16397eb58834c8874659c9"
+    },
+    {
+      "path": "skills/yunwen-studio/SKILL.md",
+      "bytes": 25457,
+      "sha256": "c805269eca5289455194cac8ffef1a56989f0e7c5cf23f88b8c83b6fb7f3bfb1"
+    }
+  ]
+}

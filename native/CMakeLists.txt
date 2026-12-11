@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.18)
+project(yunwen_core LANGUAGES CXX)
+add_executable(core core.cpp)
+target_compile_features(core PRIVATE cxx_std_17)
+if(MINGW)
+  target_link_options(core PRIVATE -static -static-libgcc -static-libstdc++)
+endif()
+set_target_properties(core PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin")

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "clear-chinese",
+  "name": "清楚自然的中文表达",
+  "version": "0.1.0",
+  "status": "public-defaults",
+  "provenance": "插件内置的通用中文编辑建议；不含个人资料、原稿或摘录。",
+  "rules": [
+    {
+      "id": "topic-headings",
+      "text": "标题直接指出本节主题；只有确实需要提出问题时才使用问句。",
+      "appliesTo": [
+        "article",
+        "report"
+      ]
+    },
+    {
+      "id": "complete-verbs",
+      "text": "动作表达使用完整、自然的动词，不为了短句压缩成生硬简称。",
+      "appliesTo": [
+        "all"
+      ]
+    },
+    {
+      "id": "meaningful-links",
+      "text": "按真实的因果、条件、先后或并列关系组织句子；不要把时间先后写成因果。",
+      "appliesTo": [
+        "all"
+      ]
+    },
+    {
+      "id": "keep-detail",
+      "text": "保留解释问题所需的具体行为、例子、数字、代码和技术关系。",
+      "appliesTo": [
+        "all"
+      ]
+    },
+    {
+      "id": "preserve-certainty",
+      "text": "已观察到的事实、可能性、偏好和计划分别表述，修改时保持原有确定程度。",
+      "appliesTo": [
+        "all"
+      ]
+    },
+    {
+      "id": "real-voice",
+      "text": "保留作者真实的口语、情绪与态度，不凭空增加经历，也不自动削弱表达力度。",
+      "appliesTo": [
+        "all"
+      ]
+    },
+    {
+      "id": "remove-empty-tail",
+      "text": "删去只重复前文价值或效果的附加评语；必要的解释和条件要保留。",
+      "appliesTo": [
+        "all"
+      ]
+    },
+    {
+      "id": "flexible-rhythm",
+      "text": "句长服从信息关系；有关联的分句可以衔接，不机械拆句或合句。",
+      "appliesTo": [
+        "all"
+      ]
+    },
+    {
+      "id": "no-mechanical-ban",
+      "text": "词语和句式提示需要结合上下文判断，不把通用建议变成机械禁词表。",
+      "appliesTo": [
+        "all"
+      ]
+    },
+    {
+      "id": "format-review",
+      "text": "改写后复核标题层级、列表空行、代码块和链接，避免删除引导句时破坏结构。",
+      "appliesTo": [
+        "all"
+      ]
+    }
+  ],
+  "acceptance": "机器检查只提供证据，不代表作者认可、事实核验或读者评价。",
+  "privateMaterialIncluded": false
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "云文工作室",
+    "description": "在任意 DSH 会话直接说“使用云文/云纹工作室插件改稿[文件]”或“按要求生成 PPTX”，当前会话模型就会先读取共享规则和实际素材，再调用工具保存与导出。改稿前读取个人语气、表达库和用户参考稿；缺少时记未读取，模板不是作者样本。按文体改稿：auto 技术正文用 faithful，其余用 flexible，可调侧重、意象、结构与排版；技术信息、证据、条件、真实引语与经历始终保护。直接调用当前会话模型，不向自身排队；UI 可选工作会话投递任务。\n\n支持文章、逐页改稿、版本撤销、HTML/PPTX 导出。红删绿增并排对照；只读机器审计与模型语义审读分开。保存 original/content 后 analyze，核对实际返回的 writingAudit 引用，每轮修两三类问题并复查，交付旧句到新句、理由和未决项。零词表命中不代表自然，不给 AI 来源百分比。仅要求插件审计时，不改真实稿件或个人规则。“表达检查”内“检查当前草稿”“刷新审读记录”严格只读；“保存并交给会话审读”先保存项目，再投递明确选择的会话，queued 仅表示排队。当前聊天直接 update writingReview 回写实际审读：携带内容/原稿哈希、资料身份/版本、source/genre、rewritePolicy（auto/faithful/flexible）、protectedText（一行一句的当前非代码正文原句），以及含规则、引文、UTF-16 位置、结论、理由和可选建议新句 suggestion 的 checks，不向自身 generate。reviewed 仅为模型自述，非通过；原文、正文、标题、规则、改写尺度或关键原句变化即 stale。只记录实际检查及未决项。旧 analyze({id}) 检查原稿；当前稿须显式 source:current。审读回写只含元数据，需现存项目、整数 expectedVersion 和非空 checks，禁止混入正文或标题，不改变项目正文、历史、版本或更新时间。model-self-report 的 partial/checklist-covered 表示清单覆盖，不代表整篇通过；绑定内容完全相同的 draft/current 可共享记录。模板 HTML 在插件窗口内预览，PPTX 用系统默认程序打开。所有会话和项目共用 settings.activeProfileId 对应的当前写作资料；保存完整规则立即生效，版本冲突先重新读取，保留最近 50 份历史。现有 UI 命令连接需至少一个主会话并自动借用，不是聊天工具调用前提；跨会话更新后面板可能需要刷新。\n\n原稿、项目、模板和写作资料保存在本机独立目录，公开安装包不包含私人数据。Python 3.11+、python-pptx、Pillow 和 python-docx 用于文件处理与导出运行环境，可在设置中检查依赖。\n\n复杂 HTML 需要重新编排，字体替换、栅格化和未支持的效果会写入导出报告，实际版式和动画仍需在 PowerPoint 或 WPS 中检查。",
+    "detail": "docs/DETAIL.md"
+  }
+}
