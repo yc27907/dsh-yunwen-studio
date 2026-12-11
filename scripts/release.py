@@ -45,8 +45,8 @@ def release(root, destination, forbidden=()):
     destination = destination.resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as archive:
-        for _, name, data in entries: archive.writestr('yunwen-studio/' + name, data)
-        archive.writestr('yunwen-studio/RELEASE-MANIFEST.json', json.dumps(report, ensure_ascii=False, indent=2))
+        for _, name, data in entries: archive.writestr(manifest['name'] + '/' + name, data)
+        archive.writestr(manifest['name'] + '/RELEASE-MANIFEST.json', json.dumps(report, ensure_ascii=False, indent=2))
     with zipfile.ZipFile(destination) as archive:
         bad = archive.testzip()
         if bad: raise ValueError('zip CRC failed: ' + bad)

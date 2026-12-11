@@ -1,18 +1,18 @@
 {
-  "name": "@local/yunwen-studio",
-  "version": "0.4.2",
+  "name": "dsh-yunwen-studio",
+  "version": "0.4.3",
   "privateMaterialIncluded": false,
   "fileCount": 30,
   "files": [
     {
       "path": "client.js",
-      "bytes": 72025,
-      "sha256": "baf1f925db94cfaabe2fce460e8085d83ba2a7922d0746f8bf582ed418fed82d"
+      "bytes": 72022,
+      "sha256": "21ea05dc70eae1e0b640a8904573aeb7bf54725e9e4a3b17e55ab01f9b1591d8"
     },
     {
       "path": "cordis.patch.yml",
-      "bytes": 86,
-      "sha256": "ca8df0d5321230f95ddede6b525cf99152ca70f0f1b69374e7dcf2cf9a965907"
+      "bytes": 87,
+      "sha256": "938dcdc672010e206bcdc4d8f82f660fb4ba594e5b4778b021aec52da2632978"
     },
     {
       "path": "docs/DESIGN.md",
@@ -46,8 +46,8 @@
     },
     {
       "path": "index.js",
-      "bytes": 4840,
-      "sha256": "daa3a2b0f658dc3d782a2265cc08ca7bf28a4767071a1f59ffb9cc95881886a3"
+      "bytes": 4844,
+      "sha256": "a5da4029591b90da5ce084c4b733dd9457b79087e1e8b3f91b4f0fdc2fce8cef"
     },
     {
       "path": "lib/design-guidance.js",
@@ -101,8 +101,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 1043,
-      "sha256": "45f579b26086bcfd2d11ea5936916c7b3303866963312dfc173a13fb31ef71ed"
+      "bytes": 1040,
+      "sha256": "5fa5aadda04becb5990058200919aef159dc0dd7dfcf599331d89d0ad503c5ca"
     },
     {
       "path": "python/API.md",
@@ -131,8 +131,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 9334,
-      "sha256": "ae3e68ebee388e27f9e2d793fec1ad3cab6f0a92cc9af626131d6010392f10c7"
+      "bytes": 3871,
+      "sha256": "97895b5405213cf721c03d526c745a961c1a5265f3709cd0542922f0e1378ecb"
     },
     {
       "path": "requirements.txt",
@@ -146,8 +146,8 @@
     },
     {
       "path": "scripts/release.py",
-      "bytes": 3710,
-      "sha256": "372e15d1b6b7b5c905a861db97d64312c56d75d09c16397eb58834c8874659c9"
+      "bytes": 3722,
+      "sha256": "7589a091692e469088f2836255f2765e0d5748c962b10d14626591b63d787e4f"
     },
     {
       "path": "skills/yunwen-studio/SKILL.md",

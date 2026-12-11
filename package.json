@@ -1,6 +1,6 @@
 {
-  "name": "@local/yunwen-studio",
-  "version": "0.4.2",
+  "name": "dsh-yunwen-studio",
+  "version": "0.4.3",
   "private": true,
   "type": "module",
   "description": "修改文章、编辑演示稿，导出 HTML 和可编辑 PPTX。",

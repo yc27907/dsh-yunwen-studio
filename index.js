@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { StudioService, PACKAGE_DIR } from './lib/service.js'
 
-export const name = 'yunwen-studio'
+export const name = 'dsh-yunwen-studio'
 export const inject = ['commands', 'tools', 'skills']
 const ACTIONS = ['bootstrap','health','list','get','save','update','undo','versions','diff','export_html','export_pptx','validate_pptx','analyze','profiles','save_style','settings','learning','extract_style','save_learning_candidate','create_learning_candidate','templates','template_get','template_preview','template_instantiate','apply_template']
 

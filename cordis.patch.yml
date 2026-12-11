@@ -1,4 +1,4 @@
 - insert:
-    - id: yunwen-studio
-      name: '@local/yunwen-studio'
+    - id: dsh-yunwen-studio
+      name: 'dsh-yunwen-studio'
       config: {}

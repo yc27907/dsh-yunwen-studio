@@ -1,6 +1,6 @@
 /* Yunwen Studio client. No build-time or Harness UI dependencies. */
 window.__ModuleLoader__.load({
-  id: '@local/yunwen-studio',
+  id: 'dsh-yunwen-studio',
   factory(require) {
     'use strict';
     const React = require('react');
