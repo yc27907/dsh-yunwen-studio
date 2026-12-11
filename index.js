@@ -11,6 +11,9 @@ export async function apply(ctx, config = {}) {
   const skillPath = join(PACKAGE_DIR, 'skills', 'yunwen-studio', 'SKILL.md')
   const skillContent = (await readFile(skillPath, 'utf8')).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
   ctx.effect(() => ctx.skills.register({ name: 'yunwen-studio', description: '在云文工作室润色原创文章、逐页编辑演示稿并导出可编辑 PPTX，使用当前会话工具保存项目。', source: 'bundled', path: skillPath, resourceBase: { kind: 'directory', path: join(PACKAGE_DIR, 'skills', 'yunwen-studio') }, content: skillContent }), 'yunwen-studio: original bundled skill')
+  const humanizerPath = join(PACKAGE_DIR, 'skills', 'dsh-yunwen-humanizer', 'SKILL.md')
+  const humanizerContent = (await readFile(humanizerPath, 'utf8')).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
+  ctx.effect(() => ctx.skills.register({ name: 'dsh-yunwen-humanizer', description: '润色中文文章、技术文档和口播稿，减少空话与机械表达，保留事实、引用和作者声音。', source: 'bundled', path: humanizerPath, resourceBase: { kind: 'directory', path: join(PACKAGE_DIR, 'skills', 'dsh-yunwen-humanizer') }, content: humanizerContent }), 'dsh-yunwen-studio: public editing skill')
   ctx.effect(() => ctx.commands.register({
     name: 'yunwen-studio', description: '云文工作室：项目、原创文本、演示文稿与个人风格资料',
     input: { hint: '{"action":"bootstrap","payload":{}}' }, recordInput: false,

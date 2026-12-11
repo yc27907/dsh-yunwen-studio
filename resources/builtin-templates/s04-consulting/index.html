@@ -1,0 +1,668 @@
+<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>商务咨询 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --navy: #0B2545; --navy-2: #13315C; --steel: #8DA9C4; --tint: #EEF2F7; --rule: #C9D3DE;
+  --text-2: #4A5D75; --orange: #E07A1F; --white: #FFFFFF;
+  --f: "Segoe UI", "Arial", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --fs-title: 40px; --fs-body: 24px; --fs-label: 18px; --fs-note: 14px;
+}
+.slide { background: var(--white); color: var(--navy); font-family: var(--f); font-variant-numeric: tabular-nums lining-nums; }
+.abs { position: absolute; }
+b, strong { font-weight: 700; }
+
+
+.slide.is-active .fi { animation: fi 420ms ease-out both; }
+@keyframes fi { from { opacity: 0; } }
+.d1 { animation-delay: 100ms !important; } .d2 { animation-delay: 200ms !important; }
+.d3 { animation-delay: 300ms !important; } .d4 { animation-delay: 400ms !important; }
+.d5 { animation-delay: 500ms !important; } .d6 { animation-delay: 600ms !important; }
+
+
+.trk { left: 96px; top: 72px; display: flex; gap: 0; font: 400 var(--fs-label)/1 var(--f); }
+.trk span { color: var(--steel); padding: 0 0 10px; margin-right: 32px; border-bottom: 3px solid transparent; }
+.trk span.on { color: var(--navy); font-weight: 700; border-bottom-color: var(--navy); }
+.conf { right: 96px; top: 74px; font: 400 var(--fs-note)/1 var(--f); color: var(--text-2); letter-spacing: .04em; }
+.at { left: 96px; top: 128px; width: 1728px; font: 700 var(--fs-title)/1.35 var(--f); color: var(--navy); letter-spacing: -.005em; }
+.at-rule { left: 96px; top: 256px; width: 1728px; height: 1px; background: var(--navy); }
+.ft-rule { left: 96px; top: 960px; width: 1728px; height: 1px; background: var(--rule); }
+.src { left: 96px; top: 976px; width: 1440px; font: 400 var(--fs-note)/1.5 var(--f); color: var(--text-2); }
+.pg { right: 96px; top: 976px; font: 400 var(--fs-note)/1.5 var(--f); color: var(--text-2); }
+.pg b { color: var(--navy); margin-left: 12px; }
+.lbl { font: 400 var(--fs-label)/1.4 var(--f); }
+.body { font: 400 var(--fs-body)/1.5 var(--f); }
+.big { font: 700 var(--fs-title)/1 var(--f); letter-spacing: -.01em; }
+.o { color: var(--orange); }
+svg text { font-family: var(--f); }
+.t18 { font-size: 18px; } .t24 { font-size: 24px; }
+
+
+.s1 .logo { left: 96px; top: 72px; display: flex; align-items: center; gap: 16px; }
+.s1 .logo i { width: 24px; height: 24px; background: var(--navy); display: block; position: relative; }
+.s1 .logo i::after { content: ""; position: absolute; right: 0; top: 0; width: 8px; height: 8px; background: var(--orange); }
+.s1 .logo b { font: 700 18px/1 var(--f); }
+.s1 .logo span { font: 400 14px/1 var(--f); letter-spacing: .2em; color: var(--text-2); }
+.s1 .kick { left: 96px; top: 328px; font: 700 18px/1 var(--f); color: var(--orange); letter-spacing: .08em; }
+.s1 .title { left: 92px; top: 376px; width: 1100px; font: 700 64px/1.22 var(--f); letter-spacing: -.01em; }
+.s1 .sub { left: 96px; top: 568px; width: 1000px; font: 400 28px/1.5 var(--f); color: var(--navy-2); }
+.s1 .meta-rule { left: 96px; top: 896px; width: 1022px; height: 1px; background: var(--navy); }
+.s1 .meta { left: 96px; top: 920px; font: 700 18px/1.4 var(--f); }
+.s1 .legal { left: 96px; top: 976px; width: 1000px; font: 400 14px/1.5 var(--f); color: var(--text-2); }
+.s1 .panel { left: 1264px; top: 0; width: 656px; height: 1080px; background: var(--navy); }
+.s1 .panel svg { position: absolute; left: 0; top: 0; }
+
+
+.s2 .row { left: 96px; width: 1728px; height: 200px; border-top: 1px solid var(--rule); }
+.s2 .row:first-of-type { border-top-color: var(--navy); }
+.s2 .no { left: 0; top: 32px; width: 56px; height: 56px; background: var(--navy); color: var(--white);
+  font: 700 24px/56px var(--f); text-align: center; }
+.s2 .hl { left: 98px; top: 32px; width: 1120px; font: 700 24px/1.5 var(--f); }
+.s2 .dt { left: 98px; top: 80px; width: 1120px; font: 400 24px/1.5 var(--f); color: var(--text-2); }
+.s2 .kp { left: 1314px; top: 32px; width: 414px; border-left: 1px solid var(--rule); padding-left: 32px; height: 136px; }
+.s2 .kp .big { display: block; margin-top: 4px; }
+.s2 .kp .lbl { display: block; margin-top: 16px; color: var(--text-2); }
+.s2 .kp .ref { display: block; margin-top: 8px; font: 400 14px/1.4 var(--f); color: var(--steel); letter-spacing: .04em; }
+
+
+.s3 .chart { left: 96px; top: 304px; }
+.s3 .side { left: 1410px; top: 304px; width: 414px; height: 632px; border-top: 3px solid var(--navy); padding-top: 24px; }
+.s3 .side h4 { font: 700 18px/1 var(--f); letter-spacing: .06em; color: var(--navy); margin-bottom: 32px; }
+.s3 .ins { margin-bottom: 36px; padding-bottom: 32px; border-bottom: 1px solid var(--rule); }
+.s3 .ins:last-child { border-bottom: 0; }
+.s3 .ins .big { display: block; margin-bottom: 12px; }
+.s3 .ins .body { color: var(--text-2); }
+
+
+.s4 .chart { left: 96px; top: 280px; }
+
+
+.s5 .chart { left: 96px; top: 296px; }
+.s5 .tbl { left: 1118px; top: 304px; width: 706px; }
+.s5 .th { display: grid; grid-template-columns: 352px 110px 112px 132px; height: 48px; align-items: end; padding-bottom: 12px;
+  border-bottom: 2px solid var(--navy); font: 400 18px/1.2 var(--f); color: var(--text-2); }
+.s5 .th span:not(:first-child), .s5 .tr .v { text-align: right; }
+.s5 .tr { display: grid; grid-template-columns: 352px 110px 112px 132px; height: 128px; align-items: start; padding-top: 20px;
+  border-bottom: 1px solid var(--rule); position: relative; }
+.s5 .tr .nm { font: 700 24px/1.3 var(--f); display: flex; align-items: center; gap: 12px; }
+.s5 .tr .nm i { width: 14px; height: 14px; display: block; flex: none; }
+.s5 .tr .ac { font: 400 18px/1.45 var(--f); color: var(--text-2); margin-top: 8px; padding-left: 26px; width: 330px; }
+.s5 .tr .v { font: 400 24px/1.3 var(--f); }
+.s5 .tr.hot::before { content: ""; position: absolute; left: -24px; top: 20px; width: 4px; height: 88px; background: var(--orange); }
+.s5 .tr.tot { height: 64px; border-bottom: 0; padding-top: 18px; }
+.s5 .tr.tot .nm, .s5 .tr.tot .v { font-weight: 700; }
+
+
+.s6 .tbl { left: 96px; top: 304px; width: 1728px; }
+.s6 .hi { left: 1410px; top: 296px; width: 414px; height: 656px; background: var(--tint); }
+.s6 .tag { left: 1410px; top: 264px; height: 32px; padding: 0 16px; background: var(--orange); color: var(--white);
+  font: 700 18px/32px var(--f); letter-spacing: .04em; }
+.s6 .r { position: absolute; left: 0; width: 1728px; display: grid; grid-template-columns: 438px 438px 438px 414px; align-items: center; }
+.s6 .r > div { padding-left: 24px; }
+.s6 .r > div:first-child { padding-left: 0; }
+.s6 .hd { top: 0; height: 104px; border-bottom: 2px solid var(--navy); align-items: start; padding-top: 16px; }
+.s6 .hd b { display: block; font: 700 24px/1.4 var(--f); }
+.s6 .hd span { display: block; font: 400 18px/1.45 var(--f); color: var(--text-2); margin-top: 6px; }
+.s6 .hd .k { font: 400 18px/1.4 var(--f); color: var(--text-2); }
+.s6 .rw { height: 64px; border-bottom: 1px solid var(--rule); font: 400 24px/1 var(--f); }
+.s6 .rw > div:first-child { font: 400 18px/1.3 var(--f); color: var(--navy); }
+.s6 .rw .best { font-weight: 700; }
+.s6 .rw small { font-size: 18px; color: var(--text-2); margin-left: 8px; font-weight: 400; }
+.s6 .rw svg { vertical-align: -4px; margin-right: 12px; }
+.s6 .cmt { top: 552px; height: 96px; border-bottom: 0; align-items: start; padding-top: 20px; font: 400 18px/1.45 var(--f); color: var(--text-2); }
+.s6 .cmt > div:first-child { font-weight: 700; }
+.s6 .cmt .rec { color: var(--navy); font-weight: 700; }
+
+
+.s7 .g { left: 96px; top: 296px; }
+</style>
+<meta name="description" content="商务咨询：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="abs logo fi"><i></i><b>示例咨询</b><span>EXAMPLE &amp; PARTNERS</span></div>
+  <div class="abs kick fi d1">战略研讨会 · 公开示例</div>
+  <h1 class="abs title fi d1">示例零售 2025–2027<br>利润改善方案</h1>
+  <p class="abs sub fi d2">以渠道重构与门店网络优化，三年内将 EBITDA 由 4.2 亿元提升至 7.2 亿元</p>
+  <div class="abs meta-rule fi d3"></div>
+  <div class="abs meta fi d3">上海 · 2025 年 1 月 16 日</div>
+  <div class="abs legal fi d3">本文件为公开排版示例，单位、经营数据与实施方案仅用于演示</div>
+  <div class="abs panel fi" data-bleed>
+    <svg width="656" height="1080" viewBox="0 0 656 1080">
+      <defs>
+        <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#8DA9C4" opacity=".28"/></pattern>
+      </defs>
+      <rect x="0" y="0" width="656" height="1080" fill="url(#dots)"/>
+
+      <g stroke="#13315C" stroke-width="1">
+        <line x1="72" y1="312" x2="584" y2="312"/><line x1="72" y1="456" x2="584" y2="456"/>
+        <line x1="72" y1="600" x2="584" y2="600"/><line x1="72" y1="744" x2="584" y2="744"/>
+      </g>
+
+      <g>
+        <rect x="72"  y="704" width="56" height="184" fill="#13315C"/>
+        <rect x="160" y="672" width="56" height="216" fill="#13315C"/>
+        <rect x="248" y="616" width="56" height="272" fill="#13315C"/>
+        <rect x="336" y="544" width="56" height="344" fill="#1D4170"/>
+        <rect x="424" y="456" width="56" height="432" fill="#3D6390"/>
+        <rect x="512" y="352" width="56" height="536" fill="#8DA9C4"/>
+      </g>
+      <line x1="72" y1="888" x2="584" y2="888" stroke="#8DA9C4" stroke-width="2"/>
+      <polyline points="100,672 188,640 276,584 364,504 452,408 540,296" fill="none" stroke="#E07A1F" stroke-width="3"/>
+      <circle cx="540" cy="296" r="7" fill="#E07A1F"/>
+      <text x="540" y="264" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">7.2</text>
+      <text x="100" y="928" text-anchor="middle" fill="#8DA9C4" font-size="14" letter-spacing="1">2024A</text>
+      <text x="540" y="928" text-anchor="middle" fill="#8DA9C4" font-size="14" letter-spacing="1">2027E</text>
+      <text x="72" y="120" fill="#8DA9C4" font-size="14" letter-spacing="3">EBITDA · 亿元</text>
+    </svg>
+  </div>
+</section>
+
+
+<section class="slide s2">
+  <div class="abs trk fi"><span class="on">执行摘要</span><span>渠道诊断</span><span>利润桥</span><span>门店网络</span><span>到家模式</span><span>实施路径</span></div>
+  <div class="abs conf fi">公开示例稿 · 数据仅作演示</div>
+  <h2 class="abs at fi d1">示例零售需从“开店扩张”转向“渠道与门店结构优化”，三年可将 EBITDA 提升 71%</h2>
+  <div class="abs at-rule fi d1"></div>
+
+  <div class="abs row fi d2" style="top:304px">
+    <div class="abs no">1</div>
+    <div class="abs hl">渠道：增长全部来自到家与会员店，传统门店收入年均下滑 3.2%</div>
+    <div class="abs dt">2020–2025E 新渠道增收 111 亿元，抵消门店下滑 27 亿元；但到家订单毛利率比门店低 4.1 个百分点，渠道迁移正在稀释利润</div>
+    <div class="abs kp"><span class="big">44%</span><span class="lbl">2025E 新渠道收入占比</span><span class="ref">→ 详见第 3 页</span></div>
+  </div>
+  <div class="abs row fi d3" style="top:520px">
+    <div class="abs no">2</div>
+    <div class="abs hl">门店：57 家低潜亏损门店应在 18 个月内退出，可释放 0.9 亿元 EBITDA</div>
+    <div class="abs dt">另有 138 家位于高潜商圈但单店利润率低于集团均值，建议改造为“社区店 + 前置仓”，单店投入约 180 万元</div>
+    <div class="abs kp"><span class="big"><span class="o">57</span> 家</span><span class="lbl">建议关停 41 家、转让 16 家</span><span class="ref">→ 详见第 5 页</span></div>
+  </div>
+  <div class="abs row fi d4" style="top:736px">
+    <div class="abs no">3</div>
+    <div class="abs hl">利润：四项举措贡献 4.2 亿元，扣除成本上涨后 2027 年 EBITDA 达 7.2 亿元</div>
+    <div class="abs dt">品类结构与集中采购合计 2.7 亿元，确定性最高；到家业务采用“平台合作 + 自建前置仓”混合模式，资本开支 3.1 亿元</div>
+    <div class="abs kp"><span class="big">7.2 亿元</span><span class="lbl">2027E EBITDA（2024A：4.2 亿元）</span><span class="ref">→ 详见第 4、6 页</span></div>
+  </div>
+
+  <div class="abs ft-rule"></div>
+  <div class="abs src">来源：示例零售 2020–2024 年经审计财务报表及管理账；门店 P&amp;L（412 家）；示例咨询分析</div>
+  <div class="abs pg">示例零售 · 利润改善方案<b>2</b></div>
+</section>
+
+
+<section class="slide s3">
+  <div class="abs trk fi"><span>执行摘要</span><span class="on">渠道诊断</span><span>利润桥</span><span>门店网络</span><span>到家模式</span><span>实施路径</span></div>
+  <div class="abs conf fi">公开示例稿 · 数据仅作演示</div>
+  <h2 class="abs at fi d1">到家与会员店贡献了 2020 年以来的全部净增长，传统门店收入年均下滑 3.2%</h2>
+  <div class="abs at-rule fi d1"></div>
+
+  <svg class="abs chart fi d2" width="1290" height="640" viewBox="0 0 1290 640">
+
+    <g font-size="18" fill="#0B2545">
+      <text x="0" y="18" font-weight="700">示例零售分渠道收入</text>
+      <text x="172" y="18" fill="#4A5D75">亿元</text>
+      <rect x="300" y="3" width="16" height="16" fill="#0B2545"/><text x="326" y="18">传统门店</text>
+      <rect x="430" y="3" width="16" height="16" fill="#8DA9C4"/><text x="456" y="18">到家（自营 + 平台）</text>
+      <rect x="642" y="3" width="16" height="16" fill="#C9D7E4"/><text x="668" y="18">会员店</text>
+    </g>
+
+    <g>
+      <rect x="40"  y="254.2" width="112" height="345.8" fill="#0B2545"/>
+      <rect x="40"  y="231.4" width="112" height="22.8"  fill="#8DA9C4"/>
+      <rect x="220" y="261.8" width="112" height="338.2" fill="#0B2545"/>
+      <rect x="220" y="216.2" width="112" height="45.6"  fill="#8DA9C4"/>
+      <rect x="220" y="204.8" width="112" height="11.4"  fill="#C9D7E4"/>
+      <rect x="400" y="275.1" width="112" height="324.9" fill="#0B2545"/>
+      <rect x="400" y="202.9" width="112" height="72.2"  fill="#8DA9C4"/>
+      <rect x="400" y="176.3" width="112" height="26.6"  fill="#C9D7E4"/>
+      <rect x="580" y="284.6" width="112" height="315.4" fill="#0B2545"/>
+      <rect x="580" y="185.8" width="112" height="98.8"  fill="#8DA9C4"/>
+      <rect x="580" y="138.3" width="112" height="47.5"  fill="#C9D7E4"/>
+      <rect x="760" y="296"   width="112" height="304"   fill="#0B2545"/>
+      <rect x="760" y="176.3" width="112" height="119.7" fill="#8DA9C4"/>
+      <rect x="760" y="106"   width="112" height="70.3"  fill="#C9D7E4"/>
+      <rect x="940" y="305.5" width="112" height="294.5" fill="#0B2545"/>
+      <rect x="940" y="164.9" width="112" height="140.6" fill="#8DA9C4"/>
+      <rect x="940" y="71.8"  width="112" height="93.1"  fill="#C9D7E4"/>
+    </g>
+    <line x1="0" y1="600" x2="1080" y2="600" stroke="#0B2545" stroke-width="2"/>
+    <g font-size="18" fill="#FFFFFF" text-anchor="middle">
+      <text x="96" y="433">182</text><text x="276" y="437">178</text><text x="456" y="444">171</text>
+      <text x="636" y="448">166</text><text x="816" y="454">160</text><text x="996" y="459">155</text>
+    </g>
+    <g font-size="18" fill="#0B2545" text-anchor="middle">
+      <text x="276" y="245">24</text><text x="456" y="245">38</text><text x="636" y="241">52</text>
+      <text x="816" y="242">63</text><text x="996" y="241">74</text>
+      <text x="636" y="168">25</text><text x="816" y="147">37</text><text x="996" y="124">49</text>
+    </g>
+    <g font-size="18" fill="#4A5D75">
+      <text x="160" y="248">12</text><text x="340" y="216">6</text><text x="520" y="195">14</text>
+    </g>
+    <g font-size="24" font-weight="700" fill="#0B2545" text-anchor="middle">
+      <text x="96" y="217">194</text><text x="276" y="191">208</text><text x="456" y="162">223</text>
+      <text x="636" y="124">243</text><text x="816" y="92">260</text><text x="996" y="58">278</text>
+    </g>
+    <g font-size="18" fill="#0B2545" text-anchor="middle">
+      <text x="96" y="632">2020</text><text x="276" y="632">2021</text><text x="456" y="632">2022</text>
+      <text x="636" y="632">2023</text><text x="816" y="632">2024</text><text x="996" y="632">2025E</text>
+    </g>
+
+    <line x1="1112" y1="40" x2="1112" y2="600" stroke="#C9D3DE" stroke-width="1"/>
+    <text x="1136" y="18" font-size="18" fill="#4A5D75">CAGR 20–25E</text>
+    <g stroke="#8DA9C4" stroke-width="1" stroke-dasharray="3 4">
+      <line x1="1060" y1="50" x2="1128" y2="50"/>
+      <line x1="1060" y1="124" x2="1128" y2="124"/>
+      <line x1="1060" y1="241" x2="1128" y2="241"/>
+      <line x1="1060" y1="459" x2="1128" y2="459"/>
+    </g>
+    <g font-size="24">
+      <text x="1136" y="58" font-weight="700" fill="#0B2545">+7.5%</text>
+      <text x="1136" y="132" fill="#0B2545">+69%¹</text>
+      <text x="1136" y="249" fill="#0B2545">+43.9%</text>
+      <text x="1136" y="467" font-weight="700" fill="#E07A1F">−3.2%</text>
+    </g>
+  </svg>
+
+  <div class="abs side fi d3">
+    <h4>关键发现</h4>
+    <div class="ins"><span class="big">+111 亿元</span><p class="body">到家与会员店五年累计增收，抵消门店下滑 27 亿元后净增 84 亿元</p></div>
+    <div class="ins"><span class="big">−4.1 pp</span><p class="body">到家订单毛利率低于门店，渠道迁移正在稀释整体利润率</p></div>
+    <div class="ins"><span class="big">6% → 44%</span><p class="body">新渠道收入占比，2020 年至 2025E</p></div>
+  </div>
+
+  <div class="abs ft-rule"></div>
+  <div class="abs src">注：2025E 为管理层预算口径；¹ 会员店于 2021 年开业，CAGR 按 2021–2025E 计算。<br>来源：示例零售 2020–2024 年管理账；示例咨询分析</div>
+  <div class="abs pg">示例零售 · 利润改善方案<b>3</b></div>
+</section>
+
+
+<section class="slide s4">
+  <div class="abs trk fi"><span>执行摘要</span><span>渠道诊断</span><span class="on">利润桥</span><span>门店网络</span><span>到家模式</span><span>实施路径</span></div>
+  <div class="abs conf fi">公开示例稿 · 数据仅作演示</div>
+  <h2 class="abs at fi d1">四项举措贡献 4.2 亿元增量，抵消 1.2 亿元成本上涨后，2027 年 EBITDA 可达 7.2 亿元</h2>
+  <div class="abs at-rule fi d1"></div>
+
+  <svg class="abs chart fi d2" width="1728" height="672" viewBox="0 0 1728 672">
+    <defs>
+      <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="#FFFFFF"/><rect width="3" height="8" fill="#E07A1F"/>
+      </pattern>
+    </defs>
+    <g font-size="18">
+      <text x="0" y="26" font-weight="700" fill="#0B2545">EBITDA 桥：2024A → 2027E</text>
+      <text x="240" y="26" fill="#4A5D75">亿元</text>
+      <rect x="1196" y="11" width="16" height="16" fill="#0B2545"/><text x="1222" y="26" fill="#0B2545">EBITDA</text>
+      <rect x="1330" y="11" width="16" height="16" fill="#8DA9C4"/><text x="1356" y="26" fill="#0B2545">改善举措</text>
+      <rect x="1478" y="11" width="16" height="16" fill="url(#hatch)" stroke="#E07A1F"/><text x="1504" y="26" fill="#0B2545">成本逆风</text>
+    </g>
+
+    <g stroke="#4A5D75" stroke-width="1" stroke-dasharray="4 4">
+      <line x1="176" y1="333.2" x2="256" y2="333.2"/>
+      <line x1="392" y1="246.8" x2="472" y2="246.8"/>
+      <line x1="608" y1="187.4" x2="688" y2="187.4"/>
+      <line x1="824" y1="138.8" x2="904" y2="138.8"/>
+      <line x1="1040" y1="106.4" x2="1120" y2="106.4"/>
+      <line x1="1256" y1="149.6" x2="1336" y2="149.6"/>
+      <line x1="1472" y1="171.2" x2="1552" y2="171.2"/>
+    </g>
+    <rect x="40"   y="333.2" width="136" height="226.8" fill="#0B2545"/>
+    <rect x="256"  y="246.8" width="136" height="86.4"  fill="#8DA9C4"/>
+    <rect x="472"  y="187.4" width="136" height="59.4"  fill="#8DA9C4"/>
+    <rect x="688"  y="138.8" width="136" height="48.6"  fill="#8DA9C4"/>
+    <rect x="904"  y="106.4" width="136" height="32.4"  fill="#8DA9C4"/>
+    <rect x="1120" y="106.4" width="136" height="43.2"  fill="url(#hatch)" stroke="#E07A1F" stroke-width="1.5"/>
+    <rect x="1336" y="149.6" width="136" height="21.6"  fill="url(#hatch)" stroke="#E07A1F" stroke-width="1.5"/>
+    <rect x="1552" y="171.2" width="136" height="388.8" fill="#0B2545"/>
+    <line x1="0" y1="560" x2="1728" y2="560" stroke="#0B2545" stroke-width="2"/>
+    <g font-size="24" font-weight="700" fill="#0B2545" text-anchor="middle">
+      <text x="108" y="319">4.2</text>
+      <text x="324" y="233">+1.6</text>
+      <text x="540" y="173">+1.1</text>
+      <text x="756" y="125">+0.9</text>
+      <text x="972" y="92">+0.6</text>
+      <text x="1620" y="157">7.2</text>
+    </g>
+    <g font-size="24" font-weight="700" fill="#E07A1F" text-anchor="middle">
+      <text x="1188" y="178">−0.8</text>
+      <text x="1404" y="200">−0.4</text>
+    </g>
+    <g font-size="18" fill="#FFFFFF" text-anchor="middle">
+      <text x="108" y="524">利润率</text><text x="108" y="546">1.6%</text>
+      <text x="1620" y="524">利润率</text><text x="1620" y="546">2.3%</text>
+    </g>
+    <g font-size="18" fill="#0B2545" text-anchor="middle">
+      <text x="108" y="590" font-weight="700">2024A</text>
+      <text x="324" y="590">品类结构</text><text x="324" y="614" fill="#4A5D75">自有品牌 6%→15%</text>
+      <text x="540" y="590">生鲜直采与集采</text><text x="540" y="614" fill="#4A5D75">直采 31%→55%</text>
+      <text x="756" y="590">门店网络调整</text><text x="756" y="614" fill="#4A5D75">退出 57 家</text>
+      <text x="972" y="590">数字化运营</text><text x="972" y="614" fill="#4A5D75">到家混合模式</text>
+      <text x="1188" y="590">人工成本</text><text x="1188" y="614" fill="#4A5D75">年均 +4%</text>
+      <text x="1404" y="590">租金</text><text x="1404" y="614" fill="#4A5D75">年均 +3%</text>
+      <text x="1620" y="590" font-weight="700">2027E</text>
+    </g>
+    <g stroke="#0B2545" stroke-width="1.5" fill="none">
+      <path d="M256 632 V640 H1040 V632"/>
+      <path d="M1120 632 V640 H1472 V632" stroke="#E07A1F"/>
+    </g>
+    <g font-size="18" text-anchor="middle">
+      <text x="648" y="664" fill="#0B2545"><tspan font-weight="700">改善举措 +4.2</tspan>　其中品类与采购 2.7，确定性最高</text>
+      <text x="1296" y="664" fill="#E07A1F" font-weight="700">成本逆风 −1.2</text>
+    </g>
+  </svg>
+
+  <div class="abs ft-rule"></div>
+  <div class="abs src">注：人工成本按年均上涨 4%、租金按年均上涨 3% 测算；EBITDA 为管理口径，未计入 IFRS 16 租赁调整；2027E 收入按 310 亿元计算利润率。<br>来源：示例零售 2024 年管理账；示例咨询财务模型</div>
+  <div class="abs pg">示例零售 · 利润改善方案<b>4</b></div>
+</section>
+
+
+<section class="slide s5">
+  <div class="abs trk fi"><span>执行摘要</span><span>渠道诊断</span><span>利润桥</span><span class="on">门店网络</span><span>到家模式</span><span>实施路径</span></div>
+  <div class="abs conf fi">公开示例稿 · 数据仅作演示</div>
+  <h2 class="abs at fi d1">412 家门店中，57 家位于低潜商圈且持续亏损，应在 18 个月内关停或转让</h2>
+  <div class="abs at-rule fi d1"></div>
+
+  <svg class="abs chart fi d2" width="960" height="648" viewBox="0 0 960 648">
+
+    <rect x="96" y="24" width="400" height="280" fill="#FFFFFF"/>
+    <rect x="496" y="24" width="400" height="280" fill="#EEF2F7"/>
+    <rect x="96" y="304" width="400" height="280" fill="#FDF1E6"/>
+    <rect x="496" y="304" width="400" height="280" fill="#FFFFFF"/>
+    <rect x="96" y="24" width="800" height="560" fill="none" stroke="#C9D3DE" stroke-width="1"/>
+    <line x1="496" y1="24" x2="496" y2="584" stroke="#0B2545" stroke-width="1.5"/>
+    <line x1="96" y1="304" x2="896" y2="304" stroke="#0B2545" stroke-width="1.5"/>
+
+    <g fill="#0B2545" fill-opacity=".78">
+      <circle cx="560" cy="120" r="16"/><circle cx="640" cy="92" r="12"/><circle cx="720" cy="160" r="14"/>
+      <circle cx="800" cy="112" r="10"/><circle cx="610" cy="220" r="11"/><circle cx="760" cy="240" r="13"/>
+      <circle cx="850" cy="190" r="8"/><circle cx="540" cy="264" r="9"/><circle cx="660" cy="276" r="9"/>
+    </g>
+    <g fill="#13315C" fill-opacity=".55">
+      <circle cx="160" cy="150" r="12"/><circle cx="240" cy="96" r="10"/><circle cx="300" cy="200" r="15"/>
+      <circle cx="380" cy="130" r="13"/><circle cx="440" cy="240" r="10"/><circle cx="200" cy="250" r="9"/>
+      <circle cx="350" cy="272" r="8"/><circle cx="456" cy="96" r="9"/>
+    </g>
+    <g fill="#8DA9C4" fill-opacity=".9">
+      <circle cx="560" cy="360" r="15"/><circle cx="650" cy="420" r="13"/><circle cx="740" cy="352" r="11"/>
+      <circle cx="820" cy="460" r="12"/><circle cx="600" cy="500" r="10"/><circle cx="700" cy="516" r="9"/>
+      <circle cx="860" cy="380" r="8"/><circle cx="530" cy="448" r="10"/><circle cx="780" cy="404" r="14"/>
+    </g>
+    <g fill="#E07A1F" fill-opacity=".85">
+      <circle cx="180" cy="420" r="10"/><circle cx="260" cy="492" r="12"/><circle cx="340" cy="380" r="9"/>
+      <circle cx="420" cy="460" r="11"/><circle cx="150" cy="520" r="8"/><circle cx="380" cy="524" r="9"/>
+    </g>
+
+    <g font-size="18" font-weight="700" fill="#0B2545">
+      <text x="116" y="56">维持收割 · 121 家</text>
+      <text x="876" y="56" text-anchor="end">加密复制 · 96 家</text>
+      <text x="876" y="568" text-anchor="end">改造升级 · 138 家</text>
+      <text x="116" y="568" fill="#E07A1F">关停转让 · 57 家</text>
+    </g>
+
+    <g font-size="18" fill="#4A5D75">
+      <text x="84" y="36" text-anchor="end">6%</text>
+      <text x="84" y="310" text-anchor="end">1.5%</text>
+      <text x="84" y="590" text-anchor="end">−3%</text>
+      <text x="96" y="612">−2%</text>
+      <text x="496" y="612" text-anchor="middle">5%</text>
+      <text x="896" y="612" text-anchor="end">12%</text>
+    </g>
+    <text x="496" y="640" font-size="18" fill="#0B2545" text-anchor="middle" font-weight="700">商圈消费增速（2022–24 年 CAGR）→</text>
+    <text x="0" y="0" font-size="18" fill="#0B2545" font-weight="700" transform="translate(28 304) rotate(-90)" text-anchor="middle">单店 EBITDA 率（2024A）→</text>
+  </svg>
+
+  <div class="abs tbl fi d3">
+    <div class="th"><span>象限 / 建议动作</span><span>门店数</span><span>销售占比</span><span>EBITDA 亿元</span></div>
+    <div class="tr"><div><div class="nm"><i style="background:#0B2545"></i>加密复制</div><div class="ac">同商圈每年新开 25–30 家社区店</div></div>
+      <div class="v">96</div><div class="v">31%</div><div class="v">3.1</div></div>
+    <div class="tr"><div><div class="nm"><i style="background:#8DA9C4"></i>改造升级</div><div class="ac">改为“社区店 + 前置仓”，单店投入 180 万元</div></div>
+      <div class="v">138</div><div class="v">34%</div><div class="v">0.9</div></div>
+    <div class="tr"><div><div class="nm"><i style="background:#13315C;opacity:.55"></i>维持收割</div><div class="ac">冻结资本开支，续租谈判降租 8%</div></div>
+      <div class="v">121</div><div class="v">27%</div><div class="v">1.1</div></div>
+    <div class="tr hot"><div><div class="nm" style="color:#E07A1F"><i style="background:#E07A1F"></i>关停转让</div><div class="ac">18 个月内关停 41 家、转让 16 家</div></div>
+      <div class="v">57</div><div class="v">8%</div><div class="v o"><b>−0.9</b></div></div>
+    <div class="tr tot"><div class="nm">合计</div><div class="v">412</div><div class="v">100%</div><div class="v">4.2</div></div>
+  </div>
+
+  <div class="abs ft-rule"></div>
+  <div class="abs src">注：气泡代表 32 个商圈门店群，面积与 2024 年销售额成正比；分界线为集团平均单店 EBITDA 率 1.5% 与商圈消费增速中位数 5%。<br>来源：示例零售 2024 年门店 P&amp;L；城市商圈消费数据；示例咨询分析</div>
+  <div class="abs pg">示例零售 · 利润改善方案<b>5</b></div>
+</section>
+
+
+<section class="slide s6">
+  <div class="abs trk fi"><span>执行摘要</span><span>渠道诊断</span><span>利润桥</span><span>门店网络</span><span class="on">到家模式</span><span>实施路径</span></div>
+  <div class="abs conf fi">公开示例稿 · 数据仅作演示</div>
+  <h2 class="abs at fi d1">推荐“平台合作 + 自建前置仓”混合模式：三年 EBITDA 贡献最高，资本开支不到全面自建的一半</h2>
+  <div class="abs at-rule fi d1"></div>
+
+  <div class="abs hi fi d2"></div>
+  <div class="abs tag fi d2">推荐方案</div>
+  <div class="abs tbl fi d2">
+    <div class="r hd"><div class="k">评估维度</div>
+      <div><b>A　全面自建履约</b><span>自建 90 座前置仓与配送团队</span></div>
+      <div><b>B　纯平台合作</b><span>全部订单交由第三方平台履约</span></div>
+      <div><b>C　混合模式</b><span>核心城区自建 40 座，外围交平台</span></div></div>
+    <div class="r rw" style="top:104px"><div>初始资本开支（亿元）</div><div>6.8</div><div class="best">0.4</div><div>3.1</div></div>
+    <div class="r rw" style="top:168px"><div>单均履约成本（元，2027E）</div><div class="best">9.6</div><div>12.8<small>含 8% 佣金</small></div><div>10.4</div></div>
+    <div class="r rw" style="top:232px"><div>到家订单毛利率（2027E）</div><div class="best">21.5%</div><div>17.2%</div><div>20.3%</div></div>
+    <div class="r rw" style="top:296px"><div>三年累计 EBITDA 贡献（亿元）</div><div>1.2</div><div>0.9</div><div class="best">1.6</div></div>
+    <div class="r rw" style="top:360px"><div>上线周期</div><div>18–24 个月</div><div class="best">3 个月</div><div>9 个月</div></div>
+    <div class="r rw" style="top:424px"><div>会员与订单数据掌控</div>
+      <div><svg width="28" height="28"><circle cx="14" cy="14" r="12" fill="#0B2545"/></svg>完全掌控</div>
+      <div><svg width="28" height="28"><circle cx="14" cy="14" r="12" fill="none" stroke="#0B2545" stroke-width="2"/><path d="M14 14 V2 A12 12 0 0 1 26 14 Z" fill="#0B2545"/></svg>仅订单数据</div>
+      <div><svg width="28" height="28"><circle cx="14" cy="14" r="12" fill="none" stroke="#0B2545" stroke-width="2"/><path d="M14 14 V2 A12 12 0 1 1 2 14 Z" fill="#0B2545"/></svg>核心城区掌控</div></div>
+    <div class="r rw" style="top:488px"><div>执行风险</div>
+      <div>高<small>仓网选址与人员招聘</small></div><div class="best">低</div><div>中<small>两套系统对接</small></div></div>
+    <div class="r cmt"><div>综合判断</div>
+      <div>利润率最好，但投入大、回本期 4.5 年，与关店节奏冲突</div>
+      <div>启动最快，但佣金持续侵蚀毛利，会员资产外流</div>
+      <div class="rec">以 46% 的投入取得最高 EBITDA，保留核心城区会员数据</div></div>
+  </div>
+
+  <div class="abs ft-rule"></div>
+  <div class="abs src">注：加粗为该维度最优值；三年累计 EBITDA 为 2025–2027E 合计；单均履约成本按 2027E 日均 4.6 万单测算。<br>来源：仓配供应商报价；两家平台合作意向书；示例咨询分析</div>
+  <div class="abs pg">示例零售 · 利润改善方案<b>6</b></div>
+</section>
+
+
+<section class="slide s7">
+  <div class="abs trk fi"><span>执行摘要</span><span>渠道诊断</span><span>利润桥</span><span>门店网络</span><span>到家模式</span><span class="on">实施路径</span></div>
+  <div class="abs conf fi">公开示例稿 · 数据仅作演示</div>
+  <h2 class="abs at fi d1">分三阶段推进：2025 年以关店与集采锁定 1.4 亿元快赢收益，2027 年实现 3.0 亿元净增量</h2>
+  <div class="abs at-rule fi d1"></div>
+
+  <svg class="abs g fi d2" width="1728" height="648" viewBox="0 0 1728 648">
+
+    <g font-size="18" fill="#0B2545" font-weight="700">
+      <text x="438" y="24">2025</text><text x="868" y="24">2026</text><text x="1298" y="24">2027</text>
+    </g>
+    <g font-size="18" fill="#4A5D75" text-anchor="middle">
+      <text x="491.75" y="56">Q1</text><text x="599.25" y="56">Q2</text><text x="706.75" y="56">Q3</text><text x="814.25" y="56">Q4</text>
+      <text x="921.75" y="56">Q1</text><text x="1029.25" y="56">Q2</text><text x="1136.75" y="56">Q3</text><text x="1244.25" y="56">Q4</text>
+      <text x="1351.75" y="56">Q1</text><text x="1459.25" y="56">Q2</text><text x="1566.75" y="56">Q3</text><text x="1674.25" y="56">Q4</text>
+    </g>
+
+    <rect x="438" y="72" width="215" height="36" fill="#0B2545"/>
+    <rect x="655" y="72" width="428" height="36" fill="#13315C"/>
+    <rect x="1085" y="72" width="643" height="36" fill="#8DA9C4"/>
+    <g font-size="18" font-weight="700">
+      <text x="454" y="96" fill="#FFFFFF">阶段一 · 快赢</text>
+      <text x="671" y="96" fill="#FFFFFF">阶段二 · 结构调整</text>
+      <text x="1101" y="96" fill="#0B2545">阶段三 · 规模化</text>
+    </g>
+    <text x="0" y="96" font-size="18" fill="#4A5D75">工作流 / 牵头人</text>
+
+    <g stroke="#C9D3DE" stroke-width="1">
+      <line x1="868" y1="120" x2="868" y2="560"/><line x1="1298" y1="120" x2="1298" y2="560"/>
+      <line x1="0" y1="120" x2="1728" y2="120" stroke="#0B2545"/>
+      <line x1="0" y1="208" x2="1728" y2="208"/><line x1="0" y1="296" x2="1728" y2="296"/>
+      <line x1="0" y1="384" x2="1728" y2="384"/><line x1="0" y1="472" x2="1728" y2="472"/>
+      <line x1="0" y1="560" x2="1728" y2="560" stroke="#0B2545"/>
+    </g>
+
+    <g>
+      <text x="0" y="158" font-size="24" font-weight="700" fill="#0B2545">品类与自有品牌</text>
+      <text x="0" y="186" font-size="18" fill="#4A5D75">商品中心总经理</text>
+      <text x="0" y="246" font-size="24" font-weight="700" fill="#0B2545">生鲜直采与集采</text>
+      <text x="0" y="274" font-size="18" fill="#4A5D75">采购副总裁</text>
+      <text x="0" y="334" font-size="24" font-weight="700" fill="#0B2545">门店网络调整</text>
+      <text x="0" y="362" font-size="18" fill="#4A5D75">营运副总裁 · 拓展部</text>
+      <text x="0" y="422" font-size="24" font-weight="700" fill="#0B2545">到家混合模式</text>
+      <text x="0" y="450" font-size="18" fill="#4A5D75">数字化中心</text>
+      <text x="0" y="510" font-size="24" font-weight="700" fill="#0B2545">组织与人效</text>
+      <text x="0" y="538" font-size="18" fill="#4A5D75">人力资源部</text>
+    </g>
+
+    <g font-size="18">
+      <rect x="438" y="146" width="213" height="36" fill="#0B2545"/><text x="452" y="170" fill="#FFFFFF">SKU 精简 18%</text>
+      <rect x="655" y="146" width="1073" height="36" fill="#8DA9C4"/><text x="669" y="170" fill="#0B2545">自有品牌占比 6% → 15%（每年新增约 400 个 SKU）</text>
+
+      <rect x="438" y="234" width="213" height="36" fill="#0B2545"/><text x="452" y="258" fill="#FFFFFF">三大品类集采</text>
+      <rect x="655" y="234" width="858" height="36" fill="#8DA9C4"/><text x="669" y="258" fill="#0B2545">直采基地签约，直采比例 31% → 55%</text>
+
+      <rect x="438" y="322" width="213" height="36" fill="#0B2545"/><text x="452" y="346" fill="#FFFFFF">首批关停 23 家</text>
+      <rect x="655" y="322" width="428" height="36" fill="#13315C"/><text x="669" y="346" fill="#FFFFFF">关停 18 家 · 转让 16 家</text>
+      <rect x="1085" y="322" width="643" height="36" fill="#8DA9C4"/><text x="1099" y="346" fill="#0B2545">138 家“社区店 + 前置仓”改造</text>
+
+      <rect x="438" y="410" width="213" height="36" fill="#0B2545"/><text x="452" y="434" fill="#FFFFFF">平台合作上线</text>
+      <rect x="655" y="410" width="643" height="36" fill="#13315C"/><text x="669" y="434" fill="#FFFFFF">核心城区自建前置仓 40 座</text>
+
+      <rect x="655" y="498" width="213" height="36" fill="#13315C"/><text x="669" y="522" fill="#FFFFFF">排班系统上线</text>
+      <rect x="870" y="498" width="858" height="36" fill="#8DA9C4"/><text x="884" y="522" fill="#0B2545">门店人效提升 12%，总部职能精简 15%</text>
+    </g>
+
+    <g fill="#E07A1F">
+      <path d="M1298 414 l14 14 l-14 14 l-14 -14 Z"/>
+      <path d="M653 328 l12 12 l-12 12 l-12 -12 Z" />
+    </g>
+    <text x="1320" y="434" font-size="18" font-weight="700" fill="#E07A1F">到家业务盈亏平衡</text>
+    <text x="671" y="316" font-size="18" font-weight="700" fill="#E07A1F">董事会关店审批</text>
+
+    <text x="0" y="608" font-size="18" fill="#0B2545" font-weight="700">EBITDA 年度净增量</text>
+    <text x="0" y="634" font-size="18" fill="#4A5D75">相对 2024A，亿元</text>
+    <g font-size="24" font-weight="700" text-anchor="end">
+      <text x="852" y="620" fill="#0B2545">+1.4</text>
+      <text x="1282" y="620" fill="#0B2545">+2.6</text>
+      <text x="1712" y="620" fill="#E07A1F">+3.0</text>
+    </g>
+    <g font-size="18" fill="#4A5D75" text-anchor="end">
+      <text x="790" y="620">2025</text><text x="1220" y="620">2026</text><text x="1650" y="620">2027</text>
+    </g>
+  </svg>
+
+  <div class="abs ft-rule"></div>
+  <div class="abs src">注：EBITDA 增量为相对 2024A 的年度净增量，已扣除人工与租金上涨；2027 年 +3.0 亿元对应 EBITDA 7.2 亿元。<br>来源：示例咨询实施规划；示例零售管理层访谈（共 14 人）</div>
+  <div class="abs pg">示例零售 · 利润改善方案<b>7</b></div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

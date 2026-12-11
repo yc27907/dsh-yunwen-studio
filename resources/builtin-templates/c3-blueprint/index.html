@@ -1,0 +1,721 @@
+﻿<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>工业图纸 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --bp: #15212C; --line: #E6E1D3; --red: #E0442E; --yellow: #F2C230;
+  --paper: #EFE8D8; --ink: #151413;
+  --line-dim: rgba(230,225,211,.62); --line-faint: rgba(230,225,211,.16);
+  --ink-dim: rgba(21,20,19,.62); --ink-faint: rgba(21,20,19,.16);
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-num: "Bahnschrift", "Arial Narrow", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-label: "Consolas", "Cascadia Mono", "Microsoft YaHei", monospace, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, monospace;
+  --ease-machine: cubic-bezier(.77,0,.18,1);
+  --ease-cut: cubic-bezier(.2,0,0,1);
+}
+@property --v { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@property --f { syntax: '<integer>'; inherits: false; initial-value: 0; }
+
+.slide { --bg: var(--bp); --fg: var(--line); --dim: var(--line-dim); --faint: var(--line-faint);
+  background-color: var(--bg); color: var(--fg); font: 500 24px/1.5 var(--f-cn);
+  background-image: linear-gradient(rgba(230,225,211,.045) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(230,225,211,.045) 1px, transparent 1px);
+  background-size: 24px 24px; background-position: 0 0; }
+.slide.light { --bg: var(--paper); --fg: var(--ink); --dim: var(--ink-dim); --faint: var(--ink-faint);
+  background-image: linear-gradient(rgba(21,20,19,.06) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(21,20,19,.06) 1px, transparent 1px); }
+.abs { position: absolute; }
+.fig { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
+
+
+.h1 { font: 700 64px/1.15 var(--f-num); letter-spacing: -.01em; white-space: nowrap; }
+.h2 { font: 700 28px/1.3 var(--f-num); }
+.body { font: 500 24px/1.6 var(--f-cn); }
+.num { font-family: var(--f-num); font-weight: 700; font-variant-numeric: tabular-nums; }
+.label { font: 400 18px/1.4 var(--f-label); letter-spacing: .04em; }
+.dim { color: var(--dim); }
+.red { color: var(--red); }
+.hl { color: var(--red); }
+
+
+.fig * { vector-effect: non-scaling-stroke; }
+.ln { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: miter; }
+.w6 { stroke-width: 6; }
+.fl { fill: var(--bg); }
+.st-red { stroke: var(--red); } .st-yel { stroke: var(--yellow); } .st-dim { stroke: var(--dim); } .st-faint { stroke: var(--faint); }
+.cl { fill: none; stroke: var(--dim); stroke-width: 2; stroke-dasharray: 24 6 4 6; }
+.dl { fill: none; stroke: var(--fg); stroke-width: 2; marker-start: url(#ar); marker-end: url(#ar); }
+.light .dl { marker-start: url(#ak); marker-end: url(#ak); }
+.ex { fill: none; stroke: var(--dim); stroke-width: 2; }
+.t { font: 400 18px var(--f-label); letter-spacing: .04em; fill: var(--fg); }
+.t.s16 { font-size: 16px; }
+.t-dim { fill: var(--dim); } .t-red { fill: var(--red); }
+.t-cn { font: 500 24px var(--f-cn); fill: var(--fg); }
+.t-num { font: 700 28px var(--f-num); fill: var(--fg); font-variant-numeric: tabular-nums; }
+.hatch { fill: url(#hd); } .light .hatch { fill: url(#hl); }
+
+
+.hd { position: absolute; left: 96px; right: 96px; top: 70px; display: flex; justify-content: space-between; font-size: 16px; }
+.hd .r { color: var(--dim); }
+.chap { position: absolute; left: 0; width: 16px; height: 136px; background: var(--red); }
+.hd-rule { position: absolute; left: 96px; top: 104px; width: 1728px; height: 2px; background: var(--fg); }
+.src { position: absolute; left: 96px; top: 984px; font: 400 14px/1.4 var(--f-label); color: var(--dim); letter-spacing: .04em; }
+.tb { position: absolute; left: 1264px; top: 888px; width: 560px; height: 120px; background: var(--bg);
+  border: 2px solid var(--fg); display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 46px 1fr;
+  font: 400 14px/1.3 var(--f-label); letter-spacing: .04em; }
+.tb > div { padding: 6px 10px; border-left: 2px solid var(--fg); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.tb > div:nth-child(1), .tb > div:nth-child(3) { border-left: 0; }
+.tb > div:nth-child(n+3) { border-top: 2px solid var(--fg); }
+.tb .nm { grid-column: span 3; flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; }
+.tb .k { color: var(--dim); white-space: nowrap; }
+.tb .v { white-space: nowrap; }
+.tb .sh { flex-direction: row; align-items: baseline; justify-content: space-between; }
+.tb .sh b { font: 700 28px/1 var(--f-num); }
+
+
+.dw { stroke-dasharray: 1 1; }
+.slide.is-active .dw { animation: draw 1000ms var(--ease-cut) both; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.slide.is-active .cl { transform-box: fill-box; animation: growCl 900ms var(--ease-machine) both; }
+.slide.is-active .cl.x { transform-origin: 0 50%; } .slide.is-active .cl.y { transform-origin: 50% 0; }
+.slide.is-active .cl.x { animation-name: growClX; }
+@keyframes growClX { from { transform: scaleX(0); } }
+@keyframes growCl { from { transform: scaleY(0); } }
+.slide.is-active .a-growx { animation: growX 560ms var(--ease-machine) both; transform-origin: 0 50%; }
+@keyframes growX { from { transform: scaleX(0); } }
+.slide.is-active .a-wipe { animation: wipe 700ms var(--ease-machine) both; }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.lm { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.lm > span { display: block; }
+.slide.is-active .lm > span { animation: lineUp 420ms var(--ease-cut) both; }
+@keyframes lineUp { from { transform: translateY(105%); } }
+.slide.is-active .a-fade { animation: fadeUp 420ms var(--ease-cut) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } }
+
+.ct { counter-reset: v var(--v) f var(--f); font-variant-numeric: tabular-nums; }
+.ct::before { content: counter(v); }
+.ct.dec::before { content: counter(v) "." counter(f); }
+.slide.is-active .ct { animation: tick 1200ms steps(12, end) both; }
+@keyframes tick { from { --v: 0; --f: 0; } }
+.slide.is-active .gv { animation: gauge 1200ms steps(12, end) both; }
+@keyframes gauge { from { stroke-dasharray: 0 100; } }
+.d1 { animation-delay: 80ms !important; } .d2 { animation-delay: 160ms !important; } .d3 { animation-delay: 240ms !important; }
+.d4 { animation-delay: 320ms !important; } .d5 { animation-delay: 400ms !important; } .d6 { animation-delay: 480ms !important; }
+.d7 { animation-delay: 560ms !important; } .d8 { animation-delay: 640ms !important; } .d9 { animation-delay: 720ms !important; }
+.d10 { animation-delay: 800ms !important; } .d11 { animation-delay: 900ms !important; } .d12 { animation-delay: 1000ms !important; }
+html.static .d1, html.static .d2, html.static .d3, html.static .d4, html.static .d5, html.static .d6,
+html.static .d7, html.static .d8, html.static .d9, html.static .d10, html.static .d11, html.static .d12 { animation-delay: 0s !important; }
+
+
+.s1 .kick { left: 96px; top: 72px; }
+.s1 .kick-r { right: 96px; top: 72px; text-align: right; }
+.s1 .big { left: 88px; top: 216px; font: 700 300px/.85 var(--f-num); letter-spacing: -.02em; color: transparent;
+  -webkit-text-stroke: 2px var(--line); white-space: nowrap; }
+.s1 .bar { left: 96px; top: 512px; width: 560px; height: 16px; background: var(--red); }
+.s1 .ttl { left: 96px; top: 560px; font: 700 96px/1.1 var(--f-cn); letter-spacing: -.01em; white-space: nowrap; }
+.s1 .sub { left: 96px; top: 688px; font: 500 28px/1.4 var(--f-cn); color: var(--dim); white-space: nowrap; }
+.s1 .sub .num { color: var(--fg); }
+.s1 .org { left: 96px; top: 880px; line-height: 1.6; }
+
+
+.s2 .h1, .s3 .h1, .s4 .h1, .s5 .h1, .s6 .h1 { left: 96px; top: 136px; }
+
+
+.s3 .it { left: 96px; width: 600px; }
+.s3 .it .n { position: absolute; left: 0; top: 0; font: 700 28px/1.3 var(--f-num); color: var(--red); }
+.s3 .it .nm { position: absolute; left: 64px; top: 0; font: 700 28px/1.3 var(--f-cn); white-space: nowrap; }
+.s3 .it .sp { position: absolute; left: 64px; top: 44px; white-space: nowrap; color: var(--dim); }
+
+
+.s4 .tbl { left: 1264px; top: 264px; width: 560px; }
+.s4 .tbl .cap { display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 6px solid var(--ink); }
+.s4 .row { display: flex; justify-content: space-between; align-items: baseline; height: 72px; padding-top: 14px; border-bottom: 2px solid var(--ink-faint); }
+.s4 .row .k { font: 500 24px/1.5 var(--f-cn); color: var(--ink-dim); }
+.s4 .row .val { font: 700 40px/1 var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.s4 .row .val small { font: 400 18px/1 var(--f-label); color: var(--ink-dim); margin-left: 8px; letter-spacing: .04em; }
+.s4 .row.key .val { color: var(--red); }
+.s4 .legend { left: 912px; top: 624px; line-height: 1.75; }
+
+
+.s5 .gx { width: 158px; }
+.s5 .gx .nm { font: 500 24px/1.4 var(--f-cn); white-space: nowrap; }
+.s5 .gx .lb { margin-top: 8px; color: var(--dim); white-space: nowrap; }
+.s5 .rd { font: 700 64px/1 var(--f-num); width: 208px; text-align: center; white-space: nowrap; }
+.s5 .rd small { display: block; margin-top: 10px; font: 400 18px/1 var(--f-label); color: var(--dim); letter-spacing: .04em; }
+.s5 .rd.hot { color: var(--yellow); }
+
+
+.s6 .cd { top: 552px; width: 268px; }
+.s6 .cd .nm { font: 700 28px/1.3 var(--f-cn); white-space: nowrap; }
+.s6 .cd .tx { margin-top: 12px; font: 500 24px/1.5 var(--f-cn); color: var(--dim); }
+.s6 .cd .qc { margin-top: 16px; }
+.s6 .tag { display: inline-block; margin-left: 8px; padding: 0 6px; font: 400 18px/1.5 var(--f-label); vertical-align: 4px; }
+.s6 .tag.r { color: var(--bp); background: var(--red); }
+.s6 .tag.y { color: var(--bp); background: var(--yellow); }
+
+
+.s7 .end { left: 96px; top: 96px; }
+.s7 .ttl { left: 96px; top: 216px; font: 700 112px/1.08 var(--f-cn); letter-spacing: -.02em; white-space: nowrap; }
+.s7 .sub { left: 96px; top: 488px; font: 500 28px/1.4 var(--f-cn); color: var(--dim); white-space: nowrap; }
+.s7 .rev { left: 96px; top: 664px; width: 852px; border-top: 6px solid var(--line); }
+.s7 .rev .r { display: grid; grid-template-columns: 96px 196px 1fr 146px; align-items: baseline; height: 56px; padding-top: 12px; border-bottom: 2px solid var(--line-faint); }
+.s7 .rev .r.hdr { height: 44px; color: var(--dim); }
+.s7 .rev .c-cn { font: 500 24px/1.4 var(--f-cn); }
+.s7 .stamp { left: 1360px; top: 600px; width: 232px; height: 128px; border: 6px solid var(--red); color: var(--red);
+  transform: rotate(-12deg); display: flex; flex-direction: column; justify-content: center; padding-left: 24px; }
+.s7 .stamp b { font: 700 28px/1.2 var(--f-num); letter-spacing: .12em; }
+.slide.is-active .stamp-in { animation: wipe 600ms var(--ease-machine) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
+</style>
+<meta name="description" content="工业图纸：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ar" viewBox="0 0 14 8" refX="14" refY="4" markerWidth="14" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L14,4L0,8z" fill="#E6E1D3"/></marker>
+    <marker id="ak" viewBox="0 0 14 8" refX="14" refY="4" markerWidth="14" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L14,4L0,8z" fill="#151413"/></marker>
+    <marker id="arR" viewBox="0 0 14 8" refX="14" refY="4" markerWidth="14" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L14,4L0,8z" fill="#E0442E"/></marker>
+    <pattern id="hd" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="2" height="12" fill="#E6E1D3"/></pattern>
+    <pattern id="hl" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="2" height="12" fill="#151413"/></pattern>
+    <pattern id="hr" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="2" height="12" fill="#E0442E"/></pattern>
+    <clipPath id="cB"><circle cx="1064" cy="424" r="148"/></clipPath>
+  </defs>
+</svg>
+
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="abs label dim kick">DWG. HX280-TS-00 &nbsp;/&nbsp; TECHNICAL PROPOSAL</div>
+  <div class="abs label dim kick-r">REV.B &nbsp;·&nbsp; 2026.12.10</div>
+  <div class="abs big a-wipe d1">HX-280</div>
+  <div class="abs bar a-growx d4"></div>
+  <h1 class="abs ttl"><span class="lm"><span class="d5">储能电池簇技术方案</span></span></h1>
+  <p class="abs sub a-fade d7">液冷 · <span class="num">1P416S</span> · <span class="num">372.7 kWh</span> · <span class="num">1331.2 V</span></p>
+  <p class="abs label dim org a-fade d8">编制　示例技术部 · 系统集成组<br>用途　公开 · 演示用</p>
+
+  <svg class="fig" viewBox="0 0 1920 1080">
+
+    <path class="cl y d3" d="M1565.2,283V780"/>
+
+    <polygon class="ln w6 fl dw d1" pathLength="1" points="1234,677.5 1460,808 1460,376 1234,245.5"/>
+    <polygon class="ln w6 fl dw d2" pathLength="1" points="1460,808 1670.4,686.5 1670.4,254.5 1460,376"/>
+    <polygon class="ln w6 fl dw d3" pathLength="1" points="1460,376 1670.4,254.5 1444.4,124 1234,245.5"/>
+
+    <polygon class="hatch" points="1460,808 1670.4,686.5 1670.4,668.5 1460,790"/>
+    <polygon class="hatch" points="1234,677.5 1460,808 1460,790 1234,659.5"/>
+
+    <path class="ln dw d4" pathLength="1" d="M1460,790L1670.4,668.5M1460,747.3L1670.4,625.8M1460,704.5L1670.4,583M1460,661.8L1670.4,540.3M1460,619L1670.4,497.5M1460,576.3L1670.4,454.8M1460,533.5L1670.4,412M1460,490.8L1670.4,369.3M1460,448L1670.4,326.5"/>
+
+    <path class="ln st-dim dw d5" pathLength="1" d="M1270,322.3L1424,411.2M1270,338.3L1424,427.2M1270,354.3L1424,443.2M1270,370.3L1424,459.2"/>
+
+    <path class="cl y d6" d="M1565.2,283V780"/>
+
+    <polygon points="1522,420 1546,378 1570,420" fill="var(--yellow)"/>
+    <path d="M1546,392V406M1546,410V414" stroke="var(--bp)" stroke-width="4" fill="none"/>
+
+    <path class="ex" d="M1680,686.5H1734M1680,254.5H1734"/>
+    <path class="dl dw d6" pathLength="1" d="M1718,686.5V254.5"/>
+    <text class="t" transform="translate(1742,470) rotate(-90)" text-anchor="middle">2400</text>
+
+    <path class="ex" d="M1468,812.6L1508,835.6M1678.4,691.1L1718.4,714.1"/>
+    <path class="dl dw d7" pathLength="1" d="M1494.6,828L1705,706.5"/>
+    <text class="t" transform="translate(1612,782) rotate(-30)" text-anchor="middle">1350</text>
+
+    <path class="ex" d="M1452,812.6L1412,835.6M1226,682.1L1186,705.1"/>
+    <path class="dl dw d7" pathLength="1" d="M1425.4,828L1199.4,697.5"/>
+    <text class="t" transform="translate(1298,782) rotate(30)" text-anchor="middle">1450</text>
+    <text class="t t-dim" x="1234" y="208">ISO · 1:20 · 单位 mm</text>
+  </svg>
+
+  <div class="tb"><div class="nm"><span class="k">名称</span><span class="v">HX-280 电池簇 · 总装外形图</span></div><div class="sh"><span class="k">张次</span><span><b>01</b> / 07</span></div>
+    <div><span class="k">图号</span><span class="v">HX280-TS-00</span></div><div><span class="k">比例</span><span class="v">1:20</span></div><div><span class="k">日期</span><span class="v">2026.12.10</span></div><div><span class="k">审核</span><span class="v">示例乙</span></div></div>
+</section>
+
+
+<section class="slide s2">
+  <div class="chap" style="top:72px"></div><div class="hd label"><span>§01 / 系统架构</span><span class="r">HX280-TS · REV.B</span></div>
+  <div class="hd-rule"></div>
+  <h1 class="abs h1"><span class="lm"><span>三级 BMS 把 <em class="hl" style="font-style:normal">416</em> 颗电芯管到每一颗</span></span></h1>
+
+  <svg class="fig" viewBox="0 0 1920 1080">
+
+    <g>
+      <rect class="ln w6 fl dw d1" pathLength="1" x="1556" y="264" width="268" height="80"/>
+      <rect class="ln w6 fl dw d2" pathLength="1" x="1556" y="400" width="268" height="80"/>
+      <rect class="ln w6 fl dw d3" pathLength="1" x="1556" y="536" width="268" height="80"/>
+      <rect class="ln w6 fl dw d4" pathLength="1" x="1556" y="672" width="268" height="80"/>
+      <path class="ln w6 dw d5" pathLength="1" d="M1690,344V400M1690,480V536M1690,616V672"/>
+      <text class="t-cn" x="1580" y="300">10 kV 电网</text><text class="t s16 t-dim" x="1580" y="328">并网点 PCC</text>
+      <text class="t-cn" x="1580" y="436">升压变</text><text class="t s16 t-dim" x="1580" y="464">0.69 / 10 kV · 1250 kVA</text>
+      <text class="t-cn" x="1580" y="572">PCS 变流器</text><text class="t s16 t-dim" x="1580" y="600">630 kW · 0.5P</text>
+      <text class="t-cn" x="1580" y="708">直流汇流柜</text><text class="t s16 t-dim" x="1580" y="736">1500 V · 熔断保护</text>
+      <text class="t s16" x="1706" y="378">AC 10 kV</text>
+      <text class="t s16" x="1706" y="514">AC 690 V</text>
+      <text class="t s16" x="1706" y="650">DC 1331 V</text>
+    </g>
+
+    <rect class="ln fl dw d1" pathLength="1" x="96" y="264" width="268" height="80"/>
+    <rect class="ln w6 fl dw d2" pathLength="1" x="534" y="264" width="268" height="80"/>
+    <rect class="ln w6 fl dw d3 st-red" pathLength="1" x="534" y="400" width="268" height="80"/>
+    <text class="t-cn" x="120" y="300">EMS 能量管理</text><text class="t s16 t-dim" x="120" y="328">削峰填谷 · 需量控制</text>
+    <text class="t-cn" x="558" y="300">BAMS 系统级</text><text class="t s16 t-dim" x="558" y="328">SOC / SOH 估算 · 告警</text>
+    <text class="t-cn" x="558" y="436">BCU 簇级</text><text class="t s16 t-dim" x="558" y="464">总压 · 绝缘 · 主继电器</text>
+    <text class="t s16 t-red" x="770" y="288" text-anchor="end">L1</text>
+    <text class="t s16 t-red" x="770" y="424" text-anchor="end">L2</text>
+    <text class="t s16 t-red" x="96" y="612">L3 包级 BMU × 8</text>
+
+    <path class="ln dw d4" pathLength="1" d="M364,304H534"/>
+    <text class="t s16 t-dim" x="380" y="292">Modbus-TCP</text>
+    <path class="ln dw d5" pathLength="1" d="M802,304H1336V576H1556"/>
+    <text class="t s16 t-dim" x="826" y="292">CAN 500k · 急停硬线 → PCS</text>
+    <path class="ln dw d5" pathLength="1" d="M668,344V400"/>
+    <text class="t s16 t-dim" x="684" y="378">CAN 250k</text>
+    <path class="ln dw d6" pathLength="1" d="M668,480V568M157,568H1179M157,568V632M303,568V632M449,568V632M595,568V632M741,568V632M887,568V632M1033,568V632M1179,568V632"/>
+    <text class="t s16 t-dim" x="684" y="536">菊花链 CAN</text>
+
+    <g>
+      <rect class="ln fl dw d6" pathLength="1" x="96" y="632" width="122" height="160"/>
+      <rect class="ln fl dw d6" pathLength="1" x="242" y="632" width="122" height="160"/>
+      <rect class="ln fl dw d7" pathLength="1" x="388" y="632" width="122" height="160"/>
+      <rect class="ln fl dw d7" pathLength="1" x="534" y="632" width="122" height="160"/>
+      <rect class="ln fl dw d8" pathLength="1" x="680" y="632" width="122" height="160"/>
+      <rect class="ln fl dw d8" pathLength="1" x="826" y="632" width="122" height="160"/>
+      <rect class="ln fl dw d9" pathLength="1" x="972" y="632" width="122" height="160"/>
+      <rect class="ln fl dw d9" pathLength="1" x="1118" y="632" width="122" height="160"/>
+      <path class="hatch" d="M97,760h120v31h-120zM243,760h120v31h-120zM389,760h120v31h-120zM535,760h120v31h-120zM681,760h120v31h-120zM827,760h120v31h-120zM973,760h120v31h-120zM1119,760h120v31h-120z"/>
+      <path class="ln" d="M96,760h122M242,760h122M388,760h122M534,760h122M680,760h122M826,760h122M972,760h122M1118,760h122"/>
+      <text class="t-num" x="112" y="676">P1</text><text class="t-num" x="258" y="676">P2</text><text class="t-num" x="404" y="676">P3</text><text class="t-num" x="550" y="676">P4</text>
+      <text class="t-num" x="696" y="676">P5</text><text class="t-num" x="842" y="676">P6</text><text class="t-num" x="988" y="676">P7</text><text class="t-num" x="1134" y="676">P8</text>
+      <g class="t s16 t-dim"><text x="112" y="704">BMU</text><text x="258" y="704">BMU</text><text x="404" y="704">BMU</text><text x="550" y="704">BMU</text><text x="696" y="704">BMU</text><text x="842" y="704">BMU</text><text x="988" y="704">BMU</text><text x="1134" y="704">BMU</text>
+      <text x="112" y="728">1P52S</text><text x="258" y="728">1P52S</text><text x="404" y="728">1P52S</text><text x="550" y="728">1P52S</text><text x="696" y="728">1P52S</text><text x="842" y="728">1P52S</text><text x="988" y="728">1P52S</text><text x="1134" y="728">1P52S</text></g>
+    </g>
+
+    <path class="ln w6 dw d10" pathLength="1" d="M218,744H242M364,744H388M510,744H534M656,744H680M802,744H826M948,744H972M1094,744H1118"/>
+    <path class="ln w6 dw d10" pathLength="1" d="M1240,712H1556"/>
+    <text class="t s16" x="1264" y="700">HV± 1331.2 V · 280 Ah</text>
+
+    <path class="ex" d="M96,800V848M1240,800V848"/>
+    <path class="dl dw d11" pathLength="1" d="M96,840H1240"/>
+    <text class="t" x="668" y="828" text-anchor="middle">8 × 1P52S = 1P416S · 372.7 kWh</text>
+
+    <path class="ln w6" d="M972,416H1036"/><text class="t s16 t-dim" x="1052" y="422">功率回路</text>
+    <path class="ln" d="M972,448H1036"/><text class="t s16 t-dim" x="1052" y="454">通信总线</text>
+    <path class="hatch" d="M972,468h64v24h-64z"/><text class="t s16 t-dim" x="1052" y="486">液冷板</text>
+  </svg>
+
+  <div class="src">来源：HX-280 系统设计说明书 V2.3 · 第 4 章</div>
+  <div class="tb"><div class="nm"><span class="k">名称</span><span class="v">系统架构与通信拓扑</span></div><div class="sh"><span class="k">张次</span><span><b>02</b> / 07</span></div>
+    <div><span class="k">图号</span><span class="v">HX280-TS-01</span></div><div><span class="k">比例</span><span class="v">NTS</span></div><div><span class="k">日期</span><span class="v">2026.12.10</span></div><div><span class="k">审核</span><span class="v">示例乙</span></div></div>
+</section>
+
+
+<section class="slide s3">
+  <div class="chap" style="top:232px"></div><div class="hd label"><span>§02 / 电池包结构</span><span class="r">HX280-TS · REV.B</span></div>
+  <div class="hd-rule"></div>
+  <h1 class="abs h1"><span class="lm"><span>五层叠装，<em class="hl" style="font-style:normal">236</em> mm 高度装下 52 颗电芯</span></span></h1>
+
+  <div class="abs it a-fade d3" style="top:300px"><span class="n">01</span><span class="nm">上盖</span><span class="sp label">SMC 片状模塑 2.5 mm · IP67 密封</span></div>
+  <div class="abs it a-fade d4" style="top:397px"><span class="n">02</span><span class="nm">BMU 从控板</span><span class="sp label">52 路电压 · 26 路温度采样</span></div>
+  <div class="abs it a-fade d5" style="top:492px"><span class="n">03</span><span class="nm">电芯模组</span><span class="sp label">LFP 280 Ah × 52 · 1P52S · 166.4 V</span></div>
+  <div class="abs it a-fade d6" style="top:604px"><span class="n">04</span><span class="nm">液冷板</span><span class="sp label">铝合金吹胀板 · 双进双出 · ΔT ≤ 3 °C</span></div>
+  <div class="abs it a-fade d7" style="top:700px"><span class="n">05</span><span class="nm">下箱体</span><span class="sp label">6061-T6 型材焊接 · 整包 312 kg</span></div>
+
+  <svg class="fig" viewBox="0 0 1920 1080">
+
+    <path class="cl y d1" d="M1300,224V888"/>
+    <path class="cl y d2" d="M1133.7,332V720"/>
+    <path class="cl y d2" d="M1466.3,380V768"/>
+
+    <path class="ln st-dim dw d8" pathLength="1" d="M680,320H1121M680,417H1210M680,512.5H1131M680,624.5H1128M680,720H1121"/>
+
+    <g class="dw d3">
+      <polygon class="ln w6 fl dw d3" pathLength="1" points="1133.7,720 1341.6,840 1341.6,862 1133.7,742"/>
+      <polygon class="ln w6 fl dw d3" pathLength="1" points="1341.6,840 1466.3,768 1466.3,790 1341.6,862"/>
+      <polygon class="ln w6 fl dw d3" pathLength="1" points="1258.4,648 1466.3,768 1341.6,840 1133.7,720"/>
+    </g>
+
+    <polygon class="ln fl dw d4" pathLength="1" points="1139.8,624.5 1340.7,740.5 1340.7,750.5 1139.8,634.5"/>
+    <polygon class="ln fl dw d4" pathLength="1" points="1340.7,740.5 1460.2,671.5 1460.2,681.5 1340.7,750.5"/>
+    <polygon class="fl" points="1259.3,555.5 1460.2,671.5 1340.7,740.5 1139.8,624.5"/>
+    <polygon class="hatch" points="1259.3,555.5 1460.2,671.5 1340.7,740.5 1139.8,624.5"/>
+    <polygon class="ln dw d4" pathLength="1" points="1259.3,555.5 1460.2,671.5 1340.7,740.5 1139.8,624.5"/>
+
+    <polygon class="ln w6 fl dw d5" pathLength="1" points="1143.2,512.5 1340.7,626.5 1340.7,684.5 1143.2,570.5"/>
+    <polygon class="ln w6 fl dw d5" pathLength="1" points="1340.7,626.5 1456.8,559.5 1456.8,617.5 1340.7,684.5"/>
+    <polygon class="ln w6 fl dw d5" pathLength="1" points="1259.3,445.5 1456.8,559.5 1340.7,626.5 1143.2,512.5"/>
+    <path class="ln dw d6" pathLength="1" d="M1274.5,454.3L1158.4,521.3M1289.7,463L1173.6,530M1304.9,471.8L1188.8,538.8M1320.1,480.6L1204,547.6M1335.2,489.3L1219.2,556.3M1350.4,498.1L1234.4,565.1M1365.6,506.9L1249.6,573.9M1380.8,515.7L1264.8,582.7M1396,524.4L1279.9,591.4M1411.2,533.2L1295.1,600.2M1426.4,542L1310.3,609M1441.6,550.7L1325.5,617.7M1230.3,462.2L1427.7,576.2M1201.3,479L1398.7,593M1172.3,495.8L1369.7,609.8"/>
+
+    <polygon class="ln fl dw d6" pathLength="1" points="1222.1,417 1339.8,485 1339.8,493 1222.1,425"/>
+    <polygon class="ln fl dw d6" pathLength="1" points="1339.8,485 1377.9,463 1377.9,471 1339.8,493"/>
+    <polygon class="ln fl st-red dw d6" pathLength="1" points="1260.2,395 1377.9,463 1339.8,485 1222.1,417"/>
+
+    <polygon class="ln fl dw d7" pathLength="1" points="1133.7,320 1341.6,440 1341.6,452 1133.7,332"/>
+    <polygon class="ln fl dw d7" pathLength="1" points="1341.6,440 1466.3,368 1466.3,380 1341.6,452"/>
+    <polygon class="ln fl dw d7" pathLength="1" points="1258.4,248 1466.3,368 1341.6,440 1133.7,320"/>
+
+    <path class="cl y d8" d="M1300,224V320"/>
+
+    <g fill="var(--line)"><rect x="1117" y="316" width="8" height="8"/><rect x="1206" y="413" width="8" height="8"/><rect x="1127" y="508.5" width="8" height="8"/><rect x="1124" y="620.5" width="8" height="8"/><rect x="1117" y="716" width="8" height="8"/></g>
+
+    <text class="t t-dim" x="1592" y="260">装配后 · 正视 · 1:20</text>
+    <rect class="ln w6 dw d9" pathLength="1" x="1592" y="280" width="232" height="48"/>
+    <rect class="hatch" x="1595" y="318" width="226" height="7"/>
+    <path class="ex" d="M1584,280H1556M1584,328H1556M1592,336V376M1824,336V376"/>
+    <path class="dl dw d10" pathLength="1" d="M1568,280V328"/>
+    <text class="t" transform="translate(1556,304) rotate(-90)" text-anchor="middle">236</text>
+    <path class="dl dw d10" pathLength="1" d="M1592,368H1824"/>
+    <text class="t" x="1708" y="358" text-anchor="middle">1150</text>
+  </svg>
+
+  <div class="src">来源：HX-280 电池包 BOM V1.7 · 结构评审纪要 2026.11.28</div>
+  <div class="tb"><div class="nm"><span class="k">名称</span><span class="v">电池包分解图（等轴测）</span></div><div class="sh"><span class="k">张次</span><span><b>03</b> / 07</span></div>
+    <div><span class="k">图号</span><span class="v">HX280-TS-02</span></div><div><span class="k">比例</span><span class="v">1:5</span></div><div><span class="k">日期</span><span class="v">2026.12.10</span></div><div><span class="k">审核</span><span class="v">示例乙</span></div></div>
+</section>
+
+
+<section class="slide s4 light">
+  <div class="chap" style="top:232px"></div><div class="hd label"><span>§02 / 电池包参数</span><span class="r">HX280-TS · REV.B</span></div>
+  <div class="hd-rule"></div>
+  <h1 class="abs h1"><span class="lm"><span>单包 46.6 kWh，能量密度做到 <em class="hl" style="font-style:normal">149</em> Wh/kg</span></span></h1>
+
+  <svg class="fig" viewBox="0 0 1920 1080">
+
+    <text class="t t-dim" x="184" y="256">俯视图</text>
+    <rect class="ln w6 fl dw d1" pathLength="1" x="184" y="272" width="644" height="442"/>
+    <rect class="ln dw d2" pathLength="1" x="208" y="296" width="596" height="394"/>
+    <path class="ln st-dim dw d3" pathLength="1" d="M253.8,296V690M299.7,296V690M345.5,296V690M391.4,296V690M437.2,296V690M483.1,296V690M528.9,296V690M574.8,296V690M620.6,296V690M666.5,296V690M712.3,296V690M758.2,296V690M208,394.5H804M208,592.5H804"/>
+    <path class="ln dw d3" pathLength="1" d="M208,493H804"/>
+    <path class="cl x d4" d="M160,493H852"/>
+    <path class="cl y d4" d="M506,248V738"/>
+
+    <path d="M152,493H180M832,493H860" stroke="var(--red)" stroke-width="6" fill="none"/>
+    <path d="M166,493V529M846,493V529" stroke="var(--red)" stroke-width="2" fill="none" marker-end="url(#arR)"/>
+    <text class="t t-red" x="136" y="486">A</text><text class="t t-red" x="868" y="486">A</text>
+
+    <circle class="ln dw d5" pathLength="1" cx="232" cy="666" r="36"/>
+    <text class="t" x="272" y="640">B</text>
+
+    <path class="ex" d="M176,272H128M176,714H128"/>
+    <path class="dl dw d5" pathLength="1" d="M144,272V714"/>
+    <text class="t" transform="translate(132,600) rotate(-90)" text-anchor="middle">790</text>
+
+
+    <text class="t t-red" x="184" y="768">A–A</text>
+    <rect class="ln w6 fl dw d6" pathLength="1" x="184" y="784" width="644" height="132"/>
+    <rect class="hatch" x="187" y="898" width="638" height="15"/>
+    <path class="ln" d="M184,898H828"/>
+    <path class="ln st-dim dw d7" pathLength="1" d="M208,808V890M253.8,808V890M299.7,808V890M345.5,808V890M391.4,808V890M437.2,808V890M483.1,808V890M528.9,808V890M574.8,808V890M620.6,808V890M666.5,808V890M712.3,808V890M758.2,808V890M804,808V890M208,808H804M208,890H804"/>
+    <path class="cl y d7" d="M506,768V932"/>
+
+    <path class="ex" d="M836,784H876M836,916H876"/>
+    <path class="dl dw d8" pathLength="1" d="M860,784V916"/>
+    <text class="t" transform="translate(888,850) rotate(-90)" text-anchor="middle">236</text>
+
+    <path class="ex" d="M184,924V960M828,924V960"/>
+    <path class="dl dw d8" pathLength="1" d="M184,952H828"/>
+    <text class="t" x="506" y="944" text-anchor="middle">1150</text>
+
+
+    <circle class="ln w6 fl dw d6" pathLength="1" cx="1064" cy="424" r="148"/>
+    <g clip-path="url(#cB)">
+      <rect class="ln" x="900" y="272" width="120" height="196"/>
+      <rect class="ln" x="1036" y="272" width="120" height="196"/>
+      <rect class="ln" x="1172" y="272" width="120" height="196"/>
+      <path class="ln st-dim" d="M900,300H1292"/>
+      <rect class="ln" x="900" y="468" width="400" height="12"/>
+      <rect class="hatch" x="900" y="480" width="400" height="32"/>
+      <path class="ln" d="M900,480H1300M900,512H1300"/>
+      <rect class="ln fl" x="948" y="488" width="56" height="16"/><rect class="ln fl" x="1036" y="488" width="56" height="16"/><rect class="ln fl" x="1124" y="488" width="56" height="16"/>
+      <path class="ln w6" d="M900,532H1300"/>
+    </g>
+    <text class="t t-dim" x="912" y="252">详图 B · 2:1</text>
+    <g class="t"><text x="1078" y="380">①</text><text x="1196" y="466">②</text><text x="1208" y="504">③</text><text x="1164" y="556">④</text></g>
+  </svg>
+  <div class="abs label legend a-fade d8" style="left:912px">① 电芯 LFP 280 Ah<br>② 导热垫 1.5 mm<br>③ 吹胀液冷板 · 流道 16×4<br>④ 箱底 6061-T6 · 3 mm</div>
+
+  <div class="abs tbl a-fade d4">
+    <div class="cap label"><span>主要参数 · SPEC</span><span class="dim">25 °C · 0.5P</span></div>
+    <div class="row"><span class="k">额定能量</span><span class="val">46.6<small>kWh</small></span></div>
+    <div class="row"><span class="k">额定电压 / 容量</span><span class="val">166.4<small>V</small> 280<small>Ah</small></span></div>
+    <div class="row"><span class="k">外形 长×宽×高</span><span class="val">1150×790×236<small>mm</small></span></div>
+    <div class="row"><span class="k">整包重量</span><span class="val">312<small>kg</small></span></div>
+    <div class="row key"><span class="k">重量能量密度</span><span class="val">149<small>Wh/kg</small></span></div>
+    <div class="row"><span class="k">冷却 / 温差</span><span class="val">液冷 ≤3<small>°C</small></span></div>
+    <div class="row"><span class="k">防护等级</span><span class="val">IP67</span></div>
+  </div>
+
+  <div class="src">来源：HX-280 电池包规格书 SPEC-PK-280 V1.4</div>
+  <div class="tb"><div class="nm"><span class="k">名称</span><span class="v">电池包外形与主要参数</span></div><div class="sh"><span class="k">张次</span><span><b>04</b> / 07</span></div>
+    <div><span class="k">图号</span><span class="v">HX280-TS-03</span></div><div><span class="k">比例</span><span class="v">1:10</span></div><div><span class="k">日期</span><span class="v">2026.12.10</span></div><div><span class="k">审核</span><span class="v">示例乙</span></div></div>
+</section>
+
+
+<section class="slide s5">
+  <div class="chap" style="top:392px"></div><div class="hd label"><span>§03 / 型式试验数据</span><span class="r">HX280-TS · REV.B</span></div>
+  <div class="hd-rule"></div>
+  <h1 class="abs h1"><span class="lm"><span>3000 次循环后，容量仍保持 <em class="hl" style="font-style:normal">94.1%</em></span></span></h1>
+
+  <svg class="fig" viewBox="0 0 1920 1080">
+
+    <g>
+      <path class="ln st-faint w6" d="M125.9,452A104,104 0 1 1 306.1,452"/>
+      <path class="ln w6 gv d2" pathLength="100" style="stroke-dasharray:36 100" d="M125.9,452A104,104 0 1 1 306.1,452"/>
+      <path class="ln st-dim" d="M115.5,458L105.1,464M115.5,342L105.1,336M216,284L216,272M316.5,342L326.9,336M316.5,458L326.9,464"/>
+      <path class="st-yel" stroke-width="6" d="M253.4,316L269.7,279.4"/>
+      <path class="ln st-faint w6" d="M563.9,452A104,104 0 1 1 744.1,452"/>
+      <path class="ln w6 gv d3" pathLength="100" style="stroke-dasharray:52 100" d="M563.9,452A104,104 0 1 1 744.1,452"/>
+      <path class="ln st-dim" d="M553.5,458L543.1,464M553.5,342L543.1,336M654,284L654,272M754.5,342L764.9,336M754.5,458L764.9,464"/>
+      <path class="st-yel" stroke-width="6" d="M691.4,316L707.7,279.4"/>
+      <path class="ln st-faint w6" d="M1001.9,452A104,104 0 1 1 1182.1,452"/>
+      <path class="ln w6 gv d4" pathLength="100" style="stroke-dasharray:62.5 100" d="M1001.9,452A104,104 0 1 1 1182.1,452"/>
+      <path class="ln st-dim" d="M991.5,458L981.1,464M991.5,342L981.1,336M1092,284L1092,272M1192.5,342L1202.9,336M1192.5,458L1202.9,464"/>
+      <path class="st-yel" stroke-width="6" d="M1092,308L1092,268"/>
+      <path class="ln st-faint w6" d="M1439.9,452A104,104 0 1 1 1620.1,452"/>
+      <path class="ln w6 gv d5" pathLength="100" style="stroke-dasharray:37.5 100" d="M1439.9,452A104,104 0 1 1 1620.1,452"/>
+      <path class="ln st-dim" d="M1429.5,458L1419.1,464M1429.5,342L1419.1,336M1530,284L1530,272M1630.5,342L1640.9,336M1630.5,458L1640.9,464"/>
+      <path class="st-yel" stroke-width="6" d="M1609.7,446L1644.3,466"/>
+    </g>
+
+    <path class="ln st-faint dw d5" pathLength="1" d="M96,520H1824"/>
+
+
+    <text class="t t-dim" x="96" y="560">容量保持率 % · 等效循环次数</text>
+    <path class="ln st-faint" d="M176,600H1120M176,658H1120M176,716H1120M176,774H1120"/>
+    <path class="ln dw d6" pathLength="1" d="M176,592V832H1128"/>
+    <g class="t t-dim" text-anchor="end"><text x="160" y="606">100</text><text x="160" y="664">90</text><text x="160" y="722">80</text><text x="160" y="780">70</text><text x="160" y="838">60</text></g>
+    <g class="t t-dim" text-anchor="middle"><text x="176" y="864">0</text><text x="412" y="864">2000</text><text x="648" y="864">4000</text><text x="884" y="864">6000</text><text x="1120" y="864">8000</text></g>
+
+    <path stroke="var(--yellow)" stroke-width="2" stroke-dasharray="12 8" fill="none" d="M176,774H1120"/>
+    <text class="t" x="192" y="764" fill="var(--yellow)">质保线 70% @ 8000 次</text>
+
+    <path class="ln st-dim" stroke-dasharray="8 8" d="M530,634.2L648,641.2L766,648.1L884,655.1L1002,662.1L1120,669"/>
+
+    <path class="ln w6 st-red dw d7" pathLength="1" d="M176,600L235,610.4L294,616.8L353,622L412,626.7L471,630.7L530,634.2"/>
+    <g fill="var(--bp)" stroke="var(--red)" stroke-width="2"><rect x="231" y="606.4" width="8" height="8"/><rect x="290" y="612.8" width="8" height="8"/><rect x="349" y="618" width="8" height="8"/><rect x="408" y="622.7" width="8" height="8"/><rect x="467" y="626.7" width="8" height="8"/><rect x="524" y="628.2" width="12" height="12"/></g>
+    <text class="t t-red" x="530" y="608" text-anchor="middle">94.1 · 实测</text>
+    <text class="t t-dim" x="1120" y="652" text-anchor="end">预测 88.1</text>
+
+    <path class="dl dw d9" pathLength="1" d="M1072,669V774"/>
+    <text class="t" x="1056" y="728" text-anchor="end">裕量 18.1 pt</text>
+
+
+    <text class="t t-dim" x="1264" y="560">电芯温度分布 · 416 颗 · 末期放电</text>
+    <g>
+      <rect class="hatch" x="1264" y="802.3" width="72" height="29.7"/><rect class="ln dw d6" pathLength="1" x="1264" y="802.3" width="72" height="29.7"/>
+      <rect class="hatch" x="1352" y="736.1" width="72" height="95.9"/><rect class="ln dw d7" pathLength="1" x="1352" y="736.1" width="72" height="95.9"/>
+      <rect class="hatch" x="1440" y="632" width="72" height="200"/><rect class="ln w6 dw d8" pathLength="1" x="1440" y="632" width="72" height="200"/>
+      <rect class="hatch" x="1528" y="671.2" width="72" height="160.8"/><rect class="ln dw d9" pathLength="1" x="1528" y="671.2" width="72" height="160.8"/>
+      <rect class="hatch" x="1616" y="769.8" width="72" height="62.2"/><rect class="ln dw d10" pathLength="1" x="1616" y="769.8" width="72" height="62.2"/>
+      <rect class="hatch" x="1704" y="818.5" width="72" height="13.5"/><rect class="ln dw d11" pathLength="1" x="1704" y="818.5" width="72" height="13.5"/>
+    </g>
+    <path class="ln" d="M1264,832H1776"/>
+    <g class="t" text-anchor="middle"><text x="1300" y="792">22</text><text x="1388" y="726">71</text><text x="1476" y="620">148</text><text x="1564" y="660">119</text><text x="1652" y="760">46</text><text x="1740" y="808">10</text></g>
+    <g class="t t-dim" text-anchor="middle"><text x="1300" y="864">25.0</text><text x="1388" y="864">25.5</text><text x="1476" y="864">26.0</text><text x="1564" y="864">26.5</text><text x="1652" y="864">27.0</text><text x="1740" y="864">27.5</text></g>
+    <text class="t t-dim" x="1792" y="864">°C</text>
+  </svg>
+
+
+  <div class="abs rd" style="left:112px;top:372px"><span class="ct dec d2" style="--v:1;--f:8"></span><small>ΔSOC %</small></div>
+  <div class="abs rd hot" style="left:550px;top:372px"><span class="ct dec d3" style="--v:2;--f:6"></span><small>ΔT °C</small></div>
+  <div class="abs rd" style="left:988px;top:372px"><span class="ct dec d4" style="--v:92;--f:5"></span><small>η %</small></div>
+  <div class="abs rd" style="left:1426px;top:372px"><span class="ct d5" style="--v:3000"></span><small>次</small></div>
+  <div class="abs gx a-fade d3" style="left:388px;top:288px"><div class="nm">簇内一致性</div><div class="label lb">限值 ≤ 3.0</div></div>
+  <div class="abs gx a-fade d4" style="left:826px;top:288px"><div class="nm">最大温差</div><div class="label lb">限值 ≤ 3.0</div></div>
+  <div class="abs gx a-fade d5" style="left:1264px;top:288px"><div class="nm">往返效率</div><div class="label lb">合同 ≥ 90.0</div></div>
+  <div class="abs gx a-fade d6" style="left:1702px;top:288px"><div class="nm">等效循环</div><div class="label lb">设计 8000</div></div>
+
+  <div class="src">来源：第三方型式试验报告 TR-2026-1187 · 25 °C · 0.5P · DOD 100%</div>
+  <div class="tb"><div class="nm"><span class="k">名称</span><span class="v">型式试验数据看板</span></div><div class="sh"><span class="k">张次</span><span><b>05</b> / 07</span></div>
+    <div><span class="k">图号</span><span class="v">HX280-TS-04</span></div><div><span class="k">比例</span><span class="v">—</span></div><div><span class="k">日期</span><span class="v">2026.12.10</span></div><div><span class="k">审核</span><span class="v">示例乙</span></div></div>
+</section>
+
+
+<section class="slide s6">
+  <div class="chap" style="top:552px"></div><div class="hd label"><span>§04 / 现场实施</span><span class="r">HX280-TS · REV.B</span></div>
+  <div class="hd-rule"></div>
+  <h1 class="abs h1"><span class="lm"><span>进场到并网 <em class="hl" style="font-style:normal">21</em> 天，六道工序各设验收点</span></span></h1>
+
+  <svg class="fig" viewBox="0 0 1920 1080">
+
+    <path class="ex" d="M96,248V296M1824,248V296"/>
+    <path class="dl dw d1" pathLength="1" d="M96,264H1824"/>
+    <rect x="884" y="252" width="152" height="24" fill="var(--bp)"/>
+    <text class="t" x="960" y="270" text-anchor="middle">总工期 21 d</text>
+
+    <path class="ln dw d2" pathLength="1" d="M96,304H1824"/>
+    <path class="ln st-dim" d="M178.3,304v8M260.6,304v8M425.1,304v8M507.4,304v8M589.7,304v8M754.3,304v8M836.6,304v8M918.9,304v8M1083.4,304v8M1248,304v8M1330.3,304v8M1412.6,304v8M1577.1,304v8M1659.4,304v8M1741.7,304v8"/>
+    <path class="ln" d="M96,296v64M342.9,296v64M672,296v64M1001.1,296v64M1165.7,296v64M1494.9,296v64M1824,296v64"/>
+    <g class="t t-dim"><text x="104" y="296">D1</text><text x="351" y="296">D4</text><text x="680" y="296">D8</text><text x="1009" y="296">D12</text><text x="1174" y="296">D14</text><text x="1503" y="296">D18</text></g>
+
+    <path class="dl dw d3" pathLength="1" d="M96,344H342.9"/>
+    <path class="dl dw d3" pathLength="1" d="M342.9,344H672"/>
+    <path class="dl dw d4" pathLength="1" d="M672,344H1001.1"/>
+    <path class="dl dw d4" pathLength="1" d="M1001.1,344H1165.7"/>
+    <path class="dl dw d5" pathLength="1" d="M1165.7,344H1494.9"/>
+    <path class="dl dw d5" pathLength="1" d="M1494.9,344H1824"/>
+    <g class="t" text-anchor="middle"><text x="219.4" y="336">3 d</text><text x="507.4" y="336">4 d</text><text x="836.6" y="336">4 d</text><text x="1083.4" y="336" fill="var(--red)">2 d</text><text x="1330.3" y="336">4 d</text><text x="1659.4" y="336">4 d</text></g>
+
+    <path class="ln st-dim dw d6" pathLength="1" d="M219.4,352V408H124V456M507.4,352V408H416V456M836.6,352V408H708V456M1083.4,352V408H1000V456M1330.3,352V408H1292V456M1659.4,352V408H1584V456"/>
+
+    <path class="cl x d6" d="M80,484H1840"/>
+    <g>
+      <rect class="ln w6 fl dw d7" pathLength="1" x="96" y="456" width="56" height="56"/>
+      <rect class="ln w6 fl dw d7" pathLength="1" x="388" y="456" width="56" height="56"/>
+      <rect class="ln w6 fl dw d8" pathLength="1" x="680" y="456" width="56" height="56"/>
+      <rect class="ln w6 fl st-red dw d8" pathLength="1" x="972" y="456" width="56" height="56"/>
+      <rect class="ln w6 fl dw d9" pathLength="1" x="1264" y="456" width="56" height="56"/>
+      <rect class="ln w6 fl dw d9" pathLength="1" x="1556" y="456" width="56" height="56"/>
+    </g>
+    <g class="t-num" text-anchor="middle"><text x="124" y="494">01</text><text x="416" y="494">02</text><text x="708" y="494">03</text><text x="1000" y="494" fill="var(--red)">04</text><text x="1292" y="494">05</text><text x="1584" y="494">06</text></g>
+  </svg>
+
+  <div class="abs cd a-fade d7" style="left:96px"><div class="nm">基础验收</div><div class="tx">基础平整度 ≤ 5 mm，预埋件偏差 ≤ 10 mm</div><div class="label qc dim">QC-01 · 土建移交单</div></div>
+  <div class="abs cd a-fade d8" style="left:388px"><div class="nm">柜体吊装</div><div class="tx">8 包入柜，M12 螺栓力矩 80 N·m 逐颗复核</div><div class="label qc dim">QC-02 · 力矩记录表</div></div>
+  <div class="abs cd a-fade d9" style="left:680px"><div class="nm">电气接线<span class="tag y">高压</span></div><div class="tx">DC 1500 V 下绝缘电阻 ≥ 100 MΩ</div><div class="label qc dim">QC-03 · 绝缘测试单</div></div>
+  <div class="abs cd a-fade d10" style="left:972px"><div class="nm">液冷注液<span class="tag r">关键</span></div><div class="tx">0.4 MPa 保压 30 min，压降 ≤ 2 kPa</div><div class="label qc dim">QC-04 · 保压曲线</div></div>
+  <div class="abs cd a-fade d11" style="left:1264px"><div class="nm">单机调试</div><div class="tx">BMS 三级通讯与 32 项保护定值逐项校验</div><div class="label qc dim">QC-05 · 定值清单</div></div>
+  <div class="abs cd a-fade d12" style="left:1556px"><div class="nm">并网验收</div><div class="tx">72 h 试运行，往返效率 ≥ 90%</div><div class="label qc dim">QC-06 · 并网报告</div></div>
+
+  <div class="src">来源：HX-280 现场施工组织设计 CO-2026-07 · 工期按 6 人班组计</div>
+  <div class="tb"><div class="nm"><span class="k">名称</span><span class="v">现场实施工序与验收点</span></div><div class="sh"><span class="k">张次</span><span><b>06</b> / 07</span></div>
+    <div><span class="k">图号</span><span class="v">HX280-TS-05</span></div><div><span class="k">比例</span><span class="v">NTS</span></div><div><span class="k">日期</span><span class="v">2026.12.10</span></div><div><span class="k">审核</span><span class="v">示例乙</span></div></div>
+</section>
+
+
+<section class="slide s7">
+  <div class="abs label dim end">END OF DRAWING SET &nbsp;/&nbsp; HX280-TS-00…05</div>
+  <h1 class="abs ttl"><span class="lm"><span class="d1">按图施工，</span></span><span class="lm"><span class="d2">按表验收。</span></span></h1>
+  <p class="abs sub a-fade d4">设计已冻结，后续变更走 ECN 流程。</p>
+  <div class="abs label rev a-fade d5">
+    <div class="r hdr"><span>REV</span><span>日期</span><span>变更内容</span><span>编制</span></div>
+    <div class="r"><span class="num">A</span><span>2026.10.16</span><span class="c-cn">初版方案评审</span><span>林　砚</span></div>
+    <div class="r"><span class="num red">B</span><span>2026.12.10</span><span class="c-cn">液冷流道改为双进双出</span><span>林　砚</span></div>
+  </div>
+
+  <svg class="fig" viewBox="0 0 1920 1080">
+    <path class="cl x d3" d="M1080,440H1720"/>
+    <path class="cl y d3" d="M1400,120V760"/>
+    <circle class="ln w6 dw d1" pathLength="1" cx="1400" cy="440" r="280"/>
+    <circle class="ln dw d2" pathLength="1" cx="1400" cy="440" r="120"/>
+    <path class="dl dw d4" pathLength="1" d="M1202,242L1598,638"/>
+    <text class="t" transform="translate(1268,296) rotate(45)">Ø 560</text>
+    <text class="t t-dim" x="1416" y="146">基准 A</text>
+  </svg>
+  <div class="abs stamp stamp-in d6"><b>APPROVED</b><span class="label">审核 示例乙 · 2026.12.10</span></div>
+
+  <div class="tb"><div class="nm"><span class="k">名称</span><span class="v">修订记录与签发</span></div><div class="sh"><span class="k">张次</span><span><b>07</b> / 07</span></div>
+    <div><span class="k">图号</span><span class="v">HX280-TS-06</span></div><div><span class="k">比例</span><span class="v">—</span></div><div><span class="k">日期</span><span class="v">2026.12.10</span></div><div><span class="k">审核</span><span class="v">示例乙</span></div></div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

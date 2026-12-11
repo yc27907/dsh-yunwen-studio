@@ -1,0 +1,441 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>构成主义 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --paper: #EFE8D8; --paper-2: #E3DAC6; --ink: #151413;
+  --red: #D2261C; --red-deep: #8F1A13; --grey: #7D776B;
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-num: "Bahnschrift", "Arial Narrow", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-label: "Consolas", "Cascadia Mono", "Microsoft YaHei", monospace, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, monospace;
+  --ease-machine: cubic-bezier(.77,0,.18,1);
+  --ease-cut: cubic-bezier(.2,0,0,1);
+}
+.slide { background: var(--paper); color: var(--ink); font-family: var(--f-cn); }
+.abs { position: absolute; }
+
+
+.slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .35; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .32  0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.dark::after { mix-blend-mode: screen; opacity: .25; }
+
+
+.display { font: 900 120px/1.0 var(--f-cn); letter-spacing: -.03em; }
+.h1 { font: 700 64px/1.15 var(--f-cn); letter-spacing: -.01em; }
+.h2 { font: 500 40px/1.25 var(--f-cn); }
+.body { font: 400 28px/1.6 var(--f-cn); }
+.num { font-family: var(--f-num); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.kicker { font: 700 20px/1.2 var(--f-num); letter-spacing: .18em; text-transform: uppercase; }
+.label { font: 400 16px/1.4 var(--f-label); letter-spacing: .04em; }
+.mark { background: var(--ink); color: var(--paper); padding: 0 .12em; margin: 0 .04em; }
+.mark-r { background: var(--red); color: var(--paper); padding: 0 .12em; margin: 0 .04em; }
+
+
+.hd { position: absolute; left: 96px; right: 96px; top: 68px; display: flex; justify-content: space-between; }
+.hd .r { color: var(--grey); }
+.hd-rule { position: absolute; left: 96px; width: 1728px; top: 104px; height: 2px; background: var(--ink); }
+.ft { position: absolute; left: 96px; right: 96px; bottom: 64px; display: flex; justify-content: space-between; align-items: baseline; }
+.ft .src { color: var(--grey); font-size: 14px; }
+.ft .pg { font: 700 28px/1 var(--f-num); }
+.ft .pg small { font: 400 16px/1 var(--f-num); color: var(--grey); margin-left: 6px; }
+.chap { position: absolute; left: 0; width: 16px; height: 160px; background: var(--red); }
+
+
+.slide.is-active .a-iris { animation: iris 640ms var(--ease-cut) both; }
+@keyframes iris { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(71% at 50% 50%); } }
+.slide.is-active .a-growx { animation: growX 560ms var(--ease-machine) both; }
+@keyframes growX { from { transform: scaleX(0); } }
+.slide.is-active .a-growy { animation: growY 560ms var(--ease-machine) both; }
+@keyframes growY { from { transform: scaleY(0); } }
+.slide.is-active .a-wipe { animation: wipe 600ms var(--ease-machine) both; }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.slide.is-active .a-wipe-tl { animation: wipeTL 900ms var(--ease-machine) both; }
+@keyframes wipeTL { from { clip-path: inset(0 100% 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.lm { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+.lm > span { display: block; }
+.slide.is-active .lm > span { animation: lineUp 420ms var(--ease-cut) both; }
+@keyframes lineUp { from { transform: translateY(105%); } }
+.slide.is-active .a-fade { animation: fadeUp 420ms var(--ease-cut) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } }
+.d1 { animation-delay: 120ms !important; } .d2 { animation-delay: 240ms !important; }
+.d3 { animation-delay: 360ms !important; } .d4 { animation-delay: 480ms !important; }
+.d5 { animation-delay: 600ms !important; } .d6 { animation-delay: 720ms !important; }
+.d7 { animation-delay: 840ms !important; } .d8 { animation-delay: 960ms !important; }
+.d9 { animation-delay: 1080ms !important; } .d10 { animation-delay: 1200ms !important; }
+
+
+.s1 .sun { left: 1088px; top: 120px; width: 640px; height: 640px; border-radius: 50%; background: var(--ink); }
+.s1 .wedge { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--red);
+  clip-path: polygon(250px 1080px, 640px 1080px, 1180px 470px); }
+.slide.is-active.s1 .wedge { animation: wedgeIn 760ms var(--ease-machine) 280ms both; }
+@keyframes wedgeIn { from { transform: translate(-320px, 360px); } }
+.s1 .orbit { left: 0; top: 0; }
+.s1 .bar { left: 96px; top: 900px; width: 720px; height: 16px; background: var(--ink); transform-origin: left; }
+.s1 .kicker { left: 96px; top: 176px; color: var(--red); }
+.s1 .display { left: 92px; top: 222px; }
+.s1 .sub { left: 96px; top: 500px; font: 500 32px/1.4 var(--f-cn); }
+.s1 .meta { left: 96px; top: 940px; }
+.s1 .meta2 { right: 96px; bottom: 64px; color: var(--grey); text-align: right; }
+.s1 .inside { left: 1240px; top: 560px; color: var(--paper); }
+
+
+.s2 .title { left: 96px; top: 136px; }
+.s2 .title .kicker { color: var(--red); display: block; margin-bottom: 16px; }
+.s2 .rows { left: 96px; top: 344px; width: 1728px; }
+.s2 .row { position: relative; height: 104px; margin-bottom: 24px; display: flex; align-items: center; }
+.s2 .row .no { width: 292px; font: 700 64px/1 var(--f-num); }
+.s2 .row .bar { height: 104px; background: var(--ink); color: var(--paper); display: flex; align-items: center; padding-left: 32px;
+  font: 700 40px/1 var(--f-cn); transform-origin: left; }
+.s2 .row .bar.hot { background: var(--red); }
+.s2 .row .pp { margin-left: 24px; font: 700 32px/1 var(--f-num); }
+.s2 .row .pp small { display: block; font: 400 14px/1.3 var(--f-label); color: var(--grey); letter-spacing: .04em; margin-top: 4px; }
+.s2 .axis { left: 388px; top: 344px; width: 2px; height: 640px; background: var(--ink); }
+
+
+.s3 { background: var(--ink); color: var(--paper); }
+.s3 .sq { left: 1136px; top: 150px; width: 580px; height: 580px; background: var(--red); transform: rotate(-12deg); }
+.slide.is-active.s3 .sq { animation: sqIn 820ms var(--ease-machine) both; }
+@keyframes sqIn { from { transform: rotate(0deg) scale(.0); } }
+.s3 .rod { left: 760px; top: 640px; width: 1100px; height: 16px; background: var(--paper); transform: rotate(-30deg); transform-origin: left center; }
+.s3 .dot { left: 1756px; top: 112px; width: 64px; height: 64px; border-radius: 50%; background: var(--paper); }
+.s3 .big { left: 56px; bottom: -150px; font: 700 700px/0.8 var(--f-num); color: var(--paper); letter-spacing: -.04em; }
+.slide.is-active.s3 .big { animation: bigUp 900ms var(--ease-machine) 200ms both; }
+@keyframes bigUp { from { transform: translateY(380px); } }
+.s3 .label { left: 96px; top: 168px; color: var(--red); }
+.s3 .h { left: 96px; top: 208px; font: 900 104px/1.05 var(--f-cn); letter-spacing: -.02em; }
+.s3 .lead { left: 100px; top: 452px; width: 760px; font: 400 28px/1.6 var(--f-cn); opacity: .72; }
+
+
+.s4 .band { left: 0; top: 106px; width: 1920px; height: 974px; background: var(--red);
+  clip-path: polygon(0 934px, 1920px -174px, 1920px 66px, 0 1174px); }
+.slide.is-active.s4 .band { animation: band 800ms var(--ease-machine) both; }
+@keyframes band { from { clip-path: polygon(0 934px, 0 934px, 0 1174px, 0 1174px); } }
+.s4 .kicker { left: 96px; top: 200px; color: var(--red); }
+.s4 .state { left: 92px; top: 240px; width: 1500px; font: 900 96px/1.12 var(--f-cn); letter-spacing: -.02em; }
+.s4 .more { left: 96px; top: 520px; width: 600px; }
+.s4 .dot { left: 1500px; top: 690px; width: 120px; height: 120px; border-radius: 50%; background: var(--ink); }
+.s4 .tag { left: 1500px; top: 830px; width: 324px; }
+
+
+.s5 .n { left: 72px; top: 150px; font: 700 600px/0.86 var(--f-num); letter-spacing: -.05em; }
+.s5 .pct { left: 650px; top: 192px; font: 700 180px/1 var(--f-num); color: var(--red); }
+.s5 .dim { left: 96px; top: 700px; width: 700px; height: 2px; background: var(--ink); transform-origin: left; }
+.s5 .dim::before, .s5 .dim::after { content: ""; position: absolute; top: -12px; width: 2px; height: 26px; background: var(--ink); }
+.s5 .dim::before { left: 0; } .s5 .dim::after { right: 0; }
+.s5 .dimtxt { left: 96px; top: 720px; }
+.s5 .dimtxt2 { left: 550px; top: 720px; width: 246px; text-align: right; color: var(--grey); }
+.s5 .focus { left: 1118px; top: 300px; width: 40px; height: 40px; border-radius: 50%; background: var(--red); }
+.s5 .h1 { left: 1182px; top: 280px; width: 640px; }
+.s5 .body { left: 1182px; top: 480px; width: 600px; }
+.s5 .wedge { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--ink);
+  clip-path: polygon(1920px 820px, 1920px 1080px, 1180px 1080px); }
+
+
+.s6 .h1 { left: 96px; top: 140px; width: 1400px; }
+.s6 .chart { left: 96px; top: 340px; width: 1728px; }
+.s6 .c-row { display: flex; align-items: center; height: 64px; margin-bottom: 22px; }
+.s6 .c-name { width: 268px; text-align: right; padding-right: 24px; font: 500 26px/1 var(--f-cn); }
+.s6 .c-bar { height: 64px; background: var(--ink); transform-origin: left; }
+.s6 .c-bar.hot { background: var(--red); }
+.s6 .c-val { margin-left: 16px; font: 700 34px/1 var(--f-num); font-variant-numeric: tabular-nums; }
+.s6 .c-val.hot { color: var(--red); }
+.s6 .base { left: 362px; top: 330px; width: 2px; height: 600px; background: var(--ink); }
+.s6 .legend { right: 96px; top: 160px; display: flex; align-items: center; gap: 16px; }
+.s6 .legend i { width: 48px; height: 48px; background: var(--red); display: block; }
+
+
+.s7 .right { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--ink);
+  clip-path: polygon(1060px 0, 1920px 0, 1920px 1080px, 436px 1080px); }
+.slide.is-active.s7 .right { animation: rightIn 760ms var(--ease-machine) both; }
+@keyframes rightIn { from { clip-path: polygon(1920px 0, 1920px 0, 1920px 1080px, 1920px 1080px); } }
+.s7 .col { width: 560px; }
+.s7 .L { left: 96px; top: 232px; }
+.s7 .R { left: 1264px; top: 232px; color: var(--paper); }
+.s7 .kicker { display: block; margin-bottom: 20px; }
+.s7 .L .kicker { color: var(--grey); } .s7 .R .kicker { color: var(--red); }
+.s7 .t { font: 700 52px/1.2 var(--f-cn); margin-bottom: 40px; }
+.s7 .L .t { color: var(--grey); }
+.s7 .big { font: 700 150px/0.9 var(--f-num); margin-bottom: 40px; letter-spacing: -.03em; }
+.s7 .L .big { color: var(--grey); } .s7 .R .big { color: var(--red); }
+.s7 .big small { font-size: 56px; margin-left: 8px; }
+.s7 ul { list-style: none; }
+.s7 li { font: 400 26px/1.5 var(--f-cn); padding: 14px 0; border-top: 2px solid currentColor; }
+.s7 .L li { color: rgba(21,20,19,.62); border-color: rgba(21,20,19,.2); }
+.s7 .R li { border-color: rgba(239,232,216,.25); }
+.s7 .vs { left: 688px; top: 480px; width: 120px; height: 120px; border-radius: 50%; background: var(--red); color: var(--paper);
+  display: grid; place-items: center; font: 700 40px/1 var(--f-num); letter-spacing: .02em; }
+
+
+.s8 .horn { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--red);
+  clip-path: polygon(300px 540px, 1920px 100px, 1920px 980px); }
+.slide.is-active.s8 .horn { animation: horn 820ms var(--ease-machine) both; }
+@keyframes horn { from { clip-path: polygon(300px 540px, 300px 540px, 300px 540px); } }
+.s8 .head { left: 96px; top: 360px; width: 360px; height: 360px; border-radius: 50%; overflow: hidden; background: #222; }
+.s8 .head svg { width: 100%; height: 100%; display: block; }
+.s8 .q { left: 960px; top: 410px; width: 860px; font: 700 60px/1.32 var(--f-cn); color: var(--paper); letter-spacing: -.01em; }
+.s8 .qm { left: 952px; top: 236px; font: 700 160px/1 var(--f-num); color: var(--ink); }
+.s8 .who { left: 96px; top: 760px; }
+.s8 .who b { display: block; font: 700 32px/1.3 var(--f-cn); margin-bottom: 6px; }
+
+
+.s9 .sq { left: 640px; top: 140px; width: 640px; height: 640px; background: var(--ink); color: var(--paper); }
+.s9 .sq p { position: absolute; left: 56px; bottom: 56px; font: 900 64px/1.15 var(--f-cn); letter-spacing: -.02em; }
+.s9 .sq .label { position: absolute; left: 56px; top: 48px; color: var(--red); }
+.s9 .redbar { left: 640px; top: 780px; width: 640px; height: 16px; background: var(--red); transform-origin: left; }
+.s9 .contact { left: 640px; top: 840px; width: 640px; display: flex; justify-content: space-between; }
+.s9 .contact span { color: var(--grey); }
+</style>
+<meta name="description" content="构成主义：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="abs sun a-iris"></div>
+  <div class="abs wedge"></div>
+  <svg class="abs orbit" width="1920" height="1080" viewBox="0 0 1920 1080" data-bleed>
+    <line x1="96" y1="1040" x2="1180" y2="414" stroke="#151413" stroke-width="2" stroke-dasharray="1252" stroke-dashoffset="0"/>
+  </svg>
+  <div class="abs bar a-growx d6"></div>
+  <div class="abs kicker a-fade d3">Annual Report · 2026</div>
+  <h1 class="abs display"><span class="lm"><span class="d4">二〇二六年度</span></span><span class="lm"><span class="d5">经营<span style="color:var(--red)">报告</span></span></span></h1>
+  <div class="abs sub a-fade d6">以结构换增长：从规模扩张走向效率重建</div>
+  <div class="abs label meta a-fade d7">DOC-2026-001 / REV.A / 示例经营管理部</div>
+  <div class="abs label meta2 a-fade d8">2026.12.10<br>PUBLIC EXAMPLE</div>
+  <div class="abs label inside a-fade d8">Ø 640 · FIG.01</div>
+</section>
+
+
+<section class="slide s2">
+  <div class="hd label"><span>§00 / 目录</span><span class="r">RPT-2026 · REV.A</span></div>
+  <div class="hd-rule"></div>
+  <div class="abs title"><span class="kicker">Contents</span><span class="h1">五个章节，篇幅即重点</span></div>
+  <div class="abs axis a-growy" style="transform-origin:top"></div>
+  <div class="abs rows">
+    <div class="row"><span class="no">01</span><span class="bar a-growx d1" style="width:520px">年度回顾</span><span class="pp a-fade d3">03<small>6 PAGES</small></span></div>
+    <div class="row"><span class="no" style="color:var(--red)">02</span><span class="bar hot a-growx d2" style="width:1120px">市场结构的变化</span><span class="pp a-fade d4">09<small>14 PAGES · 重点</small></span></div>
+    <div class="row"><span class="no">03</span><span class="bar a-growx d3" style="width:800px">产品与组织</span><span class="pp a-fade d5">23<small>10 PAGES</small></span></div>
+    <div class="row"><span class="no">04</span><span class="bar a-growx d4" style="width:640px">财务表现</span><span class="pp a-fade d6">33<small>8 PAGES</small></span></div>
+    <div class="row"><span class="no">05</span><span class="bar a-growx d5" style="width:400px">2027 计划</span><span class="pp a-fade d7">41<small>5 PAGES</small></span></div>
+  </div>
+  <div class="ft label"><span class="src">条形长度 = 章节页数</span><span class="pg">02<small>/ 09</small></span></div>
+</section>
+
+
+<section class="slide s3 dark">
+  <div class="abs rod a-growx d4"></div>
+  <div class="abs sq"></div>
+  <div class="abs dot a-iris d6"></div>
+  <div class="abs big" data-bleed>02</div>
+  <div class="abs label a-fade d3">SECTION 02 / 05</div>
+  <h2 class="abs h"><span class="lm"><span class="d4">市场结构</span></span><span class="lm"><span class="d5">的变化</span></span></h2>
+  <p class="abs lead a-fade d6">头部集中度三年提升 11 个百分点，中腰部客户成为新的增量来源。</p>
+</section>
+
+
+<section class="slide s4">
+  <div class="chap" style="top:232px"></div>
+  <div class="hd label"><span>§02 / 市场结构</span><span class="r">RPT-2026 · REV.A</span></div>
+  <div class="hd-rule"></div>
+  <div class="abs band"></div>
+  <div class="abs kicker a-fade d2">Thesis 02.1</div>
+  <h2 class="abs state"><span class="lm"><span class="d3">增长不再来自<span class="mark">更多客户</span>，</span></span><span class="lm"><span class="d4">而来自<span class="mark-r">更深的客户</span>。</span></span></h2>
+  <p class="abs body more a-fade d6">2026 年新增收入的 68% 来自存量客户的二次采购与扩容，新客贡献连续三年下降。</p>
+  <div class="abs dot a-iris d7"></div>
+  <div class="abs label tag a-fade d8">FIG.02 / 存量客户 = 签约满 12 个月</div>
+  <div class="ft label"><span class="src">来源：示例 CRM 数据，2024–2026</span><span class="pg">04<small>/ 09</small></span></div>
+</section>
+
+
+<section class="slide s5">
+  <div class="chap" style="top:232px"></div>
+  <div class="hd label"><span>§02 / 市场结构</span><span class="r">RPT-2026 · REV.A</span></div>
+  <div class="hd-rule"></div>
+  <div class="abs wedge"></div>
+  <div class="abs n a-fade" data-count="68">68</div>
+  <div class="abs pct a-fade d3">%</div>
+  <div class="abs dim a-growx d4"></div>
+  <div class="abs label dimtxt a-fade d5">Δ 2024 → 2026 · +21 PP</div>
+  <div class="abs label dimtxt2 a-fade d5">SCALE 1:1</div>
+  <div class="abs focus a-iris d5"></div>
+  <h2 class="abs h1"><span class="lm"><span class="d5">新增收入来自</span></span><span class="lm"><span class="d6">存量客户</span></span></h2>
+  <p class="abs body a-fade d7">两年前这一比例是 47%。扩容订单的平均客单价是新签订单的 1.8 倍，销售周期只有一半。</p>
+  <div class="ft label"><span class="src">来源：示例收入拆分，口径为合同额</span><span class="pg" style="color:var(--paper)">05<small style="color:var(--paper);opacity:.6">/ 09</small></span></div>
+</section>
+
+
+<section class="slide s6">
+  <div class="chap" style="top:232px"></div>
+  <div class="hd label"><span>§02 / 市场结构</span><span class="r">RPT-2026 · REV.A</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs h1"><span class="lm"><span>华东一个区贡献了近四成增量</span></span></h2>
+  <div class="abs legend label a-fade d2"><i></i>重点：华东区</div>
+  <div class="abs base"></div>
+  <div class="abs chart">
+    <div class="c-row"><span class="c-name">华东</span><span class="c-bar hot a-growx d8" style="width:1180px"></span><span class="c-val hot a-fade d9">3.82 亿</span></div>
+    <div class="c-row"><span class="c-name">华南</span><span class="c-bar a-growx d1" style="width:690px"></span><span class="c-val a-fade d2">2.24</span></div>
+    <div class="c-row"><span class="c-name">华北</span><span class="c-bar a-growx d2" style="width:560px"></span><span class="c-val a-fade d3">1.81</span></div>
+    <div class="c-row"><span class="c-name">西南</span><span class="c-bar a-growx d3" style="width:400px"></span><span class="c-val a-fade d4">1.29</span></div>
+    <div class="c-row"><span class="c-name">华中</span><span class="c-bar a-growx d4" style="width:318px"></span><span class="c-val a-fade d5">1.03</span></div>
+    <div class="c-row"><span class="c-name">西北</span><span class="c-bar a-growx d5" style="width:150px"></span><span class="c-val a-fade d6">0.48</span></div>
+    <div class="c-row"><span class="c-name">东北</span><span class="c-bar a-growx d6" style="width:96px"></span><span class="c-val a-fade d7">0.31</span></div>
+  </div>
+  <div class="ft label"><span class="src">单位：亿元 · 2026 年新增合同额 · 合计 10.98 亿</span><span class="pg">06<small>/ 09</small></span></div>
+</section>
+
+
+<section class="slide s7">
+  <div class="abs right"></div>
+  <div class="hd label" style="z-index:3"><span>§03 / 产品与组织</span><span class="r" style="color:#7D776B">RPT-2026 · REV.A</span></div>
+  <div class="abs col L a-fade d3">
+    <span class="kicker">Before · 2024</span>
+    <div class="t">按地区划分的<br>销售团队</div>
+    <div class="big">42<small>天</small></div>
+    <ul><li>每个区独立报价，折扣口径不一</li><li>大客户跨区采购需要三方协调</li><li>售后与销售分属两个部门</li></ul>
+  </div>
+  <div class="abs col R a-fade d5">
+    <span class="kicker">After · 2026</span>
+    <div class="t">按行业划分的<br>客户团队</div>
+    <div class="big">19<small>天</small></div>
+    <ul><li>统一价格体系，一个客户一个负责人</li><li>行业方案复用率达到 60%</li><li>客户成功并入前线团队</li></ul>
+  </div>
+  <div class="abs vs a-iris d4">VS</div>
+  <div class="ft label"><span class="src">指标：从商机确认到签约的平均天数</span><span class="pg" style="color:var(--paper)">07<small>/ 09</small></span></div>
+</section>
+
+
+<section class="slide s8">
+  <div class="hd label"><span>§03 / 产品与组织</span><span class="r">RPT-2026 · REV.A</span></div>
+  <div class="hd-rule"></div>
+  <div class="abs horn"></div>
+  <div class="abs head a-iris d2">
+
+    <svg viewBox="0 0 360 360"><rect width="360" height="360" fill="#2a2826"/>
+      <circle cx="180" cy="150" r="78" fill="#d8d2c4"/><path d="M40 360 C60 250 120 228 180 228 C240 228 300 250 320 360Z" fill="#d8d2c4"/>
+      <path d="M102 150 A78 78 0 0 1 258 150 L258 120 A78 78 0 0 0 102 120Z" fill="#151413"/>
+      <rect width="360" height="360" fill="url(#ht)" opacity=".35"/>
+      <defs><pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#000"/></pattern></defs></svg>
+  </div>
+  <div class="abs qm a-fade d3">“</div>
+  <blockquote class="abs q"><span class="lm"><span class="d4">组织要长成客户的形状，</span></span><span class="lm"><span class="d5">而不是让客户</span></span><span class="lm"><span class="d6">适应我们的地图。</span></span></blockquote>
+  <div class="abs label who a-fade d7"><b>示例甲</b>首席执行官 / 2026 年 9 月管理层会议</div>
+  <div class="ft label"><span class="src">　</span><span class="pg">08<small>/ 09</small></span></div>
+</section>
+
+
+<section class="slide s9">
+  <div class="abs sq a-wipe-tl">
+    <span class="label">END OF DOCUMENT</span>
+    <p><span class="lm"><span class="d5">更少的客户，</span></span><span class="lm"><span class="d6">更深的关系。</span></span></p>
+  </div>
+  <div class="abs redbar a-growx d7"></div>
+  <div class="abs label contact a-fade d8"><b>示例经营管理部</b><span>hello@example.com · 示例联系</span></div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

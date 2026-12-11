@@ -1,0 +1,469 @@
+﻿
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>罗德琴科 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --paper: #EFE8D8; --paper-2: #E3DAC6; --ink: #151413; --red: #D2261C; --grey: #7D776B;
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-lat: "Century Gothic", "Trebuchet MS", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-label: "Consolas", "Cascadia Mono", "Microsoft YaHei", monospace, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, monospace;
+  --reg: 12px;
+  --t-paste: 320ms;
+  --t-cut: 280ms;
+  --gap: 120ms;
+}
+.slide { background: var(--paper); color: var(--ink); font-family: var(--f-cn); }
+.abs { position: absolute; }
+h1, h2, p { margin: 0; font-weight: inherit; }
+.slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .4; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .32  0 0 0 .2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+
+.cn9 { font-family: var(--f-cn); font-weight: 900; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
+.lat { font-family: var(--f-lat); font-weight: 700; letter-spacing: -.04em; line-height: .8; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.body { font: 400 28px/1.6 var(--f-cn); }
+.label { font: 400 16px/1.4 var(--f-label); letter-spacing: .04em; }
+.stack > span { display: block; white-space: nowrap; }
+.red { color: var(--red); }
+.on-red { color: var(--paper); }
+
+
+.hd { position: absolute; left: 96px; right: 96px; top: 68px; display: flex; justify-content: space-between; }
+.hd .r { color: var(--grey); }
+.hd-rule { position: absolute; left: 96px; width: 1728px; top: 104px; height: 2px; background: var(--ink); }
+.ft { position: absolute; left: 96px; right: 96px; bottom: 64px; display: flex; justify-content: space-between; align-items: baseline; }
+.ft .src { color: var(--grey); font-size: 14px; }
+.ft .pg { font: 700 28px/1 var(--f-lat); }
+.ft .pg small { font: 400 16px/1 var(--f-lat); color: var(--grey); margin-left: 6px; }
+
+
+.ph { position: absolute; overflow: hidden; background: var(--paper-2); }
+.ph svg { display: block; width: 100%; height: 100%; }
+.ph.rp::after { content: ""; position: absolute; inset: 0; background: var(--red); mix-blend-mode: multiply; opacity: .88; }
+.ph.round { border-radius: 50%; }
+.cap { position: absolute; color: var(--paper); background: var(--ink); padding: 4px 10px; }
+
+
+.arrow { position: absolute; display: flex; align-items: center; transform-origin: left center; }
+.arrow i { display: block; background: currentColor; }
+.arrow b { font-weight: 400; display: block; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+
+.slide.is-active .p { animation: paste var(--t-paste) steps(2, end) both; }
+@keyframes paste { from { transform: translate(var(--reg), calc(var(--reg) * -1)); opacity: 0; } }
+.slide.is-active .p2 { animation: paste2 var(--t-paste) steps(2, end) both; }
+@keyframes paste2 { from { transform: translate(calc(var(--reg) * -1), var(--reg)); opacity: 0; } }
+.slide.is-active .c { animation: cut var(--t-cut) steps(2, end) both; }
+@keyframes cut { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-10% -2% -10% 0); } }
+.slide.is-active .grow { animation: grow 360ms steps(3, end) both; }
+@keyframes grow { from { transform: scaleX(0); } }
+.slide.is-active .horn { animation: horn 420ms steps(3, end) both; }
+.d1 { animation-delay: calc(var(--gap) * 1) !important; } .d2 { animation-delay: calc(var(--gap) * 2) !important; }
+.d3 { animation-delay: calc(var(--gap) * 3) !important; } .d4 { animation-delay: calc(var(--gap) * 4) !important; }
+.d5 { animation-delay: calc(var(--gap) * 5) !important; } .d6 { animation-delay: calc(var(--gap) * 6) !important; }
+.d7 { animation-delay: calc(var(--gap) * 7) !important; } .d8 { animation-delay: calc(var(--gap) * 8) !important; }
+.d9 { animation-delay: calc(var(--gap) * 9) !important; }
+@media (prefers-reduced-motion: reduce) { .slide * { animation: none !important; } }
+
+
+.s1 .ph-main { left: 96px; top: 72px; width: 560px; height: 600px; }
+.s1 .ph-book { left: 480px; top: 560px; width: 304px; height: 400px; }
+.s1 .horn1 { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--red);
+  clip-path: polygon(648px 344px, 1824px 72px, 1824px 616px); }
+@keyframes horn { from { clip-path: polygon(648px 344px, 648px 344px, 648px 344px); } }
+.s1 .shout { left: 1000px; top: 288px; font-size: 136px; color: var(--paper); }
+.s1 .title { left: 826px; top: 456px; }
+.s1 .title .l1 { font-size: 160px; }
+.s1 .title .l2 { font-size: 64px; margin: 16px 0 16px 8px; }
+.s1 .title .l3 { font-size: 160px; }
+.s1 .lab-l { left: 96px; top: 984px; }
+.s1 .lab-r { right: 96px; top: 984px; text-align: right; color: var(--grey); }
+
+
+.s2 .title { left: 96px; top: 160px; }
+.s2 .title .y { font-size: 240px; }
+.s2 .title .l2 { font-size: 64px; margin: 40px 0 16px; }
+.s2 .title .l3 { font-size: 128px; }
+.s2 .txt { left: 96px; top: 680px; width: 760px; }
+.s2 .ph-fac { left: 972px; top: 136px; width: 708px; height: 560px; }
+.s2 .ph-kio { left: 1264px; top: 520px; width: 560px; height: 440px; }
+.s2 .ph-fac .cap { left: 0; top: 0; }
+.s2 .ph-kio .cap { left: 0; bottom: 0; z-index: 2; }
+.s2 .arr { left: 96px; top: 840px; width: 1144px; color: var(--ink); }
+.s2 .arr i { height: 16px; flex: 1; } .s2 .arr b { width: 64px; height: 64px; }
+
+
+.s3 .horn3 { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--red);
+  clip-path: polygon(96px 540px, 1824px 136px, 1824px 944px); }
+.s3.is-active .horn3 { animation-name: horn3; }
+@keyframes horn3 { from { clip-path: polygon(96px 540px, 96px 540px, 96px 540px); } }
+.s3 .ph-spk { left: 96px; top: 400px; width: 280px; height: 280px; }
+.s3 .slogan { left: 1118px; top: 336px; color: var(--paper); }
+.s3 .slogan .l1, .s3 .slogan .l3 { font-size: 144px; }
+.s3 .slogan .l2 { font-size: 88px; margin: 24px 0; }
+.s3 .bang { left: 1600px; top: 312px; font-size: 600px; color: var(--ink); }
+.s3 .who { left: 96px; top: 712px; width: 520px; }
+
+
+.s4 .ph-fd { left: 640px; top: 136px; width: 1184px; height: 824px; clip-path: polygon(0 0, 100% 0, 100% 100%, 504px 100%); }
+.s4 .ph-crowd { left: 1464px; top: 600px; width: 360px; height: 360px; }
+.s4 .bar { left: 800px; top: 840px; width: 560px; height: 48px; background: var(--ink); color: var(--paper);
+  display: flex; align-items: center; padding-left: 24px; transform-origin: left center; }
+.s4 .kick { left: 96px; top: 160px; color: var(--red); }
+.s4 .title { left: 96px; top: 208px; }
+.s4 .title .l1, .s4 .title .l3 { font-size: 160px; }
+.s4 .title .l2 { font-size: 64px; margin: 16px 0 16px 8px; }
+.s4 .txt { left: 96px; top: 704px; width: 520px; }
+
+
+.s5 .h1 { left: 96px; top: 144px; font-size: 64px; }
+.s5 .col { position: absolute; width: 560px; }
+.s5 .col .n { font-size: 240px; display: block; }
+.s5 .col .u { font-size: 36px; display: block; margin-top: 40px; }
+.s5 .c1 { left: 96px; top: 312px; }
+.s5 .c3 { left: 1264px; top: 312px; }
+.s5 .blk { left: 680px; top: 392px; width: 560px; height: 520px; background: var(--red); }
+.s5 .c2 { left: 728px; top: 448px; color: var(--paper); }
+.s5 .rule { height: 6px; background: var(--ink); width: 560px; margin-top: 32px; }
+.s5 .ph-bk { left: 1264px; top: 640px; width: 560px; height: 320px; }
+.s5 .arr { left: 96px; top: 824px; width: 560px; color: var(--ink); }
+.s5 .arr i { height: 16px; flex: 1; } .s5 .arr b { width: 64px; height: 64px; }
+
+
+.s6 .title { left: 96px; top: 136px; }
+.s6 .title .l1 { font-size: 96px; margin-bottom: 24px; }
+.s6 .title .l2 { font-size: 240px; }
+.s6 .title .l3 { font-size: 160px; margin-top: 40px; color: var(--red); }
+.s6 .ph-spk { left: 1344px; top: 72px; width: 480px; height: 480px; }
+.s6 .ph-fac { left: 1104px; top: 392px; width: 344px; height: 256px; }
+.s6 .arr { left: 96px; top: 728px; width: 1728px; color: var(--red); }
+.s6 .arr i { height: 120px; flex: 1; } .s6 .arr b { width: 192px; height: 192px; }
+.s6 .contact { left: 96px; top: 960px; right: 96px; display: flex; justify-content: space-between; }
+.s6 .contact .r { color: var(--grey); }
+</style>
+<meta name="description" content="罗德琴科：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="dS" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4" cy="4" r="1.2" fill="#151413"/></pattern>
+    <pattern id="dM" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4" cy="4" r="2.4" fill="#151413"/></pattern>
+    <pattern id="dL" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4" cy="4" r="3.6" fill="#151413"/></pattern>
+    <pattern id="win" width="60" height="88" patternUnits="userSpaceOnUse"><rect x="14" y="16" width="30" height="44" fill="#EFE8D8"/></pattern>
+    <pattern id="news" width="300" height="22" patternUnits="userSpaceOnUse"><rect x="0" y="8" width="300" height="6" fill="#151413"/></pattern>
+    <pattern id="awn" width="80" height="48" patternUnits="userSpaceOnUse"><rect width="40" height="48" fill="#151413"/><rect x="40" width="40" height="48" fill="#EFE8D8"/></pattern>
+  </defs>
+
+
+  <symbol id="i-shout" viewBox="0 0 560 600" preserveAspectRatio="xMidYMid slice">
+    <rect width="560" height="600" fill="#E3DAC6"/>
+    <rect width="560" height="600" fill="url(#dS)"/>
+    <path d="M0,0 H300 L0,520Z" fill="url(#dM)"/>
+    <path d="M0,600 L0,500 C70,450 150,430 220,424 L340,424 C430,432 500,470 560,500 L560,600Z" fill="#151413"/>
+    <path d="M220,424 L340,424 C430,432 500,470 560,500" stroke="#EFE8D8" stroke-width="6" fill="none"/>
+    <path d="M230,440 L246,330 L330,330 L344,440Z" fill="#151413"/>
+    <path d="M180,250 C172,150 240,84 320,86 C400,88 440,150 440,206 L460,252 L442,262 L452,284 L436,294 L442,318 C434,338 404,344 376,338 L358,370 L250,384 C206,356 186,304 180,250Z" fill="#151413"/>
+    <path d="M172,250 C160,140 240,64 330,70 C410,76 450,136 448,180 C420,150 370,136 320,140 C260,144 230,176 220,230 C206,262 200,300 210,340 C190,320 176,290 172,250Z" fill="#EFE8D8"/>
+    <path d="M172,250 C160,140 240,64 330,70 C410,76 450,136 448,180 C420,150 370,136 320,140 C260,144 230,176 220,230 C206,262 200,300 210,340 C190,320 176,290 172,250Z" fill="url(#dS)"/>
+    <path d="M204,330 L140,392 L206,396Z" fill="#EFE8D8"/>
+    <path d="M330,190 C380,186 424,196 440,206 L460,252 L442,262 L452,284 L436,294 L442,318 C434,334 410,338 386,334 C356,300 336,250 330,190Z" fill="#EFE8D8"/>
+    <path d="M330,190 C380,186 424,196 440,206 L460,252 L442,262 L452,284 L436,294 L442,318 C434,334 410,338 386,334 C356,300 336,250 330,190Z" fill="url(#dS)"/>
+    <path d="M376,228 L414,222" stroke="#151413" stroke-width="8"/>
+    <path d="M426,302 L520,246 L552,266 L472,342 L436,350Z" fill="#151413" stroke="#EFE8D8" stroke-width="5"/>
+    <path d="M470,300 L536,262 M480,318 L544,276" stroke="#EFE8D8" stroke-width="3"/>
+  </symbol>
+
+
+  <symbol id="i-fac" viewBox="0 0 708 560" preserveAspectRatio="xMidYMid slice">
+    <rect width="708" height="560" fill="#EFE8D8"/>
+    <rect width="708" height="560" fill="url(#dS)"/>
+    <circle cx="430" cy="64" r="60" fill="url(#dL)"/><circle cx="500" cy="30" r="72" fill="url(#dM)"/>
+    <circle cx="610" cy="96" r="52" fill="url(#dM)"/><circle cx="560" cy="0" r="70" fill="url(#dL)"/>
+    <rect x="410" y="96" width="40" height="240" fill="#151413"/>
+    <rect x="484" y="56" width="48" height="280" fill="#151413"/>
+    <rect x="596" y="136" width="32" height="200" fill="#151413"/>
+    <path d="M0,560 V300 L80,236 V300 L160,236 V300 L240,236 V300 L320,236 V300 H708 V560Z" fill="#151413"/>
+    <path d="M0,300 L80,236 V300 L160,236 V300 L240,236 V300 L320,236 V300" stroke="#EFE8D8" stroke-width="4" fill="none"/>
+    <rect x="0" y="340" width="708" height="88" fill="url(#win)"/>
+    <rect x="0" y="476" width="708" height="84" fill="url(#dL)"/>
+  </symbol>
+
+
+  <symbol id="i-kio" viewBox="0 0 560 440" preserveAspectRatio="xMidYMid slice">
+    <rect width="560" height="440" fill="#151413"/>
+    <rect width="560" height="440" fill="url(#dM)"/>
+    <rect width="560" height="48" fill="url(#awn)"/>
+    <ellipse cx="300" cy="140" rx="72" ry="84" fill="#151413"/>
+    <path d="M220,120 C230,70 370,70 380,120 L400,128 L200,132Z" fill="#151413"/>
+    <path d="M140,176 L440,160 L452,400 L150,420Z" fill="#EFE8D8"/>
+    <path d="M140,176 L440,160 L452,400 L150,420Z" fill="url(#dS)"/>
+    <rect x="176" y="200" width="240" height="40" fill="#151413" transform="rotate(-3 296 220)"/>
+    <rect x="178" y="260" width="110" height="130" fill="url(#news)" transform="rotate(-3 233 325)"/>
+    <rect x="306" y="252" width="110" height="130" fill="url(#news)" transform="rotate(-3 361 317)"/>
+    <path d="M120,180 L152,170 L160,240 L126,250Z M438,162 L470,156 L478,226 L446,232Z" fill="#151413"/>
+  </symbol>
+
+
+  <symbol id="i-fd" viewBox="0 0 1184 872" preserveAspectRatio="xMidYMid slice">
+    <rect width="1184" height="872" fill="#E3DAC6"/>
+    <rect width="1184" height="872" fill="url(#dS)"/>
+    <rect width="620" height="872" fill="url(#dL)"/>
+    <path d="M300,872 C340,700 480,640 600,630 L760,630 C900,640 1040,720 1100,872Z" fill="#151413"/>
+    <path d="M760,630 C900,640 1040,720 1100,872" stroke="#EFE8D8" stroke-width="6" fill="none"/>
+    <path d="M572,632 L680,780 L788,632 L752,630 L680,716 L608,630Z" fill="#EFE8D8"/>
+    <rect x="610" y="560" width="140" height="90" fill="#151413"/>
+    <ellipse cx="680" cy="400" rx="190" ry="230" fill="#151413"/>
+    <path d="M680,170 A190,230 0 0 1 680,630 C770,560 800,420 760,300 C740,240 712,196 680,170Z" fill="#EFE8D8"/>
+    <path d="M680,170 A190,230 0 0 1 680,630 C770,560 800,420 760,300 C740,240 712,196 680,170Z" fill="url(#dS)"/>
+    <path d="M482,300 C490,170 590,116 696,116 C820,116 888,184 888,272 L900,300 L482,316Z" fill="#151413"/>
+    <path d="M760,124 C840,140 884,196 886,270" stroke="#EFE8D8" stroke-width="6" fill="none"/>
+    <path d="M420,322 L708,298 L708,330 L432,342Z" fill="#151413"/>
+    <circle cx="612" cy="404" r="56" fill="none" stroke="#EFE8D8" stroke-width="8"/>
+    <circle cx="774" cy="404" r="56" fill="none" stroke="#151413" stroke-width="8"/>
+    <path d="M668,400 L718,400" stroke="#EFE8D8" stroke-width="8"/>
+    <path d="M700,546 L768,540" stroke="#151413" stroke-width="10"/>
+  </symbol>
+
+
+  <symbol id="i-crowd" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid slice">
+    <rect width="360" height="360" fill="#EFE8D8"/>
+    <rect width="360" height="360" fill="url(#dM)"/>
+    <g fill="#151413" stroke="#EFE8D8" stroke-width="4">
+      <circle cx="40" cy="96" r="34"/><circle cx="130" cy="84" r="34"/><circle cx="220" cy="96" r="34"/><circle cx="310" cy="84" r="34"/>
+      <path d="M-10,190 C0,140 80,140 90,190Z M80,180 C90,130 170,130 180,180Z M170,190 C180,140 260,140 270,190Z M260,180 C270,130 350,130 360,180Z"/>
+      <circle cx="84" cy="212" r="40"/><circle cx="196" cy="204" r="40"/><circle cx="306" cy="212" r="40"/>
+      <path d="M20,330 C30,270 140,270 150,330Z M132,322 C142,262 252,262 262,322Z M244,330 C254,270 364,270 374,330Z"/>
+      <path d="M-20,360 V320 H380 V360Z"/>
+    </g>
+  </symbol>
+
+
+  <symbol id="i-books" viewBox="0 0 560 400" preserveAspectRatio="xMidYMid slice">
+    <rect width="560" height="400" fill="#E3DAC6"/>
+    <rect width="560" height="400" fill="url(#dS)"/>
+    <rect x="40" y="40" width="440" height="48" fill="#151413"/>
+    <rect x="80" y="88" width="420" height="36" fill="url(#dL)"/>
+    <rect x="20" y="124" width="480" height="56" fill="#151413"/>
+    <rect x="60" y="138" width="140" height="8" fill="#EFE8D8"/><rect x="60" y="154" width="80" height="8" fill="#EFE8D8"/>
+    <rect x="70" y="180" width="460" height="40" fill="#EFE8D8"/>
+    <rect x="70" y="180" width="460" height="40" fill="url(#dM)"/>
+    <rect x="30" y="220" width="500" height="64" fill="#151413"/>
+    <rect x="380" y="236" width="120" height="10" fill="#EFE8D8"/>
+    <rect x="50" y="284" width="470" height="44" fill="url(#dL)"/>
+    <rect x="10" y="328" width="540" height="72" fill="#151413"/>
+    <rect x="40" y="350" width="200" height="10" fill="#EFE8D8"/>
+  </symbol>
+</svg>
+
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="abs horn1 horn d2"></div>
+  <div class="ph ph-main p"><svg><use href="#i-shout"/></svg></div>
+  <div class="ph ph-book rp p2 d1"><svg><use href="#i-books"/></svg></div>
+  <div class="abs lat shout c d3">EXAMPLE</div>
+  <h1 class="abs cn9 title stack">
+    <span class="l1 c d4">把书</span>
+    <span class="l2 c d5">递到每一个人</span>
+    <span class="l3 c d6">手上<span class="red">！</span></span>
+  </h1>
+  <div class="abs label lab-l">LEF · 示例书店品牌故事 · 1998—2024</div>
+  <div class="abs label lab-r">EXAMPLE BOOKS · No.1</div>
+</section>
+
+
+<section class="slide s2">
+  <div class="hd label"><span>§01 / 起点</span><span class="r">EXAMPLE · BRAND STORY</span></div>
+  <div class="hd-rule"></div>
+  <div class="ph ph-fac p"><svg><use href="#i-fac"/></svg><span class="cap label">示例工业社区 · 1998</span></div>
+  <div class="ph ph-kio rp p2 d1"><svg><use href="#i-kio"/></svg><span class="cap label">第一间报亭 · 12 m²</span></div>
+  <h2 class="abs title stack">
+    <span class="y lat red c d2">1998</span>
+    <span class="l2 cn9 c d3">一间十二平米的</span>
+    <span class="l3 cn9 c d4">报亭书店</span>
+  </h2>
+  <p class="abs body txt p d5">开在沈阳示例工业社区门口，只卖两样书：技术手册和小说。</p>
+  <div class="arrow arr grow d6"><i></i><b></b></div>
+  <div class="ft label"><span class="src">来源：示例书店档案室</span><span class="pg">02<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s3">
+  <div class="hd label"><span>§02 / 口号</span><span class="r">EXAMPLE · SLOGAN 1999</span></div>
+  <div class="hd-rule"></div>
+  <div class="abs horn3 horn"></div>
+  <div class="ph ph-spk round p d1"><svg><use href="#i-shout"/></svg></div>
+  <h2 class="abs cn9 slogan stack">
+    <span class="l1 c d2">书，</span>
+    <span class="l2 c d3">是最响的</span>
+    <span class="l3 c d4">喇叭</span>
+  </h2>
+  <div class="abs lat bang c d5">!</div>
+  <div class="abs label who p d6">—— 示例书店 1999 年街头海报标语，<br>贴满铁西 23 个公交站</div>
+  <div class="ft label"><span class="src">　</span><span class="pg">03<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s4">
+  <div class="hd label"><span>§03 / 创始人</span><span class="r">EXAMPLE · FOUNDER</span></div>
+  <div class="hd-rule"></div>
+  <div class="ph ph-fd p"><svg><use href="#i-fd"/></svg></div>
+  <div class="ph ph-crowd round rp p2 d1"><svg><use href="#i-crowd"/></svg></div>
+  <div class="abs bar label grow d2">示例工厂食堂 · 流动书架 No.1</div>
+  <div class="abs label kick c d3">FOUNDER / 示例</div>
+  <h2 class="abs cn9 title stack">
+    <span class="l1 c d3">把书店</span>
+    <span class="l2 c d4">开进</span>
+    <span class="l3 c d5">工厂车间</span>
+  </h2>
+  <p class="abs body txt p d6">1999 年起，示例把流动书架<br>摆进 17 家工厂食堂。</p>
+  <div class="ft label"><span class="src">摄影：示例书店档案室，2001</span><span class="pg">04<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s5">
+  <div class="hd label"><span>§04 / 数字</span><span class="r">EXAMPLE · 1998—2024</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs cn9 h1 c">二十六年，书架一直往前走</h2>
+  <div class="abs blk p d1"></div>
+  <div class="col c1">
+    <span class="n lat c d2">26</span>
+    <span class="u cn9 c d3">年 · 从未停业</span>
+    <div class="rule grow d3"></div>
+  </div>
+  <div class="col c2">
+    <span class="n lat c d4">41</span>
+    <span class="u cn9 c d5">家门店 · 九座城市</span>
+  </div>
+  <div class="col c3">
+    <span class="n lat c d6">1280</span>
+    <span class="u cn9 c d7">万人次 · 累计读者</span>
+  </div>
+  <div class="ph ph-bk p2 d8"><svg><use href="#i-books"/></svg></div>
+  <div class="arrow arr grow d8"><i></i><b></b></div>
+  <div class="ft label"><span class="src">来源：示例书店 2024 年度经营数据，门店数截至 2024 年 12 月</span><span class="pg">05<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s6">
+  <div class="ph ph-spk round p"><svg><use href="#i-shout"/></svg></div>
+  <div class="ph ph-fac rp p2 d1"><svg><use href="#i-fac"/></svg></div>
+  <h2 class="abs title stack">
+    <span class="l1 cn9 c d2">下一页，</span>
+    <span class="l2 cn9 c d3">读下去</span>
+    <span class="l3 lat c d4">READ ON!</span>
+  </h2>
+  <div class="arrow arr grow d5"><i></i><b></b></div>
+  <div class="abs label contact"><span>示例书店 EXAMPLE BOOKS · hello@example.com</span><span class="r">沈阳 · 北京 · 成都 · 西安 · 武汉</span></div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

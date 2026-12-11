@@ -38,7 +38,11 @@ def release(root, destination, forbidden=()):
                     raise ValueError('private marker in ' + str(rel) + ': ' + term)
         entries.append((path, rel.as_posix(), data))
     names = {item[1] for item in entries}
-    required = {'index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'python/worker.py', 'locale/zh.json', 'locale/en.json', 'resources/reference-style.json'}
+    required = {'index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'python/worker.py', 'locale/zh.json', 'locale/en.json', 'resources/reference-style.json', 'resources/builtin-templates/catalog.json', 'skills/dsh-yunwen-humanizer/SKILL.md'}
+    catalog = json.loads((root / 'resources/builtin-templates/catalog.json').read_text(encoding='utf-8-sig'))
+    if not catalog.get('templates'):
+        raise ValueError('bundled template catalog is empty')
+    required.update('resources/builtin-templates/' + item['html'] for item in catalog['templates'])
     missing = required - names
     if missing: raise ValueError('missing distribution files: ' + ', '.join(sorted(missing)))
     report = {'name': manifest['name'], 'version': manifest['version'], 'privateMaterialIncluded': False, 'fileCount': len(entries), 'files': [{'path': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()} for _, name, data in entries]}

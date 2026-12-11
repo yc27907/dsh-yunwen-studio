@@ -1,0 +1,679 @@
+<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Bento网格 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --bg: #F3F3F1; --bg-dk: #111111;
+  --card: #FFFFFF; --card-2: #E8E8E4; --card-dk: #1C1C1E; --card-dk2: #2A2A2D;
+  --ink: #111111; --mute: #6E6E69; --mute-dk: #8E8E93; --line: #E6E6E2;
+  --orange: #FF5A1F; --indigo: #5B5BFF;
+  --r: 28px; --gap: 16px;
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-lat: "Trebuchet MS", "Segoe UI", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-num: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-tick: "Bahnschrift", "Arial Narrow", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --dur-card: 520ms; --stagger: 60ms;
+}
+* { font-synthesis: none; }
+.slide { background: var(--bg); color: var(--ink); font-family: var(--f-lat); }
+.slide.dark { background: var(--bg-dk); color: #fff; }
+.abs { position: absolute; }
+
+
+.ttl { font: 700 56px/64px var(--f-cn); letter-spacing: -.01em; }
+.n { font-family: var(--f-num); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1; }
+.lb { font: 400 24px/36px var(--f-lat); color: var(--mute); }
+.tx { font: 400 24px/36px var(--f-lat); }
+.b24 { font: 700 24px/36px var(--f-cn); }
+.tx.n { font-family: var(--f-num); }
+.nt { font: 400 16px/24px var(--f-lat); color: var(--mute); }
+.unit { font: 400 24px/1 var(--f-lat); letter-spacing: 0; margin-left: 8px; }
+.dark .lb, .dark .nt, .on-dk .lb, .on-dk .nt { color: var(--mute-dk); }
+.on-c .lb, .on-c .nt { color: rgba(17,17,17,.72); }
+.on-i .lb, .on-i .nt { color: rgba(255,255,255,.72); }
+
+
+.kk { position: absolute; left: 96px; top: 72px; font: 400 16px/24px var(--f-lat); color: var(--mute); }
+.hd-t { position: absolute; left: 96px; top: 104px; }
+.meta { position: absolute; right: 96px; top: 72px; font: 400 16px/24px var(--f-lat); color: var(--mute); text-align: right; }
+.meta b { font-family: var(--f-num); font-weight: 700; color: var(--ink); }
+.dark .kk, .dark .meta { color: var(--mute-dk); } .dark .meta b { color: #fff; }
+
+
+.grid { position: absolute; left: 96px; top: 208px; width: 1728px; height: 800px; display: grid;
+  grid-template-columns: repeat(8, 1fr); gap: var(--gap); }
+.grid.full { top: 72px; height: 936px; }
+.r2 { grid-template-rows: repeat(2, 1fr); } .r3 { grid-template-rows: repeat(3, 1fr); } .r4 { grid-template-rows: repeat(4, 1fr); }
+.card { position: relative; border-radius: var(--r); background: var(--card); overflow: hidden; }
+.c-g { background: var(--card-2); } .c-dk { background: var(--card-dk); color: #fff; } .c-k { background: var(--ink); color: #fff; }
+.c-o { background: var(--orange); color: var(--ink); } .c-i { background: var(--indigo); color: #fff; }
+.dark .card { background: var(--card-dk); } .dark .c-o { background: var(--orange); } .dark .c-i { background: var(--indigo); }
+.tl { position: absolute; left: 32px; top: 28px; }
+
+.pill { display: inline-block; font: 400 16px/24px var(--f-lat); padding: 4px 14px; border-radius: 999px; background: rgba(17,17,17,.06); color: var(--ink); }
+.pill.o { background: rgba(255,90,31,.12); color: #D9420C; }
+.pill.w { background: rgba(255,255,255,.16); color: #fff; }
+.pill.k { background: var(--ink); color: #fff; }
+
+
+.ring { fill: none; }
+.ring .trk { stroke: var(--line); }
+.ring .rg { stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--v)); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.topo path { fill: none; stroke-width: 1.5; }
+
+
+.slide.is-active .card { animation: pop var(--dur-card) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+@keyframes pop { from { opacity: 0; transform: scale(.96); } }
+.slide.is-active .hd-in { animation: fadeUp 420ms var(--ease) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } }
+.slide.is-active .rg { animation: ringIn 1100ms cubic-bezier(.3,.7,.2,1) both; animation-delay: var(--d, 500ms); }
+@keyframes ringIn { from { stroke-dashoffset: 100; } }
+.slide.is-active .seg { animation: segIn 900ms cubic-bezier(.3,.7,.2,1) both; animation-delay: var(--d, 500ms); }
+@keyframes segIn { from { stroke-dasharray: 0 100; } }
+.bar { transform-box: fill-box; transform-origin: 50% 100%; }
+.slide.is-active .bar { animation: growY 700ms var(--ease) both; animation-delay: var(--d, 400ms); }
+@keyframes growY { from { transform: scaleY(0); } }
+.barx { transform-origin: 0 50%; }
+.slide.is-active .barx { animation: growX 800ms var(--ease) both; animation-delay: var(--d, 500ms); }
+@keyframes growX { from { transform: scaleX(0); } }
+.slide.is-active .draw { stroke-dasharray: 1; animation: draw 1200ms cubic-bezier(.4,0,.2,1) both; animation-delay: var(--d, 500ms); }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.slide.is-active .fade { animation: fadeUp 480ms var(--ease) both; animation-delay: var(--d, 400ms); }
+.pulse { transform-box: fill-box; transform-origin: center; }
+.slide.is-active .pulse { animation: pulse 2400ms ease-out 1200ms infinite; }
+@keyframes pulse { 0% { transform: scale(1); opacity: .5; } 70% { transform: scale(2.6); opacity: 0; } 100% { transform: scale(1); opacity: .5; } }
+
+
+
+.s1 .logo { left: 40px; top: 40px; width: 56px; height: 56px; border-radius: 18px; background: var(--orange); }
+.s1 .brand { left: 112px; top: 50px; }
+.s1 .tag { right: 40px; top: 48px; }
+.s1 .title { left: 40px; top: 404px; font: 700 104px/116px var(--f-cn); letter-spacing: -.02em; }
+.s1 .title em { font-style: normal; color: var(--orange); }
+.s1 .sub { left: 40px; top: 660px; }
+.s1 .rule { left: 40px; right: 40px; bottom: 136px; height: 2px; background: var(--line); }
+.s1 .metas { left: 40px; right: 40px; bottom: 40px; display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.s1 .metas .tx { font-weight: 400; }
+
+
+.s3 .hero { left: 32px; top: 196px; font-size: 360px; letter-spacing: -.05em; line-height: .86; color: #fff; }
+.s3 .hero-u { left: 40px; top: 532px; font: 700 56px/64px var(--f-cn); color: #fff; }
+</style>
+<meta name="description" content="Bento网格：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="grid full r4">
+    <div class="card" style="grid-area:1/1/5/6;--i:0">
+      <div class="abs logo"><svg width="56" height="56" viewBox="0 0 56 56"><path d="M16 38 C22 24 30 18 40 17" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="40" cy="17" r="4.5" fill="#fff"/><path d="M14 44 H34" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div>
+      <div class="abs brand b24">示例跑步 <span class="lb" style="font-size:24px">Example Run</span></div>
+      <div class="abs tag pill k">年度产品报告 · 2026</div>
+      <h1 class="abs title hd-in"><em>1,286</em> 万人，<br>把跑步跑成了习惯</h1>
+      <p class="abs sub lb fade" style="--d:300ms">示例跑步 App 2026 年度产品与经营报告，面向管理层与投资人</p>
+      <div class="abs rule"></div>
+      <div class="abs metas">
+        <div><div class="nt">发布部门</div><div class="tx">产品与增长部</div></div>
+        <div><div class="nt">发布日期</div><div class="tx">2026.12.11</div></div>
+        <div><div class="nt">版本</div><div class="tx">第 3 版 · 公开示例</div></div>
+      </div>
+    </div>
+    <div class="card c-k on-dk" style="grid-area:1/6/3/9;--i:1">
+      <svg class="abs topo" data-bleed style="left:0;top:0" width="638" height="460" viewBox="0 0 638 460" data-topo="440,190,430,15,0.8" data-stroke="rgba(255,255,255,.13)"></svg>
+      <svg class="abs" data-bleed style="left:0;top:0" width="638" height="460" viewBox="0 0 638 460">
+        <path class="draw" pathLength="1" style="--d:450ms" d="M120 360 C150 300 200 292 238 250 S300 150 372 156 S470 214 512 168 S560 96 600 92" fill="none" stroke="#FF5A1F" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="120" cy="360" r="10" fill="#fff"/><circle cx="120" cy="360" r="10" fill="#fff" class="pulse"/>
+        <circle cx="600" cy="92" r="11" fill="#FF5A1F" stroke="#111" stroke-width="5"/>
+      </svg>
+      <div class="tl"><span class="pill w">年度热门路线</span></div>
+      <div class="abs" style="left:32px;bottom:28px"><div class="tx">西湖环湖 · 10.3 km</div><div class="nt">全年 214 万人次跑过</div></div>
+    </div>
+    <div class="card c-o on-c" style="grid-area:3/6/5/8;--i:2">
+      <div class="tl lb">月活跃用户同比</div>
+      <svg class="abs" style="right:32px;top:32px" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#111"/><path d="M23 41 L41 23 M27 23 H41 V37" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <div class="abs n" style="left:28px;bottom:84px;font-size:104px;color:#fff">+38%</div>
+      <div class="abs nt" style="left:32px;bottom:32px">1,286 万 · 2026 年 12 月</div>
+    </div>
+    <div class="card" style="grid-area:3/8/4/9;--i:3">
+      <svg class="abs ring" style="left:32px;top:28px" width="72" height="72" viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="42" stroke-width="14"/><circle class="rg" pathLength="100" style="--v:46.8;--d:600ms" cx="50" cy="50" r="42" stroke="#FF5A1F" stroke-width="14"/></svg>
+      <div class="abs n" style="left:32px;top:124px;font-size:24px;letter-spacing:0">46.8%</div>
+      <div class="abs nt" style="left:32px;top:158px">次月留存</div>
+    </div>
+    <div class="card c-i on-i" style="grid-area:4/8/5/9;--i:4">
+      <svg class="abs" style="left:32px;top:32px" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><rect x="6" y="10" width="34" height="40" rx="8"/><path d="M16 6 H42 a8 8 0 0 1 8 8 V42" stroke-linecap="round"/></svg>
+      <div class="abs b24" style="left:32px;top:124px">共 8 页</div>
+      <div class="abs nt" style="left:32px;top:158px">方向键翻页</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide s2">
+  <div class="kk">01 · 年度总览</div>
+  <h2 class="hd-t ttl hd-in">三项核心指标全部创下新高</h2>
+  <div class="meta">示例跑步 2026 年度报告　<b>02</b> / 08</div>
+  <div class="grid r4">
+    <div class="card" style="grid-area:1/1/3/5;--i:0">
+      <div class="tl lb">月活跃用户</div>
+      <div class="abs" style="right:32px;top:32px"><span class="pill o">同比 +38%</span></div>
+      <div class="abs n" style="left:28px;top:84px;font-size:120px">1,286<span class="unit">万人</span></div>
+      <svg class="abs" style="left:32px;bottom:40px;overflow:visible" width="802" height="120" viewBox="0 0 802 120">
+        <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A1F" stop-opacity=".22"/><stop offset="1" stop-color="#FF5A1F" stop-opacity="0"/></linearGradient></defs>
+        <path class="fade" style="--d:900ms" d="M0.0 107.7 L72.9 102.6 L145.8 88.8 L218.7 77.7 L291.6 63.6 L364.5 59.4 L437.5 49.2 L510.4 42.3 L583.3 30.9 L656.2 19.2 L729.1 9.6 L802.0 4.2 V120 H0 Z" fill="url(#ga)"/>
+        <path class="draw" pathLength="1" style="--d:450ms" d="M0.0 107.7 L72.9 102.6 L145.8 88.8 L218.7 77.7 L291.6 63.6 L364.5 59.4 L437.5 49.2 L510.4 42.3 L583.3 30.9 L656.2 19.2 L729.1 9.6 L802.0 4.2" fill="none" stroke="#FF5A1F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="802" cy="4.2" r="8" fill="#FF5A1F" stroke="#fff" stroke-width="4"/>
+      </svg>
+      <div class="abs nt" style="left:32px;bottom:12px">1 月 941 万</div>
+      <div class="abs nt" style="right:32px;bottom:12px">12 月 1,286 万</div>
+    </div>
+    <div class="card" style="grid-area:1/5/3/7;--i:1">
+      <div class="tl lb">次月留存率</div>
+      <svg class="abs ring" style="left:90px;top:96px" width="240" height="240" viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="42" stroke-width="10"/><circle class="rg" pathLength="100" style="--v:46.8;--d:560ms" cx="50" cy="50" r="42" stroke="#FF5A1F" stroke-width="10"/></svg>
+      <div class="abs n" style="left:90px;top:188px;width:240px;text-align:center;font-size:56px">46.8<span class="unit" style="margin-left:2px">%</span></div>
+      <div class="abs nt" style="left:32px;bottom:28px">2025 年为 39.2%，提升 7.6 个百分点</div>
+    </div>
+    <div class="card c-o on-c" style="grid-area:1/7/2/9;--i:2">
+      <div class="tl lb">全年累计跑量</div>
+      <div class="abs n" style="left:30px;bottom:32px;font-size:56px;color:#fff">9.42<span class="unit" style="color:#111">亿公里</span></div>
+    </div>
+    <div class="card c-i on-i" style="grid-area:2/7/3/9;--i:3">
+      <div class="tl lb">付费会员</div>
+      <div class="abs n" style="left:30px;bottom:32px;font-size:56px">112<span class="unit">万人 · 付费率 8.7%</span></div>
+    </div>
+    <div class="card" style="grid-area:3/1/5/3;--i:4">
+      <div class="tl lb">净推荐值 NPS</div>
+      <svg class="abs" style="left:50px;top:120px" width="320" height="168" viewBox="0 0 320 168" fill="none">
+        <path d="M24 160 A136 136 0 0 1 296 160" stroke="#E6E6E2" stroke-width="24" stroke-linecap="round"/>
+        <path class="draw" pathLength="1" style="--d:600ms;stroke-dasharray:.81 1" d="M24 160 A136 136 0 0 1 296 160" stroke="#111" stroke-width="24" stroke-linecap="round"/>
+      </svg>
+      <div class="abs n" style="left:50px;top:228px;width:320px;text-align:center;font-size:56px">62</div>
+      <div class="abs nt" style="left:32px;bottom:28px">行业均值 31 · 区间 −100 至 100</div>
+    </div>
+    <div class="card" style="grid-area:3/3/5/6;--i:5">
+      <div class="tl lb">人均每周跑步</div>
+      <div class="abs n" style="left:30px;top:76px;font-size:56px">2.7<span class="unit">次</span></div>
+      <svg class="abs" style="left:32px;bottom:64px" width="574" height="140" viewBox="0 0 574 140">
+        <rect class="bar" style="--d:500ms" x="17" y="60" width="48" height="80" rx="12" fill="#E8E8E4"/>
+        <rect class="bar" style="--d:540ms" x="99" y="53.3" width="48" height="86.7" rx="12" fill="#E8E8E4"/>
+        <rect class="bar" style="--d:580ms" x="181" y="46.7" width="48" height="93.3" rx="12" fill="#E8E8E4"/>
+        <rect class="bar" style="--d:620ms" x="263" y="60" width="48" height="80" rx="12" fill="#E8E8E4"/>
+        <rect class="bar" style="--d:660ms" x="345" y="73.3" width="48" height="66.7" rx="12" fill="#E8E8E4"/>
+        <rect class="bar" style="--d:700ms" x="427" y="20" width="48" height="120" rx="12" fill="#111"/>
+        <rect class="bar" style="--d:740ms" x="509" y="0" width="48" height="140" rx="12" fill="#FF5A1F"/>
+      </svg>
+      <div class="abs nt" style="left:32px;bottom:28px;width:574px;display:grid;grid-template-columns:repeat(7,1fr);text-align:center"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span style="color:#111">日 21%</span></div>
+    </div>
+    <div class="card" style="grid-area:3/6/4/9;--i:6">
+      <div class="tl lb">营业收入</div>
+      <div class="abs" style="right:32px;top:32px"><span class="pill o">同比 +52%</span></div>
+      <div class="abs n" style="left:30px;bottom:32px;font-size:56px">4.86<span class="unit">亿元</span></div>
+    </div>
+    <div class="card c-g" style="grid-area:4/6/5/9;--i:7">
+      <div class="tl lb">增长最快的人群</div>
+      <div class="abs" style="left:32px;bottom:32px;display:flex;gap:8px;flex-wrap:wrap;width:574px">
+        <span class="pill k">25–34 岁女性</span><span class="pill" style="background:#fff">三线城市</span><span class="pill" style="background:#fff">夜跑 21 点后</span><span class="pill" style="background:#fff">首次跑步者</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide s3">
+  <div class="kk">02 · 跑量</div>
+  <h2 class="hd-t ttl hd-in">一年跑量，足够绕地球 2.35 万圈</h2>
+  <div class="meta">示例跑步 2026 年度报告　<b>03</b> / 08</div>
+  <div class="grid r4">
+    <div class="card c-o on-c" style="grid-area:1/1/5/6;--i:0">
+      <svg class="abs" data-bleed style="left:560px;top:-120px" width="760" height="1040" viewBox="0 0 760 1040" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2">
+        <rect x="40" y="40" width="680" height="960" rx="340"/><rect x="88" y="88" width="584" height="864" rx="292"/>
+        <rect x="136" y="136" width="488" height="768" rx="244"/><rect x="184" y="184" width="392" height="672" rx="196"/>
+        <rect x="232" y="232" width="296" height="576" rx="148"/><rect x="280" y="280" width="200" height="480" rx="100"/>
+      </svg>
+      <div class="tl lb">2026 年用户累计跑量</div>
+      <div class="abs n hero">9.42</div>
+      <div class="abs hero-u">亿公里</div>
+      <div class="abs nt" style="left:40px;bottom:36px">统计口径：GPS 有效记录，已剔除骑行与异常轨迹</div>
+    </div>
+    <div class="card c-k on-dk" style="grid-area:1/6/3/9;--i:1">
+      <svg class="abs" data-bleed style="left:0;top:0" width="638" height="392" viewBox="0 0 638 392" fill="none">
+        <g stroke="rgba(255,255,255,.18)" stroke-width="1.5">
+          <circle cx="470" cy="196" r="136"/>
+          <ellipse cx="470" cy="196" rx="96" ry="136"/><ellipse cx="470" cy="196" rx="46" ry="136"/><path d="M470 60 V332"/>
+          <ellipse cx="470" cy="196" rx="136" ry="40"/><path d="M334 196 H606"/>
+          <ellipse cx="470" cy="130" rx="118" ry="22"/><ellipse cx="470" cy="262" rx="118" ry="22"/>
+        </g>
+        <ellipse class="draw" pathLength="1" style="--d:500ms" cx="470" cy="196" rx="150" ry="44" transform="rotate(-18 470 196)" stroke="#FF5A1F" stroke-width="5"/>
+        <circle cx="620" cy="196" r="9" fill="#FF5A1F" transform="rotate(-18 470 196)"/>
+      </svg>
+      <div class="tl lb">相当于绕地球</div>
+      <div class="abs n" style="left:30px;top:228px;font-size:56px">23,506<span class="unit">圈</span></div>
+      <div class="abs nt" style="left:32px;bottom:28px">按赤道周长 40,075 km 计</div>
+    </div>
+    <div class="card" style="grid-area:3/6/5/8;--i:2">
+      <div class="tl lb">人均年跑量</div>
+      <div class="abs n" style="left:30px;top:84px;font-size:56px">73.3<span class="unit">km</span></div>
+      <div class="abs" style="left:32px;top:196px;width:356px;display:flex;gap:8px">
+        <div style="flex:1;height:24px;border-radius:12px;background:#111"></div>
+        <div style="flex:1;height:24px;border-radius:12px;background:#E8E8E4;overflow:hidden"><div class="barx" style="--d:700ms;width:74%;height:100%;border-radius:12px;background:#FF5A1F"></div></div>
+      </div>
+      <div class="abs tx" style="left:32px;top:236px">约等于 1.74 场全程马拉松</div>
+      <div class="abs nt" style="left:32px;bottom:28px">按 12 月月活 1,286 万人计算</div>
+    </div>
+    <div class="card c-g" style="grid-area:3/8/5/9;--i:3">
+      <div class="tl lb">平均单次</div>
+      <div class="abs n" style="left:30px;top:84px;font-size:56px">5.6</div>
+      <div class="abs tx" style="left:32px;top:148px">公里</div>
+      <div class="abs" style="left:32px;right:32px;top:212px;height:2px;background:#D6D6D1"></div>
+      <div class="abs nt" style="left:32px;top:236px">平均配速</div>
+      <div class="abs b24 n" style="left:32px;top:264px;letter-spacing:0">6′12″</div>
+      <div class="abs nt" style="left:32px;bottom:28px">每公里</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide s4 dark">
+  <div class="kk">03 · 增长来源</div>
+  <h2 class="hd-t ttl hd-in">下沉城市贡献了六成新增用户</h2>
+  <div class="meta">示例跑步 2026 年度报告　<b>04</b> / 08</div>
+  <div class="grid r4">
+    <div class="card on-dk" style="grid-area:1/1/5/6;--i:0">
+      <div class="tl lb">2026 年月度新增用户（万人）</div>
+      <div class="abs nt" style="right:32px;top:34px;display:flex;gap:24px;color:#fff">
+        <span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#FF5A1F;margin-right:8px"></i>三线及以下</span>
+        <span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#3A3A3C;margin-right:8px"></i>一二线城市</span>
+      </div>
+      <svg class="abs" style="left:32px;top:152px;overflow:visible" width="1010" height="540" viewBox="0 0 1010 540">
+        <g stroke="rgba(255,255,255,.08)" stroke-width="1.5"><path d="M56 0 H1010 M56 125 H1010 M56 250 H1010 M56 375 H1010"/></g>
+        <path d="M56 500 H1010" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+        <g font-family="DIN, MiSans" font-size="16" fill="#8E8E93" text-anchor="end"><text x="40" y="506">0</text><text x="40" y="381">30</text><text x="40" y="256">60</text><text x="40" y="131">90</text><text x="40" y="6">120</text></g>
+        <rect class="bar" style="--d:400ms" x="73.8" y="241.7" width="44" height="258.3" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:400ms" x="73.8" y="375.0" width="44" height="125.0" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:440ms" x="153.2" y="300.0" width="44" height="200.0" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:440ms" x="153.2" y="400.0" width="44" height="100.0" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:480ms" x="232.8" y="204.2" width="44" height="295.8" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:480ms" x="232.8" y="341.7" width="44" height="158.3" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:520ms" x="312.2" y="150.0" width="44" height="350.0" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:520ms" x="312.2" y="304.2" width="44" height="195.8" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:560ms" x="391.8" y="116.7" width="44" height="383.3" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:560ms" x="391.8" y="275.0" width="44" height="225.0" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:600ms" x="471.2" y="133.3" width="44" height="366.7" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:600ms" x="471.2" y="279.2" width="44" height="220.8" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:640ms" x="550.8" y="170.8" width="44" height="329.2" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:640ms" x="550.8" y="295.8" width="44" height="204.2" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:680ms" x="630.2" y="154.2" width="44" height="345.8" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:680ms" x="630.2" y="279.2" width="44" height="220.8" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:720ms" x="709.8" y="100.0" width="44" height="400.0" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:720ms" x="709.8" y="237.5" width="44" height="262.5" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:760ms" x="789.2" y="66.7" width="44" height="433.3" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:760ms" x="789.2" y="208.3" width="44" height="291.7" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:800ms" x="868.8" y="91.7" width="44" height="408.3" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:800ms" x="868.8" y="220.8" width="44" height="279.2" rx="10" fill="#FF5A1F"/>
+        <rect class="bar" style="--d:840ms" x="948.2" y="187.5" width="44" height="312.5" rx="10" fill="#3A3A3C"/><rect class="bar" style="--d:840ms" x="948.2" y="279.2" width="44" height="220.8" rx="10" fill="#FF5A1F"/>
+        <g font-family="DIN, MiSans" font-size="16" fill="#8E8E93" text-anchor="middle">
+          <text x="95.8" y="532">1</text><text x="175.2" y="532">2</text><text x="254.8" y="532">3</text><text x="334.2" y="532">4</text><text x="413.8" y="532">5</text><text x="493.2" y="532">6</text><text x="572.8" y="532">7</text><text x="652.2" y="532">8</text><text x="731.8" y="532">9</text><text x="811.2" y="532">10</text><text x="890.8" y="532">11</text><text x="970.2" y="532">12 月</text>
+        </g>
+        <g font-family="DIN, MiSans" font-size="16" fill="#fff" text-anchor="middle"><text x="811.2" y="54">104</text></g>
+      </svg>
+      <div class="abs nt" style="left:32px;bottom:28px">全年新增 980 万人；三线及以下占比从 1 月的 48% 升至 12 月的 71%。12 月数据截至 12 月 10 日</div>
+    </div>
+    <div class="card c-o on-c" style="grid-area:1/6/3/9;--i:1">
+      <div class="tl lb">新增用户来自三线及以下城市</div>
+      <div class="abs n" style="left:24px;bottom:40px;font-size:200px;color:#fff;letter-spacing:-.05em">61<span style="font-size:56px;letter-spacing:0">%</span></div>
+      <svg class="abs" style="right:40px;bottom:48px" width="168" height="168" viewBox="0 0 100 100" fill="none"><g class="ring"><circle cx="50" cy="50" r="40" stroke="rgba(17,17,17,.18)" stroke-width="20"/><circle class="rg" pathLength="100" style="--v:61.3;--d:560ms" cx="50" cy="50" r="40" stroke="#111" stroke-width="20" stroke-linecap="butt"/></g></svg>
+    </div>
+    <div class="card on-dk" style="grid-area:3/6/5/8;--i:2">
+      <div class="tl lb">单个新用户获客成本</div>
+      <div class="abs n" style="left:30px;top:84px;font-size:56px">¥18.4</div>
+      <svg class="abs" style="left:32px;bottom:72px" width="356" height="88" viewBox="0 0 356 88" fill="none">
+        <path class="draw" pathLength="1" style="--d:600ms" d="M0 8 L59 14 L118 22 L178 40 L237 50 L296 66 L356 80" stroke="#5B5BFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="356" cy="80" r="7" fill="#5B5BFF"/>
+      </svg>
+      <div class="abs nt" style="left:32px;bottom:28px">同比下降 27%，2025 年为 ¥25.2</div>
+    </div>
+    <div class="card c-i on-i" style="grid-area:3/8/5/9;--i:3">
+      <div class="tl lb">增速前三</div>
+      <div class="abs" style="left:32px;top:96px">
+        <div class="b24">赣州</div><div class="nt" style="margin-bottom:16px">+212%</div>
+        <div class="b24">潍坊</div><div class="nt" style="margin-bottom:16px">+187%</div>
+        <div class="b24">绵阳</div><div class="nt">+164%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide s5">
+  <div class="kk">04 · 产品</div>
+  <h2 class="hd-t ttl hd-in">四项新功能让单次跑步多了 9 分钟</h2>
+  <div class="meta">示例跑步 2026 年度报告　<b>05</b> / 08</div>
+  <div class="grid r3">
+    <div class="card c-i on-i" style="grid-area:1/1/3/4;--i:0">
+      <svg class="abs" data-bleed style="left:0;top:0" width="638" height="528" viewBox="0 0 638 528" fill="none">
+        <g stroke="rgba(255,255,255,.16)" stroke-width="2"><circle cx="500" cy="150" r="70"/><circle cx="500" cy="150" r="120"/><circle cx="500" cy="150" r="170"/></g>
+        <path class="draw" pathLength="1" style="--d:500ms" d="M330 150 H410 L428 112 L452 196 L476 84 L498 182 L516 150 H638" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="500" cy="150" r="10" fill="#FF5A1F"/>
+      </svg>
+      <div class="tl"><span class="pill w">3 月上线 · 使用率最高</span></div>
+      <div class="abs" style="left:40px;bottom:40px;width:500px">
+        <div class="ttl" style="margin-bottom:16px">AI 配速教练</div>
+        <div class="tx" style="color:rgba(255,255,255,.86)">按实时心率调节目标配速，<br>63% 的会员跑步记录开启了它。</div>
+      </div>
+    </div>
+    <div class="card" style="grid-area:1/4/2/6;--i:1">
+      <svg class="abs" style="left:32px;top:32px" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M28 50 C18 38 12 30 12 22 a16 16 0 0 1 32 0 C44 30 38 38 28 50Z"/><circle cx="28" cy="22" r="6"/></svg>
+      <div class="abs b24" style="left:32px;top:112px">路线共创</div>
+      <div class="abs" style="left:32px;right:32px;bottom:64px;height:12px;border-radius:6px;background:#E8E8E4"><div class="barx" style="--d:600ms;width:41%;height:100%;border-radius:6px;background:#111"></div></div>
+      <div class="abs nt" style="left:32px;bottom:28px">41% 月活用户使用 · 5 月上线</div>
+    </div>
+    <div class="card" style="grid-area:1/6/2/9;--i:2">
+      <svg class="abs" style="left:32px;top:32px" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="20" r="8"/><circle cx="38" cy="22" r="6"/><path d="M6 46 c2-10 8-14 14-14 s12 4 14 14"/><path d="M36 34 c6 0 11 3 13 11"/></svg>
+      <div class="abs b24" style="left:32px;top:112px">约跑小队</div>
+      <div class="abs" style="left:32px;right:32px;bottom:64px;height:12px;border-radius:6px;background:#E8E8E4"><div class="barx" style="--d:660ms;width:28%;height:100%;border-radius:6px;background:#111"></div></div>
+      <div class="abs nt" style="left:32px;bottom:28px">28% 月活用户使用 · 8 月上线 · 组队用户留存高 19 个百分点</div>
+    </div>
+    <div class="card" style="grid-area:2/4/3/6;--i:3">
+      <svg class="abs" style="left:32px;top:32px" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 38 V28 c6 0 10-4 12-12 l8 4 c4 8 12 10 24 12 v6 Z"/><path d="M6 44 H50"/></svg>
+      <div class="abs b24" style="left:32px;top:112px">跑鞋里程</div>
+      <div class="abs" style="left:32px;right:32px;bottom:64px;height:12px;border-radius:6px;background:#E8E8E4"><div class="barx" style="--d:720ms;width:35%;height:100%;border-radius:6px;background:#111"></div></div>
+      <div class="abs nt" style="left:32px;bottom:28px">35% 月活用户使用 · 10 月上线</div>
+    </div>
+    <div class="card c-o on-c" style="grid-area:2/6/3/9;--i:4">
+      <div class="tl lb">单次跑步平均时长</div>
+      <div class="abs n" style="left:28px;bottom:32px;font-size:104px;color:#fff">+9.2<span class="unit" style="color:#111">分钟</span></div>
+      <svg class="abs" style="right:40px;bottom:40px" width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"><circle cx="60" cy="66" r="44"/><path d="M60 66 V40 M48 10 H72 M94 30 l6 -6"/></svg>
+    </div>
+    <div class="card" style="grid-area:3/1/4/5;--i:5">
+      <div class="tl lb">单次时长对比（分钟）</div>
+      <div class="abs nt" style="left:32px;top:100px;width:80px">2025</div>
+      <div class="abs" style="left:112px;top:100px;height:24px;width:520px;border-radius:12px;background:#E8E8E4"></div>
+      <div class="abs n" style="left:648px;top:100px;font-size:24px;letter-spacing:0">32.4</div>
+      <div class="abs nt" style="left:32px;top:152px;width:80px;color:#111">2026</div>
+      <div class="abs barx" style="--d:700ms;left:112px;top:152px;height:24px;width:668px;border-radius:12px;background:#FF5A1F"></div>
+      <div class="abs n" style="left:796px;top:152px;font-size:24px;letter-spacing:0;color:#FF5A1F">41.6</div>
+      <div class="abs nt" style="left:32px;bottom:28px">口径：单次有效跑步记录，含热身与放松</div>
+    </div>
+    <div class="card c-g" style="grid-area:3/5/4/9;--i:6">
+      <div class="tl lb">上线节奏</div>
+      <div class="abs" style="left:32px;right:32px;top:126px;height:2px;background:#CFCFC9"></div>
+      <div class="abs" style="left:32px;right:32px;top:112px;display:grid;grid-template-columns:repeat(4,1fr)">
+        <div><i style="display:block;width:30px;height:30px;border-radius:50%;background:#5B5BFF;border:6px solid #E8E8E4;margin-bottom:16px"></i><div class="b24">3 月</div><div class="nt">AI 配速教练</div></div>
+        <div><i style="display:block;width:30px;height:30px;border-radius:50%;background:#111;border:6px solid #E8E8E4;margin-bottom:16px"></i><div class="b24">5 月</div><div class="nt">路线共创</div></div>
+        <div><i style="display:block;width:30px;height:30px;border-radius:50%;background:#111;border:6px solid #E8E8E4;margin-bottom:16px"></i><div class="b24">8 月</div><div class="nt">约跑小队</div></div>
+        <div><i style="display:block;width:30px;height:30px;border-radius:50%;background:#111;border:6px solid #E8E8E4;margin-bottom:16px"></i><div class="b24">10 月</div><div class="nt">跑鞋里程</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide s6">
+  <div class="kk">05 · 收入</div>
+  <h2 class="hd-t ttl hd-in">会员撑起六成收入，赛事成为第二曲线</h2>
+  <div class="meta">示例跑步 2026 年度报告　<b>06</b> / 08</div>
+  <div class="grid r4">
+    <div class="card" style="grid-area:1/1/5/4;--i:0">
+      <div class="tl lb">2026 年收入结构</div>
+      <svg class="abs" style="left:99px;top:96px" width="440" height="440" viewBox="0 0 100 100" fill="none">
+        <circle class="seg" pathLength="100" style="--d:500ms" cx="50" cy="50" r="40" stroke="#FF5A1F" stroke-width="14" stroke-dasharray="60 40" transform="rotate(-90 50 50)"/>
+        <circle class="seg" pathLength="100" style="--d:700ms" cx="50" cy="50" r="40" stroke="#5B5BFF" stroke-width="14" stroke-dasharray="23 77" transform="rotate(129.6 50 50)"/>
+        <circle class="seg" pathLength="100" style="--d:850ms" cx="50" cy="50" r="40" stroke="#111" stroke-width="14" stroke-dasharray="14 86" transform="rotate(216 50 50)"/>
+      </svg>
+      <div class="abs n" style="left:99px;top:278px;width:440px;text-align:center;font-size:56px">4.86</div>
+      <div class="abs nt" style="left:99px;top:340px;width:440px;text-align:center">亿元 · 同比 +52%</div>
+      <div class="abs" style="left:32px;right:32px;bottom:32px">
+        <div style="display:flex;justify-content:space-between;padding:12px 0;border-top:2px solid #E6E6E2"><span class="tx"><i style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#FF5A1F;margin-right:12px"></i>会员订阅</span><span class="tx n" style="font-weight:700;letter-spacing:0">2.96 亿 · 61%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:12px 0;border-top:2px solid #E6E6E2"><span class="tx"><i style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#5B5BFF;margin-right:12px"></i>赛事报名</span><span class="tx n" style="font-weight:700;letter-spacing:0">1.17 亿 · 24%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:12px 0 0;border-top:2px solid #E6E6E2"><span class="tx"><i style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#111;margin-right:12px"></i>品牌合作</span><span class="tx n" style="font-weight:700;letter-spacing:0">0.73 亿 · 15%</span></div>
+      </div>
+    </div>
+    <div class="card c-i on-i" style="grid-area:1/4/3/7;--i:1">
+      <div class="tl lb">赛事收入</div>
+      <div class="abs" style="right:32px;top:32px"><span class="pill w">同比 +146%</span></div>
+      <div class="abs n" style="left:28px;top:84px;font-size:104px">1.17<span class="unit">亿元</span></div>
+      <svg class="abs" style="left:32px;bottom:56px" width="574" height="120" viewBox="0 0 574 120">
+        <rect class="bar" style="--d:500ms" x="0" y="75.3" width="128" height="44.7" rx="14" fill="rgba(255,255,255,.28)"/>
+        <rect class="bar" style="--d:560ms" x="148.7" y="44.6" width="128" height="75.4" rx="14" fill="rgba(255,255,255,.28)"/>
+        <rect class="bar" style="--d:620ms" x="297.3" y="33.5" width="128" height="86.5" rx="14" fill="rgba(255,255,255,.28)"/>
+        <rect class="bar" style="--d:680ms" x="446" y="0" width="128" height="120" rx="14" fill="#fff"/>
+      </svg>
+      <div class="abs nt" style="left:32px;bottom:24px;width:574px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:20px"><span>Q1 0.16</span><span>Q2 0.27</span><span>Q3 0.31</span><span style="color:#fff">Q4 0.43</span></div>
+    </div>
+    <div class="card" style="grid-area:1/7/3/9;--i:2">
+      <div class="tl lb">会员年均付费</div>
+      <div class="abs n" style="left:28px;top:84px;font-size:104px">¥264</div>
+      <div class="abs" style="left:32px;bottom:72px;display:flex;gap:4px;width:356px;height:24px;border-radius:12px;overflow:hidden">
+        <div class="barx" style="--d:600ms;flex:58;background:#FF5A1F"></div><div style="flex:27;background:#111"></div><div style="flex:15;background:#E8E8E4"></div>
+      </div>
+      <div class="abs nt" style="left:32px;bottom:28px">连续包年 58% · 包季 27% · 包月 15%</div>
+    </div>
+    <div class="card c-g" style="grid-area:3/4/5/6;--i:3">
+      <div class="tl lb">线上赛事</div>
+      <div class="abs n" style="left:28px;top:84px;font-size:104px">38<span class="unit">场</span></div>
+      <div class="abs tx" style="left:32px;bottom:64px">报名 186 万人次</div>
+      <div class="abs nt" style="left:32px;bottom:28px">完赛率 82%，奖牌复购 1.6 枚</div>
+    </div>
+    <div class="card" style="grid-area:3/6/5/9;--i:4">
+      <div class="tl lb">品牌合作</div>
+      <div class="abs n" style="left:28px;top:84px;font-size:104px">46<span class="unit">家合作品牌</span></div>
+      <div class="abs" style="left:32px;bottom:32px;display:flex;flex-wrap:wrap;gap:8px;width:574px">
+        <span class="pill k">运动鞋服 19</span><span class="pill">功能饮料 9</span><span class="pill">智能手表 7</span><span class="pill">汽车 6</span><span class="pill">保险 5</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide s7">
+  <div class="kk">06 · 2027 计划</div>
+  <h2 class="hd-t ttl hd-in">2027 年重心放在留存与城市联赛</h2>
+  <div class="meta">示例跑步 2026 年度报告　<b>07</b> / 08</div>
+  <div class="grid r3">
+    <div class="card c-k on-dk" style="grid-area:1/1/3/5;--i:0">
+      <div class="tl lb">2027 年度目标与当前完成度</div>
+      <div class="abs" style="left:32px;right:32px;top:104px;display:grid;grid-template-columns:repeat(3,1fr)">
+        <div>
+          <svg class="ring" width="152" height="152" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#2A2A2D" stroke-width="10"/><circle class="rg" pathLength="100" style="--v:80;--d:500ms" cx="50" cy="50" r="42" stroke="#FF5A1F" stroke-width="10"/><text x="50" y="57" text-anchor="middle" fill="#fff" font-family="MiSans" font-weight="700" font-size="20">80%</text></svg>
+          <div class="n" style="font-size:56px;margin-top:32px">1,600<span class="unit">万</span></div>
+          <div class="nt" style="margin-top:12px">月活跃用户 · 当前 1,286 万</div>
+        </div>
+        <div>
+          <svg class="ring" width="152" height="152" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#2A2A2D" stroke-width="10"/><circle class="rg" pathLength="100" style="--v:93.6;--d:600ms" cx="50" cy="50" r="42" stroke="#fff" stroke-width="10"/><text x="50" y="57" text-anchor="middle" fill="#fff" font-family="MiSans" font-weight="700" font-size="20">94%</text></svg>
+          <div class="n" style="font-size:56px;margin-top:32px">50<span class="unit">%</span></div>
+          <div class="nt" style="margin-top:12px">次月留存 · 当前 46.8%</div>
+        </div>
+        <div>
+          <svg class="ring" width="152" height="152" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#2A2A2D" stroke-width="10"/><circle class="rg" pathLength="100" style="--v:74.8;--d:700ms" cx="50" cy="50" r="42" stroke="#5B5BFF" stroke-width="10"/><text x="50" y="57" text-anchor="middle" fill="#fff" font-family="MiSans" font-weight="700" font-size="20">75%</text></svg>
+          <div class="n" style="font-size:56px;margin-top:32px">6.5<span class="unit">亿元</span></div>
+          <div class="nt" style="margin-top:12px">营业收入 · 当前 4.86 亿</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="grid-area:1/5/2/7;--i:1">
+      <div class="tl"><span class="pill">Q1 · 1–3 月</span></div>
+      <div class="abs b24" style="left:32px;top:88px">会员分三档</div>
+      <div class="abs tx" style="left:32px;top:128px;width:356px;color:#6E6E69">按月跑量阶梯定价，<br>付费率目标 10%</div>
+    </div>
+    <div class="card" style="grid-area:1/7/2/9;--i:2">
+      <div class="tl"><span class="pill">Q2 · 4–6 月</span></div>
+      <div class="abs b24" style="left:32px;top:88px">AI 教练 2.0</div>
+      <div class="abs tx" style="left:32px;top:128px;width:356px;color:#6E6E69">新增伤病预警，<br>覆盖全部会员</div>
+    </div>
+    <div class="card" style="grid-area:2/5/3/7;--i:3">
+      <div class="tl"><span class="pill">Q3 · 7–9 月</span></div>
+      <div class="abs b24" style="left:32px;top:88px">县城跑团计划</div>
+      <div class="abs tx" style="left:32px;top:128px;width:356px;color:#6E6E69">扶持 120 个县城跑团，<br>每团补贴 2 万元</div>
+    </div>
+    <div class="card c-o on-c" style="grid-area:2/7/3/9;--i:4">
+      <div class="tl"><span class="pill k">Q4 · 10–12 月 · 重点</span></div>
+      <div class="abs b24" style="left:32px;top:88px">示例跑步城市联赛</div>
+      <div class="abs tx" style="left:32px;top:128px;width:356px">32 城分站赛，<br>预计报名 60 万人</div>
+    </div>
+    <div class="card c-i on-i" style="grid-area:3/1/4/4;--i:5">
+      <div class="tl lb">2027 年预算</div>
+      <div class="abs n" style="left:28px;top:76px;font-size:56px">1.8<span class="unit">亿元</span></div>
+      <div class="abs nt" style="left:32px;bottom:28px">赛事 0.7 亿 · 研发 0.6 亿 · 市场 0.5 亿</div>
+    </div>
+    <div class="card" style="grid-area:3/4/4/9;--i:6">
+      <div class="tl lb">需要管理层本月拍板</div>
+      <div class="abs" style="left:32px;right:32px;top:92px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px">
+        <div><div class="n" style="font-size:24px;color:#FF5A1F;letter-spacing:0">01</div><div class="tx" style="margin-top:8px">联赛冠名的招商底价</div></div>
+        <div><div class="n" style="font-size:24px;color:#FF5A1F;letter-spacing:0">02</div><div class="tx" style="margin-top:8px">新增 42 个编制的分配</div></div>
+        <div><div class="n" style="font-size:24px;color:#FF5A1F;letter-spacing:0">03</div><div class="tx" style="margin-top:8px">海外版是否在 Q2 立项</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide s8">
+  <div class="grid full r4">
+    <div class="card c-o on-c" style="grid-area:1/1/5/6;--i:0">
+      <svg class="abs" data-bleed style="left:520px;top:200px" width="760" height="1040" viewBox="0 0 760 1040" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2">
+        <rect x="40" y="40" width="680" height="960" rx="340"/><rect x="88" y="88" width="584" height="864" rx="292"/>
+        <rect x="136" y="136" width="488" height="768" rx="244"/><rect x="184" y="184" width="392" height="672" rx="196"/>
+        <rect x="232" y="232" width="296" height="576" rx="148"/><rect x="280" y="280" width="200" height="480" rx="100"/>
+      </svg>
+      <div class="abs" style="left:40px;top:40px;width:56px;height:56px;border-radius:18px;background:#111"><svg width="56" height="56" viewBox="0 0 56 56"><path d="M16 38 C22 24 30 18 40 17" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="40" cy="17" r="4.5" fill="#FF5A1F"/><path d="M14 44 H34" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div>
+      <h1 class="abs hd-in" style="left:40px;top:404px;font:700 104px/116px var(--f-cn);letter-spacing:-.02em;color:#fff">谢谢，<br>我们下一程见</h1>
+      <div class="abs tx" style="left:40px;bottom:40px">接下来是问答环节，约 15 分钟</div>
+    </div>
+    <div class="card" style="grid-area:1/6/3/9;--i:1">
+      <div class="tl lb">联系我们</div>
+      <div class="abs" style="left:32px;top:112px">
+        <div class="b24">产品与增长部 · 示例负责人</div>
+        <div class="tx" style="margin-top:8px">hello@example.com</div>
+        <div class="tx">示例联系 · 示例办公地点</div>
+      </div>
+      <div class="abs" style="left:32px;bottom:32px;display:flex;gap:8px"><span class="pill">完整数据见附件 A</span><span class="pill">指标口径见附件 B</span></div>
+    </div>
+    <div class="card c-k on-dk" style="grid-area:3/6/5/8;--i:2">
+      <svg class="abs topo" data-bleed style="left:0;top:0" width="420" height="460" viewBox="0 0 420 460" data-topo="300,170,300,11,2.3" data-stroke="rgba(255,255,255,.14)"></svg>
+      <svg class="abs" style="left:0;top:0" width="420" height="460" viewBox="0 0 420 460"><circle cx="300" cy="170" r="9" fill="#FF5A1F"/><circle cx="300" cy="170" r="9" fill="#FF5A1F" class="pulse"/></svg>
+      <div class="abs" style="left:32px;bottom:28px"><div class="nt">下一份报告</div><div class="tx">2027 年中期回顾 · 7 月</div></div>
+    </div>
+    <div class="card c-i on-i" style="grid-area:3/8/5/9;--i:3">
+      <div class="abs n" style="left:28px;top:28px;font-size:104px">08</div>
+      <div class="abs nt" style="left:32px;bottom:28px">全文完</div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+
+document.querySelectorAll('svg[data-topo]').forEach((svg) => {
+  const [cx, cy, R, n, ph] = svg.dataset.topo.split(',').map(Number);
+  const ns = 'http://www.w3.org/2000/svg';
+  for (let i = 0; i < n; i++) {
+    const k = 1 - i / n * 0.92, p = ph + i * 0.11, pts = [];
+    for (let j = 0; j < 120; j++) {
+      const t = j / 120 * Math.PI * 2;
+      const r = R * k * (1 + .12 * Math.sin(3 * t + p) + .07 * Math.sin(5 * t + p * 1.7) + .035 * Math.sin(8 * t + p * .5));
+      pts.push((cx + r * Math.cos(t) * 1.12).toFixed(1) + ' ' + (cy + r * Math.sin(t) * .82).toFixed(1));
+    }
+    const el = document.createElementNS(ns, 'path');
+    el.setAttribute('d', 'M' + pts.join(' L') + 'Z');
+    el.setAttribute('stroke', svg.dataset.stroke);
+    svg.appendChild(el);
+  }
+});
+</script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

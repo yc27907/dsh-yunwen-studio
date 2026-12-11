@@ -1,0 +1,827 @@
+<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>学术报告 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --paper: #FFFFFF; --blue: #1F3A5F; --blue-tint: #EEF2F7; --grey: #5F6B7A; --grey-2: #A9B1BC;
+  --rule: #D5DAE1; --ink: #1B2430; --red: #C0392B;
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-lat: "Segoe UI", "Arial", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-math: "Georgia", "Times New Roman", serif, "Songti SC", "SimSun", "Noto Serif CJK SC", serif, serif;
+  --t-title: 52px; --t-big: 96px; --t-h2: 32px; --t-body: 26px; --t-tab: 24px; --t-sm: 22px; --t-cap: 18px;
+}
+.slide { background: var(--paper); color: var(--ink); font-family: var(--f-cn); }
+.abs { position: absolute; }
+.lat { font-family: var(--f-lat); font-variant-numeric: tabular-nums lining-nums; }
+.m { font-family: var(--f-math); font-style: italic; font-weight: 400; }
+.mo { font-family: var(--f-math); font-style: normal; font-weight: 400; }
+.red { color: var(--red); }
+
+.title { left: 96px; top: 136px; width: 1728px; font: 700 var(--t-title)/1.25 var(--f-cn); color: var(--blue); letter-spacing: -.005em; }
+.h2 { font: 700 var(--t-h2)/1.25 var(--f-cn); color: var(--blue); }
+.body { font: 400 var(--t-body)/1.6 var(--f-cn); }
+.cap { font: 400 var(--t-cap)/1.5 var(--f-cn); color: var(--grey); }
+.lbl { font: 600 var(--t-cap)/1.4 var(--f-lat); color: var(--grey); letter-spacing: .02em; }
+
+
+.hd { position: absolute; left: 96px; right: 96px; top: 64px; height: 24px; display: flex; justify-content: space-between; align-items: center;
+      font: 400 18px/24px var(--f-cn); color: var(--grey); }
+.hd b { color: var(--blue); font-weight: 700; }
+.hd .sec { color: var(--blue); font-weight: 500; }
+.hd .sep { display: inline-block; width: 1px; height: 16px; background: var(--rule); margin: 0 16px; vertical-align: -2px; }
+.hd .crest { display: inline-block; width: 24px; height: 24px; background: var(--blue); color: #fff; font: 700 15px/24px "Songti SC", "SimSun", "Noto Serif CJK SC", serif, serif; text-align: center; margin-right: 12px; vertical-align: -6px; }
+.hr-top { left: 96px; top: 104px; width: 1728px; height: 1px; background: var(--rule); }
+.hr-top::before { content: ""; position: absolute; left: 0; top: -1px; width: 122px; height: 3px; background: var(--blue); }
+.hr-bot { left: 96px; top: 960px; width: 1728px; height: 1px; background: var(--rule); }
+.ft { position: absolute; left: 96px; right: 96px; top: 976px; height: 24px; display: flex; justify-content: space-between; align-items: center; font: 400 18px/24px var(--f-cn); color: var(--grey); }
+.ft .pg { font: 600 18px/24px var(--f-lat); color: var(--blue); font-variant-numeric: tabular-nums; }
+.ft .pg span { color: var(--grey-2); font-weight: 400; }
+
+
+svg text { font-family: var(--f-lat); }
+.grid { stroke: #E6E9EE; stroke-width: 1; }
+.axis { stroke: var(--ink); stroke-width: 1.5; }
+.tick { stroke: var(--ink); stroke-width: 1.5; }
+.tl { font: 400 18px var(--f-lat); fill: var(--grey); font-variant-numeric: tabular-nums; }
+.at { font: 400 18px var(--f-cn); fill: var(--grey); }
+.lab { font: 600 22px var(--f-lat); }
+.lab.key { font-weight: 700; }
+.tx { font: 500 22px var(--f-cn); fill: var(--ink); }
+.val { font: 600 22px var(--f-lat); fill: var(--blue); font-variant-numeric: tabular-nums; }
+.val.key { fill: var(--red); font-weight: 700; }
+
+
+.slide.is-active .fx { animation: fx 360ms ease-out both; }
+.slide.is-active .fx2 { animation: fx 360ms 120ms ease-out both; }
+@keyframes fx { from { opacity: 0; } }
+
+
+.s1 .brand { left: 96px; top: 72px; display: flex; align-items: center; gap: 16px; font: 700 22px/1.3 var(--f-cn); color: var(--blue); }
+.s1 .brand .crest { width: 56px; height: 56px; background: var(--blue); color: #fff; font: 700 30px/56px "Songti SC", "SimSun", "Noto Serif CJK SC", serif, serif; text-align: center; }
+.s1 .brand small { display: block; font: 400 18px/1.3 var(--f-lat); color: var(--grey); letter-spacing: .02em; }
+.s1 .conf { right: 96px; top: 72px; text-align: right; font: 400 18px/28px var(--f-cn); color: var(--grey); }
+.s1 .conf b { color: var(--blue); font: 700 22px/28px var(--f-lat); letter-spacing: .02em; }
+.s1 .kick { left: 96px; top: 312px; font: 500 22px/1.4 var(--f-cn); color: var(--grey); }
+.s1 .kick i { display: inline-block; width: 40px; height: 2px; background: var(--blue); vertical-align: 6px; margin-right: 16px; }
+.s1 .ttl { left: 96px; top: 360px; width: 1040px; font: 700 72px/1.22 var(--f-cn); color: var(--blue); letter-spacing: -.01em; }
+.s1 .en { left: 96px; top: 560px; width: 980px; font: italic 400 26px/1.45 var(--f-lat); color: var(--grey); }
+.s1 .auth { left: 96px; top: 680px; font: 500 26px/1.5 var(--f-cn); color: var(--ink); }
+.s1 .auth sup { font: 600 18px/1 var(--f-lat); color: var(--blue); margin-left: 2px; vertical-align: 10px; }
+.s1 .auth .gap { display: inline-block; width: 40px; }
+.s1 .aff { left: 96px; top: 736px; font: 400 18px/1.6 var(--f-cn); color: var(--grey); }
+.s1 .aff sup { font: 600 14px/1 var(--f-lat); color: var(--blue); vertical-align: 6px; margin-right: 4px; }
+.s1 .net { left: 1184px; top: 240px; }
+.s1 .netcap { left: 1184px; top: 896px; width: 640px; text-align: left; }
+
+
+.s2 .bg { left: 96px; top: 272px; width: 852px; }
+.s2 .stats { left: 96px; top: 488px; width: 852px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); }
+.s2 .stat { padding-top: 24px; padding-right: 24px; }
+.s2 .stat + .stat { border-left: 1px solid var(--rule); padding-left: 24px; }
+.s2 .stat .n { font: 600 var(--t-title)/1.1 var(--f-lat); color: var(--blue); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.s2 .stat .n.red { color: var(--red); }
+.s2 .stat .d { margin-top: 8px; }
+.s2 .src { left: 96px; top: 856px; width: 852px; }
+.s2 .rq { left: 1118px; top: 272px; width: 706px; }
+.s2 .rq .h2 { padding-bottom: 16px; border-bottom: 2px solid var(--blue); }
+.s2 .rq ol { list-style: none; }
+.s2 .rq li { display: grid; grid-template-columns: 96px 1fr; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+.s2 .rq li b { font: 700 var(--t-body)/1.6 var(--f-lat); color: var(--blue); }
+
+
+.s3 .flow { left: 96px; top: 248px; }
+.flow .bx { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.flow .bx.tint { fill: var(--blue-tint); }
+.flow .bx.core { fill: var(--blue); }
+.flow .bx.aux { stroke: var(--grey-2); stroke-width: 1.5; }
+.flow .bx.dash { stroke-dasharray: 8 6; }
+.flow .no { font: 600 18px var(--f-lat); fill: var(--grey); letter-spacing: .04em; }
+.flow .bt { font: 700 26px var(--f-cn); fill: var(--blue); }
+.flow .mt { font: italic 400 22px var(--f-math); fill: var(--ink); }
+.flow .mt .up { font-style: normal; }
+.flow .st { font: 400 22px var(--f-cn); fill: var(--ink); }
+.flow .ct { font: 400 18px var(--f-cn); fill: var(--grey); }
+.flow .core-t .bt, .flow .core-t .mt, .flow .core-t .no { fill: #fff; }
+.flow .ar { stroke: var(--ink); stroke-width: 2; fill: none; }
+.flow .ar.g { stroke: var(--grey); stroke-width: 1.5; }
+.flow .ar.d { stroke-dasharray: 6 5; }
+.flow .frame { fill: none; stroke: var(--blue); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.flow .fl { font: 700 18px var(--f-cn); fill: var(--blue); }
+.s3 .metrics { left: 96px; top: 768px; width: 1728px; display: grid; grid-template-columns: repeat(3, 560px); column-gap: 24px; }
+.s3 .metrics > div { border-top: 2px solid var(--blue); padding-top: 16px; }
+.s3 .metrics .v { font: 700 var(--t-body)/1.5 var(--f-cn); color: var(--ink); margin-top: 4px; }
+.s3 .metrics .v .lat { font-weight: 600; }
+
+
+.s4 .eqs { left: 96px; top: 280px; width: 998px; }
+.s4 .eq { display: grid; grid-template-columns: 1fr 64px; align-items: baseline; padding: 40px 0 36px; border-bottom: 1px solid var(--rule); }
+.s4 .eq:first-child { border-top: 1px solid var(--rule); }
+.s4 .eq .f { font: 400 40px/1.3 var(--f-math); color: var(--blue); white-space: nowrap; }
+.s4 .eq .f i { font-style: italic; }
+.s4 .eq .f sub { font-size: .6em; vertical-align: -.25em; line-height: 0; }
+.s4 .eq .f sup { font-size: .6em; vertical-align: .7em; line-height: 0; }
+.s4 .eq .f .op { margin: 0 .22em; }
+.s4 .eq .f .fn { font-style: normal; }
+.s4 .eq .k { font: 400 26px/1 var(--f-lat); color: var(--grey); text-align: right; }
+.s4 .eq .d { grid-column: 1 / -1; margin-top: 8px; }
+.s4 .eq .d i { font-family: var(--f-math); font-style: italic; }
+.s4 .heat { left: 1118px; top: 376px; }
+.s4 .hl { top: 328px; }
+.s4 .hcap { left: 1118px; top: 736px; width: 704px; }
+
+
+.s5 .chart { left: 96px; top: 248px; }
+.s5 .side { left: 1264px; top: 280px; width: 560px; }
+.s5 .side .big { font: 700 var(--t-big)/1 var(--f-lat); color: var(--red); letter-spacing: -.02em; margin: 16px 0 24px; font-variant-numeric: tabular-nums; }
+.s5 .side .body { padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+.s5 .side .cap { margin-top: 16px; }
+
+
+.s6 .chart { left: 824px; top: 248px; }
+.s6 .left { left: 96px; top: 280px; width: 584px; }
+.s6 .left p + p { margin-top: 24px; }
+.s6 .left .base { border-left: 3px solid var(--blue); padding-left: 21px; }
+.s6 .note { left: 96px; top: 872px; width: 584px; }
+
+
+.s7 table { position: absolute; left: 96px; top: 264px; width: 1728px; border-collapse: collapse; table-layout: fixed; font: 400 var(--t-tab)/1 var(--f-lat); font-variant-numeric: tabular-nums lining-nums; }
+.s7 thead tr:first-child th { border-top: 2px solid var(--blue); }
+.s7 th { font: 700 var(--t-tab)/1 var(--f-cn); color: var(--blue); height: 56px; text-align: right; padding: 0 24px 0 0; }
+.s7 th.l, .s7 td.l { text-align: left; padding-left: 0; }
+.s7 th.grp { border-bottom: 1px solid var(--blue); text-align: center; padding: 0; }
+.s7 thead tr:last-child th { border-bottom: 1px solid var(--blue); font-family: var(--f-lat); font-weight: 600; color: var(--grey); }
+.s7 td { height: 64px; text-align: right; padding: 0 24px 0 0; color: var(--ink); }
+.s7 td.src { color: var(--grey); font-size: var(--t-tab); }
+.s7 td.cn { font-family: var(--f-cn); }
+.s7 tbody tr:last-child td { border-bottom: 2px solid var(--blue); font-weight: 700; }
+.s7 tbody tr:last-child td.l { color: var(--blue); font-family: var(--f-lat); }
+.s7 td.best { color: var(--red); font-weight: 700; }
+.s7 td u { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+.s7 .tn { left: 96px; top: 784px; width: 1728px; }
+.s7 .take { left: 96px; top: 856px; width: 1728px; }
+
+
+.s8 .con { left: 96px; top: 272px; width: 998px; }
+.s8 .con .h2, .s8 .ref .h2 { padding-bottom: 16px; border-bottom: 2px solid var(--blue); }
+.s8 .con li { list-style: none; display: grid; grid-template-columns: 72px 1fr; padding: 28px 0; border-bottom: 1px solid var(--rule); }
+.s8 .con li b { font: 700 var(--t-body)/1.6 var(--f-lat); color: var(--blue); }
+.s8 .con li.lim, .s8 .con li.lim b { color: var(--grey); }
+.s8 .ref { left: 1264px; top: 272px; width: 560px; }
+.s8 .ref ol { list-style: none; margin-top: 16px; }
+.s8 .ref li { display: grid; grid-template-columns: 40px 1fr; font: 400 18px/1.5 var(--f-lat); color: var(--ink); margin-bottom: 12px; }
+.s8 .ref li i { font-style: italic; }
+.s8 .ref li span:first-child { color: var(--blue); font-weight: 600; }
+.s8 .ack { left: 96px; top: 856px; width: 998px; white-space: nowrap; font: 400 18px/1.5 var(--f-cn); color: var(--grey); border-top: 1px solid var(--rule); padding-top: 12px; }
+.s8 .code { left: 1264px; top: 856px; width: 560px; font: 400 18px/1.5 var(--f-cn); color: var(--grey); border-top: 1px solid var(--rule); padding-top: 12px; }
+.s8 .code .lat { color: var(--blue); font-weight: 600; }
+</style>
+<meta name="description" content="学术报告：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="abs brand"><div class="crest">示</div><div>示例大学 交通工程学院<small>School of Transportation, Example University</small></div></div>
+  <div class="abs conf"><b>CONF 2026</b><br>示例人工智能学术会议</div>
+  <div class="abs kick fx"><i></i>时空数据挖掘分论坛 · 口头报告 S3-04</div>
+  <h1 class="abs ttl fx">面向交通流预测的<br>自适应稀疏时空图网络</h1>
+  <p class="abs en fx">ASGN: Adaptive Sparse Spatio-Temporal Graph Networks for Traffic Flow Forecasting</p>
+  <div class="abs auth fx2">示例甲<sup>1</sup><span class="gap"></span>示例乙<sup>1</sup><span class="gap"></span>示例丙<sup>1,2*</sup></div>
+  <div class="abs aff fx2"><sup>1</sup>示例大学 交通工程学院　<sup>2</sup>示例城市交通研究中心<br><span class="lat">* </span>通讯作者　<span class="lat">hello@example.com</span>　·　<span class="lat">2026.12.12</span></div>
+  <div class="fx2"><svg class="abs net" width="640" height="640" viewBox="0 0 640 640">
+<line x1="50.6" y1="66.7" x2="48.3" y2="141.8" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="50.6" y1="66.7" x2="122.9" y2="26.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="50.6" y1="66.7" x2="118.6" y2="124.4" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="48.3" y1="141.8" x2="48.5" y2="233.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="48.3" y1="141.8" x2="118.6" y2="124.4" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="48.5" y1="233.7" x2="30.1" y2="309.3" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="48.5" y1="233.7" x2="117.3" y2="226.4" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="30.1" y1="309.3" x2="117.3" y2="226.4" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="30.1" y1="309.3" x2="153.1" y2="318.8" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="56.5" y1="477.8" x2="68.4" y2="594.8" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="56.5" y1="477.8" x2="138" y2="415.1" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="56.5" y1="477.8" x2="128.2" y2="519.9" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="68.4" y1="594.8" x2="128.2" y2="519.9" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="68.4" y1="594.8" x2="153" y2="597.1" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="122.9" y1="26.7" x2="118.6" y2="124.4" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="122.9" y1="26.7" x2="216.1" y2="38.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="118.6" y1="124.4" x2="117.3" y2="226.4" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="118.6" y1="124.4" x2="216.1" y2="38.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="117.3" y1="226.4" x2="153.1" y2="318.8" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="117.3" y1="226.4" x2="223.6" y2="243.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="153.1" y1="318.8" x2="138" y2="415.1" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="153.1" y1="318.8" x2="223.6" y2="243.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="153.1" y1="318.8" x2="248.2" y2="333.3" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="138" y1="415.1" x2="128.2" y2="519.9" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="128.2" y1="519.9" x2="153" y2="597.1" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="153" y1="597.1" x2="223.5" y2="569.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="216.1" y1="38.7" x2="330.3" y2="37.9" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="223.6" y1="243.2" x2="248.2" y2="333.3" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="223.6" y1="243.2" x2="338.4" y2="239.4" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="248.2" y1="333.3" x2="300.4" y2="388.6" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="246.1" y1="496.7" x2="223.5" y2="569.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="246.1" y1="496.7" x2="303.8" y2="500.6" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="246.1" y1="496.7" x2="304.4" y2="598.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="223.5" y1="569.2" x2="304.4" y2="598.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="330.3" y1="37.9" x2="391.1" y2="134.5" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="330.3" y1="37.9" x2="489" y2="29.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="338.4" y1="239.4" x2="391.1" y2="134.5" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="338.4" y1="239.4" x2="397.9" y2="248.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="338.4" y1="239.4" x2="399.4" y2="334.9" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="300.4" y1="388.6" x2="303.8" y2="500.6" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="300.4" y1="388.6" x2="403.3" y2="423.6" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="303.8" y1="500.6" x2="304.4" y2="598.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="303.8" y1="500.6" x2="390.4" y2="519.5" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="304.4" y1="598.2" x2="397.4" y2="600" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="391.1" y1="134.5" x2="397.9" y2="248.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="391.1" y1="134.5" x2="489" y2="29.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="397.9" y1="248.7" x2="399.4" y2="334.9" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="397.9" y1="248.7" x2="486.7" y2="232.5" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="399.4" y1="334.9" x2="403.3" y2="423.6" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="399.4" y1="334.9" x2="495.9" y2="338.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="403.3" y1="423.6" x2="390.4" y2="519.5" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="403.3" y1="423.6" x2="501.3" y2="424.1" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="390.4" y1="519.5" x2="397.4" y2="600" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="390.4" y1="519.5" x2="482.8" y2="516" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="397.4" y1="600" x2="487" y2="574.4" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="489" y1="29.2" x2="607.4" y2="34.6" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="486.7" y1="232.5" x2="495.9" y2="338.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="486.7" y1="232.5" x2="604.8" y2="142.6" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="486.7" y1="232.5" x2="570.6" y2="207.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="495.9" y1="338.2" x2="501.3" y2="424.1" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="495.9" y1="338.2" x2="576.5" y2="327" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="501.3" y1="424.1" x2="482.8" y2="516" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="501.3" y1="424.1" x2="602.2" y2="412.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="482.8" y1="516" x2="487" y2="574.4" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="482.8" y1="516" x2="573.7" y2="507.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="487" y1="574.4" x2="573.7" y2="507.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="607.4" y1="34.6" x2="604.8" y2="142.6" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="607.4" y1="34.6" x2="570.6" y2="207.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="604.8" y1="142.6" x2="570.6" y2="207.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="570.6" y1="207.7" x2="576.5" y2="327" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="576.5" y1="327" x2="602.2" y2="412.2" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="602.2" y1="412.2" x2="573.7" y2="507.7" stroke="#1F3A5F" stroke-opacity=".28" stroke-width="1.5"/>
+<line x1="338.4" y1="239.4" x2="397.9" y2="248.7" stroke="#1F3A5F" stroke-width="3"/>
+<line x1="338.4" y1="239.4" x2="399.4" y2="334.9" stroke="#1F3A5F" stroke-width="3"/>
+<line x1="338.4" y1="239.4" x2="223.6" y2="243.2" stroke="#1F3A5F" stroke-width="3"/>
+<circle cx="50.6" cy="66.7" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="48.3" cy="141.8" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="48.5" cy="233.7" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="30.1" cy="309.3" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="56.5" cy="477.8" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="68.4" cy="594.8" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="122.9" cy="26.7" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="118.6" cy="124.4" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="117.3" cy="226.4" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="153.1" cy="318.8" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="138" cy="415.1" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="128.2" cy="519.9" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="153" cy="597.1" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="216.1" cy="38.7" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="223.6" cy="243.2" r="7" fill="#1F3A5F" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="248.2" cy="333.3" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="246.1" cy="496.7" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="223.5" cy="569.2" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="330.3" cy="37.9" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="338.4" cy="239.4" r="9" fill="#1F3A5F" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="300.4" cy="388.6" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="303.8" cy="500.6" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="304.4" cy="598.2" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="391.1" cy="134.5" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="397.9" cy="248.7" r="7" fill="#1F3A5F" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="399.4" cy="334.9" r="7" fill="#1F3A5F" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="403.3" cy="423.6" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="390.4" cy="519.5" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="397.4" cy="600" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="489" cy="29.2" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="486.7" cy="232.5" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="495.9" cy="338.2" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="501.3" cy="424.1" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="482.8" cy="516" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="487" cy="574.4" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="607.4" cy="34.6" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="604.8" cy="142.6" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="570.6" cy="207.7" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="576.5" cy="327" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="602.2" cy="412.2" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="573.7" cy="507.7" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="338.4" cy="239.4" r="22" fill="none" stroke="#1F3A5F" stroke-width="1.5" stroke-dasharray="3 5"/>
+</svg></div>
+  <div class="abs cap netcap">示意：每个检测器只连接少数最相关的邻居（图中 k = 3，实心为示例节点）</div>
+  <div class="abs hr-bot"></div>
+</section>
+
+
+<section class="slide s2">
+  <div class="hd"><span><b class="lat">CONF 2026</b><span class="sep"></span>时空数据挖掘分论坛<span class="sep"></span><span class="sec">1 研究问题</span></span><span><span class="crest">示</span>示例大学 交通工程学院</span></div>
+  <div class="abs hr-top"></div>
+  <h2 class="abs title">九成自适应边几乎不携带信息</h2>
+  <p class="abs body bg fx">城市路网中，相邻检测器的流量高度相关，相关性随距离迅速衰减。现有自适应图方法（AGCRN、GWNet）学习一张 <span class="m">N</span><span class="mo"> × </span><span class="m">N</span> 的稠密邻接矩阵：计算量随节点数平方增长，大量弱相关边还会把噪声传进预测。</p>
+  <div class="abs stats fx">
+    <div class="stat"><div class="n">307</div><div class="cap d">PeMS04 检测器节点数</div></div>
+    <div class="stat"><div class="n">94,249</div><div class="cap d">稠密图的有向边数（<span class="lat">307²</span>）</div></div>
+    <div class="stat"><div class="n red">91.7%</div><div class="cap d">权重低于 0.01 的边</div></div>
+  </div>
+  <p class="abs cap src">统计口径：AGCRN 官方实现在 PeMS04 上训练收敛后的邻接矩阵，行归一化，5 次运行取均值。</p>
+  <div class="abs rq fx2">
+    <div class="h2">本文回答三个问题</div>
+    <ol class="body">
+      <li><b>RQ1</b><span>能否在训练中自适应地只保留少量强相关边，同时不损失精度？</span></li>
+      <li><b>RQ2</b><span>空间依赖随早晚高峰变化，稀疏图能否随时段更新？</span></li>
+      <li><b>RQ3</b><span>稀疏化能省下多少显存与时间，能否扩展到千级节点路网？</span></li>
+    </ol>
+  </div>
+  <div class="abs hr-bot"></div>
+  <div class="ft"><span>示例甲 · 示例乙 · 示例丙　|　ASGN：自适应稀疏时空图网络</span><span class="pg">02 <span>/ 08</span></span></div>
+</section>
+
+
+<section class="slide s3">
+  <div class="hd"><span><b class="lat">CONF 2026</b><span class="sep"></span>时空数据挖掘分论坛<span class="sep"></span><span class="sec">2 方法</span></span><span><span class="crest">示</span>示例大学 交通工程学院</span></div>
+  <div class="abs hr-top"></div>
+  <h2 class="abs title">四步流程：先稀疏建图，再时空卷积</h2>
+  <svg class="abs flow fx" width="1728" height="480" viewBox="0 0 1728 480">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1B2430"/></marker>
+      <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5F6B7A"/></marker>
+    </defs>
+
+    <rect class="frame" x="338" y="56" width="690" height="216"/>
+    <text class="fl" x="338" y="40">自适应稀疏图模块（本文贡献）</text>
+
+    <rect class="bx" x="0" y="88" width="280" height="152"/>
+    <text class="no" x="24" y="124">01</text><text class="bt" x="24" y="168">输入序列</text>
+    <text class="mt" x="24" y="208">X <tspan class="up">∈ ℝ</tspan><tspan dy="-10" font-size="16">N×T×C</tspan></text>
+
+    <rect class="bx tint" x="362" y="88" width="280" height="152"/>
+    <text class="no" x="386" y="124">02</text><text class="bt" x="386" y="168">时变节点嵌入</text>
+    <text class="mt" x="386" y="208">E<tspan dy="6" font-size="16">t</tspan><tspan dy="-6" class="up"> = </tspan>E<tspan class="up"> ⊙ σ(</tspan>W τ<tspan dy="6" font-size="16">t</tspan><tspan dy="-6" class="up">)</tspan></text>
+
+    <rect class="bx core" x="724" y="88" width="280" height="152"/>
+    <g class="core-t"><text class="no" x="748" y="124">03</text><text class="bt" x="748" y="168">Top-k 稀疏图</text>
+    <text class="mt" x="748" y="208">A<tspan dy="6" font-size="16">t</tspan><tspan dy="-6" class="up"> = TopK(</tspan>S<tspan dy="6" font-size="16">t</tspan><tspan dy="-6" class="up">, </tspan>k<tspan class="up">)</tspan></text></g>
+
+    <rect class="bx" x="1086" y="88" width="280" height="152"/>
+    <text class="no" x="1110" y="124">04</text><text class="bt" x="1110" y="168">多尺度时空卷积</text>
+    <text class="st" x="1110" y="208">膨胀率 1/2/4，共 3 层</text>
+
+    <rect class="bx" x="1448" y="88" width="280" height="152"/>
+    <text class="no" x="1472" y="124">05</text><text class="bt" x="1472" y="168">预测输出</text>
+    <text class="mt" x="1472" y="208">Ŷ <tspan class="up">∈ ℝ</tspan><tspan dy="-10" font-size="16">N×12</tspan></text>
+
+
+    <path class="ar" d="M280 164H360" marker-end="url(#ah)"/>
+    <path class="ar" d="M642 164H722" marker-end="url(#ah)"/>
+    <path class="ar" d="M1004 164H1084" marker-end="url(#ah)"/>
+    <path class="ar" d="M1366 164H1446" marker-end="url(#ah)"/>
+    <text class="ct" x="1472" y="300">未来 12 步，共 60 分钟</text>
+
+
+    <rect class="bx aux" x="362" y="344" width="280" height="96"/>
+    <text class="st" x="386" y="384">时间编码 <tspan font-family="Playfair" font-style="italic">τ</tspan><tspan dy="6" font-size="16" font-family="Playfair" font-style="italic">t</tspan></text>
+    <text class="ct" x="386" y="416">一天 288 个时刻 + 星期</text>
+    <path class="ar g" d="M140 240V392H360" marker-end="url(#ahg)"/>
+    <text class="ct" x="156" y="380">时间戳</text>
+    <path class="ar g" d="M502 344V242" marker-end="url(#ahg)"/>
+
+    <rect class="bx aux dash" x="1086" y="344" width="280" height="96"/>
+    <text class="st" x="1110" y="384">课程学习（仅训练）</text>
+    <text class="ct" x="1110" y="416">监督步长 3 → 12，每 8 轮 +1</text>
+    <path class="ar g d" d="M1226 344V242" marker-end="url(#ahg)"/>
+
+
+    <text class="ct" x="748" y="300">每行保留 k = 12 条边（3.9%）</text>
+  </svg>
+  <div class="abs metrics fx2">
+    <div><div class="lbl">空间复杂度</div><div class="v"><span class="m">O</span><span class="mo">(</span><span class="m">N</span><span class="mo">²)</span><span class="lat"> → </span><span class="m">O</span><span class="mo">(</span><span class="m">Nk</span><span class="mo">)</span></div></div>
+    <div><div class="lbl">显存 · PeMS07，883 个节点</div><div class="v"><span class="lat">21.4 GB → 6.8 GB</span></div></div>
+    <div><div class="lbl">单轮训练时间 · RTX 4090</div><div class="v"><span class="lat">148 s → 61 s</span></div></div>
+  </div>
+  <div class="abs hr-bot"></div>
+  <div class="ft"><span>示例甲 · 示例乙 · 示例丙　|　ASGN：自适应稀疏时空图网络</span><span class="pg">03 <span>/ 08</span></span></div>
+</section>
+
+
+<section class="slide s4">
+  <div class="hd"><span><b class="lat">CONF 2026</b><span class="sep"></span>时空数据挖掘分论坛<span class="sep"></span><span class="sec">2 方法</span></span><span><span class="crest">示</span>示例大学 交通工程学院</span></div>
+  <div class="abs hr-top"></div>
+  <h2 class="abs title">每个节点只保留 k 个最相关邻居</h2>
+  <div class="abs eqs fx">
+    <div class="eq"><div class="f"><i>E</i><sub><i>t</i></sub><span class="op">=</span><i>E</i><span class="op">⊙</span>σ(<i>W</i><sub>τ</sub><i>τ</i><sub><i>t</i></sub>)</div><div class="k">(1)</div>
+      <p class="d body">节点嵌入 <i>E</i> ∈ ℝ<sup class="lat">307×10</sup> 由时间编码门控，早晚高峰得到不同的嵌入。</p></div>
+    <div class="eq"><div class="f"><i>S</i><sub><i>t</i></sub><span class="op">=</span><span class="fn">ReLU</span>(<i>E</i><sub><i>t</i></sub><i>E</i><sub><i>t</i></sub><sup>⊤</sup>)</div><div class="k">(2)</div>
+      <p class="d body">嵌入内积给出节点两两相似度，负相关截断为 0。</p></div>
+    <div class="eq"><div class="f"><i>A</i><sub><i>t</i></sub><span class="op">=</span><span class="fn">softmax</span>(<span class="fn">TopK</span>(<i>S</i><sub><i>t</i></sub>, <i>k</i>))</div><div class="k">(3)</div>
+      <p class="d body">每行只保留前 <i>k</i> 个值再归一化；反向传播用直通估计器穿过 TopK。</p></div>
+  </div>
+  <div class="abs cap hl" style="left:1118px">稠密 <span class="m">A</span>（AGCRN）</div>
+  <div class="abs cap hl" style="left:1502px">稀疏 <span class="m">A</span><sub class="m">t</sub>（<span class="m">k</span> = 3）</div>
+  <div class="fx2"><svg class="abs heat" width="704" height="320" viewBox="0 0 704 320"><g transform="translate(0 0)"><rect x="0" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.80"/><rect x="20" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.65"/><rect x="40" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.45"/><rect x="60" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.27"/><rect x="80" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="100" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="120" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="140" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="160" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="180" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="200" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="220" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="240" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="260" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="280" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="300" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="0" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.63"/><rect x="20" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.72"/><rect x="40" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.69"/><rect x="60" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.44"/><rect x="80" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.28"/><rect x="100" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.21"/><rect x="120" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="140" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="160" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="180" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="200" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.15"/><rect x="220" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="240" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="260" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="280" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="300" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="0" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.47"/><rect x="20" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.77"/><rect x="40" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.89"/><rect x="60" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.58"/><rect x="80" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.53"/><rect x="100" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.31"/><rect x="120" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.20"/><rect x="140" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="160" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="180" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.15"/><rect x="200" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="220" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="240" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="260" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="280" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="300" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="0" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.33"/><rect x="20" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.49"/><rect x="40" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.56"/><rect x="60" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.80"/><rect x="80" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.66"/><rect x="100" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.38"/><rect x="120" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.30"/><rect x="140" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.21"/><rect x="160" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="180" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="200" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.15"/><rect x="220" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.15"/><rect x="240" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="260" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="280" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="300" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="0" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="20" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.23"/><rect x="40" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.39"/><rect x="60" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.58"/><rect x="80" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.89"/><rect x="100" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.59"/><rect x="120" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.41"/><rect x="140" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.37"/><rect x="160" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.18"/><rect x="180" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="200" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="220" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="240" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="260" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="280" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="300" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="0" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="20" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="40" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.30"/><rect x="60" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.49"/><rect x="80" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.59"/><rect x="100" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="1.00"/><rect x="120" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.76"/><rect x="140" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.53"/><rect x="160" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.28"/><rect x="180" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="200" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="220" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="240" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="260" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="280" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="300" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="0" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="20" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="40" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.19"/><rect x="60" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.34"/><rect x="80" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.42"/><rect x="100" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.78"/><rect x="120" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.96"/><rect x="140" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.61"/><rect x="160" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.47"/><rect x="180" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.33"/><rect x="200" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.22"/><rect x="220" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="240" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="260" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.15"/><rect x="280" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="300" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="0" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="20" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="40" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="60" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.22"/><rect x="80" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.33"/><rect x="100" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.48"/><rect x="120" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.58"/><rect x="140" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.81"/><rect x="160" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.60"/><rect x="180" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.45"/><rect x="200" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.29"/><rect x="220" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.22"/><rect x="240" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="260" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="280" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="300" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="0" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.15"/><rect x="20" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="40" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="60" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="80" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.21"/><rect x="100" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.28"/><rect x="120" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.40"/><rect x="140" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.72"/><rect x="160" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.93"/><rect x="180" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.74"/><rect x="200" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.48"/><rect x="220" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.32"/><rect x="240" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.19"/><rect x="260" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="280" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="300" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="0" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="20" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="40" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="60" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="80" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="100" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.23"/><rect x="120" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.30"/><rect x="140" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.45"/><rect x="160" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.79"/><rect x="180" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.84"/><rect x="200" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.63"/><rect x="220" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.56"/><rect x="240" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.27"/><rect x="260" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="280" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="300" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="0" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="20" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="40" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="60" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="80" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="100" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="120" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.20"/><rect x="140" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.25"/><rect x="160" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.49"/><rect x="180" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.71"/><rect x="200" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.81"/><rect x="220" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.69"/><rect x="240" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.36"/><rect x="260" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.31"/><rect x="280" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.21"/><rect x="300" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.15"/><rect x="0" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="20" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="40" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="60" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="80" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="100" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="120" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="140" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.15"/><rect x="160" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.27"/><rect x="180" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.48"/><rect x="200" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.63"/><rect x="220" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.79"/><rect x="240" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.56"/><rect x="260" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.50"/><rect x="280" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.28"/><rect x="300" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="0" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="20" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="40" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="60" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="80" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="100" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="120" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="140" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="160" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.20"/><rect x="180" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.25"/><rect x="200" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.43"/><rect x="220" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.76"/><rect x="240" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.79"/><rect x="260" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.61"/><rect x="280" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.41"/><rect x="300" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.33"/><rect x="0" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="20" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="40" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="60" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="80" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="100" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="120" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="140" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="160" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="180" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.15"/><rect x="200" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.31"/><rect x="220" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.51"/><rect x="240" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.74"/><rect x="260" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.83"/><rect x="280" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.73"/><rect x="300" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.51"/><rect x="0" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="20" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="40" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.15"/><rect x="60" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.13"/><rect x="80" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="100" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="120" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.16"/><rect x="140" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="160" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="180" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="200" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.21"/><rect x="220" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.32"/><rect x="240" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.50"/><rect x="260" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.61"/><rect x="280" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="1.00"/><rect x="300" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.66"/><rect x="0" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="20" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="40" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="60" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="80" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.17"/><rect x="100" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.12"/><rect x="120" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="140" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="160" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity=".05"/><rect x="180" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.10"/><rect x="200" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.11"/><rect x="220" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.14"/><rect x="240" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.25"/><rect x="260" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.50"/><rect x="280" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.68"/><rect x="300" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.89"/></g><g transform="translate(384 0)"><rect x="0" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.80"/><rect x="20" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.65"/><rect x="40" y="0" width="18" height="18" fill="#1F3A5F" fill-opacity="0.45"/><rect x="60" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="0" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.72"/><rect x="40" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.69"/><rect x="60" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="20" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="200" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="20" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.77"/><rect x="40" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.89"/><rect x="60" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="40" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="260" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="40" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.56"/><rect x="60" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.80"/><rect x="80" y="60" width="18" height="18" fill="#1F3A5F" fill-opacity="0.66"/><rect x="100" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="60" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.58"/><rect x="80" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.89"/><rect x="100" y="80" width="18" height="18" fill="#1F3A5F" fill-opacity="0.59"/><rect x="120" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="80" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="1.00"/><rect x="120" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.76"/><rect x="140" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="100" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="300" y="100" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.78"/><rect x="120" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.96"/><rect x="140" y="120" width="18" height="18" fill="#1F3A5F" fill-opacity="0.61"/><rect x="160" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="120" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.58"/><rect x="140" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.81"/><rect x="160" y="140" width="18" height="18" fill="#1F3A5F" fill-opacity="0.60"/><rect x="180" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="140" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.72"/><rect x="160" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.93"/><rect x="180" y="160" width="18" height="18" fill="#1F3A5F" fill-opacity="0.74"/><rect x="200" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="160" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="40" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.79"/><rect x="180" y="180" width="18" height="18" fill="#1F3A5F" fill-opacity="0.84"/><rect x="200" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="180" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.71"/><rect x="200" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.81"/><rect x="220" y="200" width="18" height="18" fill="#1F3A5F" fill-opacity="0.69"/><rect x="240" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="200" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.63"/><rect x="220" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.79"/><rect x="240" y="220" width="18" height="18" fill="#1F3A5F" fill-opacity="0.56"/><rect x="260" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="220" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="60" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.76"/><rect x="240" y="240" width="18" height="18" fill="#1F3A5F" fill-opacity="0.79"/><rect x="260" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="300" y="240" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.74"/><rect x="260" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.83"/><rect x="280" y="260" width="18" height="18" fill="#1F3A5F" fill-opacity="0.73"/><rect x="300" y="260" width="18" height="18" fill="#F1F3F6"/><rect x="0" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.86"/><rect x="120" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="280" width="18" height="18" fill="#F1F3F6"/><rect x="280" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="1.00"/><rect x="300" y="280" width="18" height="18" fill="#1F3A5F" fill-opacity="0.66"/><rect x="0" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="20" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="40" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="60" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="80" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="100" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="120" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="140" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="160" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="180" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="200" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="220" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="240" y="300" width="18" height="18" fill="#F1F3F6"/><rect x="260" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.50"/><rect x="280" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.68"/><rect x="300" y="300" width="18" height="18" fill="#1F3A5F" fill-opacity="0.89"/></g></svg></div>
+  <p class="abs cap hcap">示意：16 个相邻检测器的邻接矩阵，颜色越深权重越大。稀疏化后保留沿对角的局部依赖与 3 处远程强相关（如同一条快速路的上下游匝道）。</p>
+  <div class="abs hr-bot"></div>
+  <div class="ft"><span>示例甲 · 示例乙 · 示例丙　|　ASGN：自适应稀疏时空图网络</span><span class="pg">04 <span>/ 08</span></span></div>
+</section>
+
+
+<section class="slide s5">
+  <div class="hd"><span><b class="lat">CONF 2026</b><span class="sep"></span>时空数据挖掘分论坛<span class="sep"></span><span class="sec">3 实验结果</span></span><span><span class="crest">示</span>示例大学 交通工程学院</span></div>
+  <div class="abs hr-top"></div>
+  <h2 class="abs title">预测越远，ASGN 的优势越明显</h2>
+  <div class="fx"><svg class="abs chart" width="1144" height="640" viewBox="0 0 1144 640">
+<line x1="88" x2="96" y1="552" y2="552" class="tick"/>
+<text x="80" y="558" class="tl" text-anchor="end">16</text>
+<line x1="96" x2="960" y1="462.7" y2="462.7" class="grid"/>
+<line x1="88" x2="96" y1="462.7" y2="462.7" class="tick"/>
+<text x="80" y="468.7" class="tl" text-anchor="end">18</text>
+<line x1="96" x2="960" y1="373.3" y2="373.3" class="grid"/>
+<line x1="88" x2="96" y1="373.3" y2="373.3" class="tick"/>
+<text x="80" y="379.3" class="tl" text-anchor="end">20</text>
+<line x1="96" x2="960" y1="284" y2="284" class="grid"/>
+<line x1="88" x2="96" y1="284" y2="284" class="tick"/>
+<text x="80" y="290" class="tl" text-anchor="end">22</text>
+<line x1="96" x2="960" y1="194.7" y2="194.7" class="grid"/>
+<line x1="88" x2="96" y1="194.7" y2="194.7" class="tick"/>
+<text x="80" y="200.7" class="tl" text-anchor="end">24</text>
+<line x1="96" x2="960" y1="105.3" y2="105.3" class="grid"/>
+<line x1="88" x2="96" y1="105.3" y2="105.3" class="tick"/>
+<text x="80" y="111.3" class="tl" text-anchor="end">26</text>
+<line x1="96" x2="960" y1="16" y2="16" class="grid"/>
+<line x1="88" x2="96" y1="16" y2="16" class="tick"/>
+<text x="80" y="22" class="tl" text-anchor="end">28</text>
+<line x1="136" x2="136" y1="552" y2="560" class="tick"/>
+<text x="136" y="586" class="tl" text-anchor="middle">5</text>
+<line x1="208" x2="208" y1="552" y2="560" class="tick"/>
+<text x="208" y="586" class="tl" text-anchor="middle">10</text>
+<line x1="280" x2="280" y1="552" y2="560" class="tick"/>
+<text x="280" y="586" class="tl" text-anchor="middle">15</text>
+<line x1="352" x2="352" y1="552" y2="560" class="tick"/>
+<text x="352" y="586" class="tl" text-anchor="middle">20</text>
+<line x1="424" x2="424" y1="552" y2="560" class="tick"/>
+<text x="424" y="586" class="tl" text-anchor="middle">25</text>
+<line x1="496" x2="496" y1="552" y2="560" class="tick"/>
+<text x="496" y="586" class="tl" text-anchor="middle">30</text>
+<line x1="568" x2="568" y1="552" y2="560" class="tick"/>
+<text x="568" y="586" class="tl" text-anchor="middle">35</text>
+<line x1="640" x2="640" y1="552" y2="560" class="tick"/>
+<text x="640" y="586" class="tl" text-anchor="middle">40</text>
+<line x1="712" x2="712" y1="552" y2="560" class="tick"/>
+<text x="712" y="586" class="tl" text-anchor="middle">45</text>
+<line x1="784" x2="784" y1="552" y2="560" class="tick"/>
+<text x="784" y="586" class="tl" text-anchor="middle">50</text>
+<line x1="856" x2="856" y1="552" y2="560" class="tick"/>
+<text x="856" y="586" class="tl" text-anchor="middle">55</text>
+<line x1="928" x2="928" y1="552" y2="560" class="tick"/>
+<text x="928" y="586" class="tl" text-anchor="middle">60</text>
+<line x1="96" x2="960" y1="552" y2="552" class="axis"/>
+<line x1="96" x2="96" y1="16" y2="552" class="axis"/>
+<text x="528" y="628" class="at" text-anchor="middle">预测步长 / 分钟</text>
+<text transform="translate(28 284) rotate(-90)" class="at" text-anchor="middle">MAE / 辆·5 min⁻¹</text>
+<g class="ser">
+<path d="M136 395.2V420.2M130 395.2H142M130 420.2H142" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M208 376.8V403.8M202 376.8H214M202 403.8H214" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M280 351.7V380.6M274 351.7H286M274 380.6H286" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M352 323.5V354.4M346 323.5H358M346 354.4H358" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M424 292.6V325.4M418 292.6H430M418 325.4H430" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M496 260.4V295.1M490 260.4H502M490 295.1H502" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M568 225.9V262.6M562 225.9H574M562 262.6H574" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M640 190.1V228.7M634 190.1H646M634 228.7H646" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M712 153.4V194M706 153.4H718M706 194H718" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M784 115.3V157.9M778 115.3H790M778 157.9H790" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M856 75.9V120.4M850 75.9H862M850 120.4H862" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<path d="M928 36.1V82.6M922 36.1H934M922 82.6H934" stroke="#A9B1BC" stroke-width="1.5" fill="none"/>
+<polyline points="136,407.7 208,390.3 280,366.2 352,338.9 424,309 496,277.7 568,244.2 640,209.4 712,173.7 784,136.6 856,98.2 928,59.3" fill="none" stroke="#A9B1BC" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"/>
+<circle cx="136" cy="407.7" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="208" cy="390.3" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="280" cy="366.2" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="352" cy="338.9" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="424" cy="309" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="496" cy="277.7" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="568" cy="244.2" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="640" cy="209.4" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="712" cy="173.7" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="784" cy="136.6" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="856" cy="98.2" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+<circle cx="928" cy="59.3" r="5" fill="#fff" stroke="#A9B1BC" stroke-width="2"/>
+</g>
+<text x="976" y="66.3" class="lab" fill="#5F6B7A">DCRNN</text>
+<g class="ser">
+<path d="M136 408.6V428.3M130 408.6H142M130 428.3H142" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M208 391.8V412.9M202 391.8H214M202 412.9H214" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M280 373.7V396.2M274 373.7H286M274 396.2H286" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M352 355.1V379.1M346 355.1H358M346 379.1H358" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M424 336V361.5M418 336H430M418 361.5H430" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M496 317V343.9M490 317H502M490 343.9H502" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M568 297.9V326.4M562 297.9H574M562 326.4H574" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M640 278.4V308.3M634 278.4H646M634 308.3H646" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M712 258.9V290.3M706 258.9H718M706 290.3H718" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M784 239.5V272.3M778 239.5H790M778 272.3H790" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M856 219.5V253.8M850 219.5H862M850 253.8H862" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<path d="M928 199.6V235.3M922 199.6H934M922 235.3H934" stroke="#5F6B7A" stroke-width="1.5" fill="none"/>
+<polyline points="136,418.4 208,402.4 280,384.9 352,367.1 424,348.8 496,330.5 568,312.1 640,293.4 712,274.6 784,255.9 856,236.7 928,217.4" fill="none" stroke="#5F6B7A" stroke-width="2" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M136 411.9L142 422.9H130Z" fill="#5F6B7A"/>
+<path d="M208 395.9L214 406.9H202Z" fill="#5F6B7A"/>
+<path d="M280 378.4L286 389.4H274Z" fill="#5F6B7A"/>
+<path d="M352 360.6L358 371.6H346Z" fill="#5F6B7A"/>
+<path d="M424 342.3L430 353.3H418Z" fill="#5F6B7A"/>
+<path d="M496 324L502 335H490Z" fill="#5F6B7A"/>
+<path d="M568 305.6L574 316.6H562Z" fill="#5F6B7A"/>
+<path d="M640 286.9L646 297.9H634Z" fill="#5F6B7A"/>
+<path d="M712 268.1L718 279.1H706Z" fill="#5F6B7A"/>
+<path d="M784 249.4L790 260.4H778Z" fill="#5F6B7A"/>
+<path d="M856 230.2L862 241.2H850Z" fill="#5F6B7A"/>
+<path d="M928 210.9L934 221.9H922Z" fill="#5F6B7A"/>
+</g>
+<text x="976" y="224.4" class="lab" fill="#5F6B7A">STSGCN</text>
+<g class="ser">
+<path d="M136 456.4V472.5M130 456.4H142M130 472.5H142" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M208 443.4V460.5M202 443.4H214M202 460.5H214" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M280 428.6V446.7M274 428.6H286M274 446.7H286" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M352 412.8V432.1M346 412.8H358M346 432.1H358" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M424 396.7V417M418 396.7H430M418 417H430" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M496 380.5V401.9M490 380.5H502M490 401.9H502" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M568 363.5V385.9M562 363.5H574M562 385.9H574" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M640 346.4V369.9M634 346.4H646M634 369.9H646" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M712 329.4V353.9M706 329.4H718M706 353.9H718" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M784 311.9V337.4M778 311.9H790M778 337.4H790" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M856 293.9V320.5M850 293.9H862M850 320.5H862" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<path d="M928 276.4V304.1M922 276.4H934M922 304.1H934" stroke="#1F3A5F" stroke-width="1.5" fill="none"/>
+<polyline points="136,464.5 208,451.9 280,437.7 352,422.5 424,406.8 496,391.2 568,374.7 640,358.1 712,341.6 784,324.6 856,307.2 928,290.3" fill="none" stroke="#1F3A5F" stroke-width="2.5" stroke-dasharray="" stroke-linejoin="round"/>
+<rect x="131" y="459.5" width="10" height="10" fill="#1F3A5F"/>
+<rect x="203" y="446.9" width="10" height="10" fill="#1F3A5F"/>
+<rect x="275" y="432.7" width="10" height="10" fill="#1F3A5F"/>
+<rect x="347" y="417.5" width="10" height="10" fill="#1F3A5F"/>
+<rect x="419" y="401.8" width="10" height="10" fill="#1F3A5F"/>
+<rect x="491" y="386.2" width="10" height="10" fill="#1F3A5F"/>
+<rect x="563" y="369.7" width="10" height="10" fill="#1F3A5F"/>
+<rect x="635" y="353.1" width="10" height="10" fill="#1F3A5F"/>
+<rect x="707" y="336.6" width="10" height="10" fill="#1F3A5F"/>
+<rect x="779" y="319.6" width="10" height="10" fill="#1F3A5F"/>
+<rect x="851" y="302.2" width="10" height="10" fill="#1F3A5F"/>
+<rect x="923" y="285.3" width="10" height="10" fill="#1F3A5F"/>
+</g>
+<text x="976" y="297.3" class="lab" fill="#1F3A5F">AGCRN</text>
+<g class="ser">
+<path d="M136 488.1V497.1M130 488.1H142M130 497.1H142" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M208 478.4V488M202 478.4H214M202 488H214" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M280 466V476.4M274 466H286M274 476.4H286" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M352 453.1V464.2M346 453.1H358M346 464.2H358" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M424 439.3V451.2M418 439.3H430M418 451.2H430" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M496 425.1V437.7M490 425.1H502M490 437.7H502" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M568 410.4V423.8M562 410.4H574M562 423.8H574" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M640 395.3V409.4M634 395.3H646M634 409.4H646" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M712 380.2V395M706 380.2H718M706 395H718" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M784 364.2V379.7M778 364.2H790M778 379.7H790" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M856 348.7V364.9M850 348.7H862M850 364.9H862" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<path d="M928 332.2V349.2M922 332.2H934M922 349.2H934" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+<polyline points="136,492.6 208,483.2 280,471.2 352,458.6 424,445.2 496,431.4 568,417.1 640,402.4 712,387.6 784,372 856,356.8 928,340.7" fill="none" stroke="#C0392B" stroke-width="3.5" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M136 485.1L143.5 492.6L136 500.1L128.5 492.6Z" fill="#C0392B"/>
+<path d="M208 475.7L215.5 483.2L208 490.7L200.5 483.2Z" fill="#C0392B"/>
+<path d="M280 463.7L287.5 471.2L280 478.7L272.5 471.2Z" fill="#C0392B"/>
+<path d="M352 451.1L359.5 458.6L352 466.1L344.5 458.6Z" fill="#C0392B"/>
+<path d="M424 437.7L431.5 445.2L424 452.7L416.5 445.2Z" fill="#C0392B"/>
+<path d="M496 423.9L503.5 431.4L496 438.9L488.5 431.4Z" fill="#C0392B"/>
+<path d="M568 409.6L575.5 417.1L568 424.6L560.5 417.1Z" fill="#C0392B"/>
+<path d="M640 394.9L647.5 402.4L640 409.9L632.5 402.4Z" fill="#C0392B"/>
+<path d="M712 380.1L719.5 387.6L712 395.1L704.5 387.6Z" fill="#C0392B"/>
+<path d="M784 364.5L791.5 372L784 379.5L776.5 372Z" fill="#C0392B"/>
+<path d="M856 349.3L863.5 356.8L856 364.3L848.5 356.8Z" fill="#C0392B"/>
+<path d="M928 333.2L935.5 340.7L928 348.2L920.5 340.7Z" fill="#C0392B"/>
+</g>
+<text x="976" y="347.7" class="lab key" fill="#C0392B">ASGN（本文）</text>
+<path d="M948 290.3H956V340.7H948" stroke="#C0392B" stroke-width="1.5" fill="none"/>
+</svg></div>
+  <div class="abs side fx2">
+    <div class="lbl">PeMS04 · 60 分钟预测 · 相对 AGCRN</div>
+    <div class="big">−5.2%</div>
+    <p class="body">MAE 由 <span class="lat">21.86</span> 降至 <span class="lat red">20.73</span>；15 分钟时差距为 <span class="lat">4.0%</span>。预测步长越长误差累积越多，过滤噪声边的收益随之增大。</p>
+    <p class="cap">误差棒为 5 个随机种子的 ±1 标准差。数据：PeMS04，2018 年 1–2 月，按 6 : 2 : 2 划分训练、验证、测试集。</p>
+  </div>
+  <div class="abs hr-bot"></div>
+  <div class="ft"><span>示例甲 · 示例乙 · 示例丙　|　ASGN：自适应稀疏时空图网络</span><span class="pg">05 <span>/ 08</span></span></div>
+</section>
+
+
+<section class="slide s6">
+  <div class="hd"><span><b class="lat">CONF 2026</b><span class="sep"></span>时空数据挖掘分论坛<span class="sep"></span><span class="sec">3 实验结果</span></span><span><span class="crest">示</span>示例大学 交通工程学院</span></div>
+  <div class="abs hr-top"></div>
+  <h2 class="abs title">稀疏化是贡献最大的单一组件</h2>
+  <div class="abs left body fx">
+    <p class="base">以完整 ASGN 为基准（PeMS04 平均 MAE <span class="lat" style="white-space:nowrap">18.92 ± 0.11</span>），每次去掉一个组件后重新训练。</p>
+    <p>去掉 Top-k 后退化为稠密自适应图，MAE 上升 <span class="lat red">4.18%</span>，约为课程学习的 4 倍。</p>
+    <p>时变门控次之（<span class="lat">+2.96%</span>），说明早晚高峰的空间依赖确实不同。</p>
+  </div>
+  <p class="abs cap note">误差棒：±1 标准差，<span class="m">n</span> = 5。柱下数字为该变体的平均 MAE。</p>
+  <div class="fx2"><svg class="abs chart" width="1000" height="640" viewBox="0 0 1000 640">
+<line x1="88" x2="96" y1="536" y2="536" class="tick"/>
+<text x="80" y="542" class="tl" text-anchor="end">0</text>
+<line x1="96" x2="984" y1="433.6" y2="433.6" class="grid"/>
+<line x1="88" x2="96" y1="433.6" y2="433.6" class="tick"/>
+<text x="80" y="439.6" class="tl" text-anchor="end">1</text>
+<line x1="96" x2="984" y1="331.2" y2="331.2" class="grid"/>
+<line x1="88" x2="96" y1="331.2" y2="331.2" class="tick"/>
+<text x="80" y="337.2" class="tl" text-anchor="end">2</text>
+<line x1="96" x2="984" y1="228.8" y2="228.8" class="grid"/>
+<line x1="88" x2="96" y1="228.8" y2="228.8" class="tick"/>
+<text x="80" y="234.8" class="tl" text-anchor="end">3</text>
+<line x1="96" x2="984" y1="126.4" y2="126.4" class="grid"/>
+<line x1="88" x2="96" y1="126.4" y2="126.4" class="tick"/>
+<text x="80" y="132.4" class="tl" text-anchor="end">4</text>
+<line x1="96" x2="984" y1="24" y2="24" class="grid"/>
+<line x1="88" x2="96" y1="24" y2="24" class="tick"/>
+<text x="80" y="30" class="tl" text-anchor="end">5</text>
+<text transform="translate(28 280) rotate(-90)" class="at" text-anchor="middle">MAE 增幅 / %</text>
+<rect x="139" y="108" width="136" height="428" fill="#C0392B"/>
+<path d="M207 44.5V171.5M195 44.5H219M195 171.5H219" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<text x="207" y="30.5" class="val key" text-anchor="middle">+4.18</text>
+<line x1="207" x2="207" y1="536" y2="544" class="tick"/>
+<text x="207" y="576" class="tx" text-anchor="middle">去掉 Top-k 稀疏化</text>
+<text x="207" y="606" class="tl" text-anchor="middle">MAE 19.71</text>
+<rect x="361" y="232.9" width="136" height="303.1" fill="#1F3A5F"/>
+<path d="M429 176.6V289.2M417 176.6H441M417 289.2H441" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<text x="429" y="162.6" class="val" text-anchor="middle">+2.96</text>
+<line x1="429" x2="429" y1="536" y2="544" class="tick"/>
+<text x="429" y="576" class="tx" text-anchor="middle">去掉时变门控</text>
+<text x="429" y="606" class="tl" text-anchor="middle">MAE 19.48</text>
+<rect x="583" y="330.2" width="136" height="205.8" fill="#1F3A5F"/>
+<path d="M651 281V379.3M639 281H663M639 379.3H663" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<text x="651" y="267" class="val" text-anchor="middle">+2.01</text>
+<line x1="651" x2="651" y1="536" y2="544" class="tick"/>
+<text x="651" y="576" class="tx" text-anchor="middle">去掉多尺度卷积</text>
+<text x="651" y="606" class="tl" text-anchor="middle">MAE 19.30</text>
+<rect x="805" y="427.5" width="136" height="108.5" fill="#1F3A5F"/>
+<path d="M873 385.5V469.4M861 385.5H885M861 469.4H885" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<text x="873" y="371.5" class="val" text-anchor="middle">+1.06</text>
+<line x1="873" x2="873" y1="536" y2="544" class="tick"/>
+<text x="873" y="576" class="tx" text-anchor="middle">去掉课程学习</text>
+<text x="873" y="606" class="tl" text-anchor="middle">MAE 19.12</text>
+<line x1="96" x2="984" y1="536" y2="536" class="axis"/>
+<line x1="96" x2="96" y1="24" y2="536" class="axis"/>
+</svg></div>
+  <div class="abs hr-bot"></div>
+  <div class="ft"><span>示例甲 · 示例乙 · 示例丙　|　ASGN：自适应稀疏时空图网络</span><span class="pg">06 <span>/ 08</span></span></div>
+</section>
+
+
+<section class="slide s7">
+  <div class="hd"><span><b class="lat">CONF 2026</b><span class="sep"></span>时空数据挖掘分论坛<span class="sep"></span><span class="sec">3 实验结果</span></span><span><span class="crest">示</span>示例大学 交通工程学院</span></div>
+  <div class="abs hr-top"></div>
+  <h2 class="abs title">两个数据集上六项指标全部最优</h2>
+  <table class="fx">
+    <colgroup><col style="width:264px"><col style="width:232px"><col style="width:168px"><col style="width:168px"><col style="width:174px"><col style="width:48px"><col style="width:168px"><col style="width:168px"><col style="width:174px"><col style="width:164px"></colgroup>
+    <thead>
+      <tr><th class="l" rowspan="2">方法</th><th class="l" rowspan="2">来源</th><th class="grp" colspan="3">PeMS04（307 个节点）</th><th></th><th class="grp" colspan="3">PeMS08（170 个节点）</th><th rowspan="2">参数量</th></tr>
+      <tr><th>MAE</th><th>RMSE</th><th>MAPE %</th><th style="border-bottom:0"></th><th>MAE</th><th>RMSE</th><th>MAPE %</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="l">HA</td><td class="l src">历史均值</td><td>38.03</td><td>59.24</td><td>27.88</td><td></td><td>34.86</td><td>52.04</td><td>24.07</td><td class="cn">—</td></tr>
+      <tr><td class="l">DCRNN</td><td class="l src">ICLR 2018</td><td>22.74</td><td>36.58</td><td>14.75</td><td></td><td>17.86</td><td>27.83</td><td>11.45</td><td>0.37 M</td></tr>
+      <tr><td class="l">Graph WaveNet</td><td class="l src">IJCAI 2019</td><td>25.45</td><td>39.70</td><td>17.29</td><td></td><td>19.13</td><td>31.05</td><td>12.68</td><td>0.31 M</td></tr>
+      <tr><td class="l">STSGCN</td><td class="l src">AAAI 2020</td><td>21.19</td><td>33.65</td><td>13.90</td><td></td><td>17.13</td><td>26.80</td><td>10.96</td><td>2.87 M</td></tr>
+      <tr><td class="l">AGCRN</td><td class="l src">NeurIPS 2020</td><td><u>19.83</u></td><td><u>32.26</u></td><td><u>12.97</u></td><td></td><td><u>15.95</u></td><td><u>25.22</u></td><td><u>10.09</u></td><td>0.75 M</td></tr>
+      <tr><td class="l">ASGN</td><td class="l src cn">本文</td><td class="best">18.92</td><td class="best">30.87</td><td class="best">12.41</td><td></td><td class="best">15.21</td><td class="best">24.36</td><td class="best">9.63</td><td>0.52 M</td></tr>
+    </tbody>
+  </table>
+  <p class="abs cap tn">注：12 步（60 分钟）预测的平均值，5 次独立运行取均值；红色粗体为最优，下划线为次优。ASGN 与 AGCRN 的差异经配对 <span class="m">t</span> 检验均为 <span class="m">p</span> &lt; 0.01。</p>
+  <p class="abs body take fx2">相对次优方法 AGCRN：PeMS04 MAE <span class="lat red">−4.6%</span>，PeMS08 MAE <span class="lat red">−4.6%</span>，参数量 <span class="lat">−31%</span>。</p>
+  <div class="abs hr-bot"></div>
+  <div class="ft"><span>示例甲 · 示例乙 · 示例丙　|　ASGN：自适应稀疏时空图网络</span><span class="pg">07 <span>/ 08</span></span></div>
+</section>
+
+
+<section class="slide s8">
+  <div class="hd"><span><b class="lat">CONF 2026</b><span class="sep"></span>时空数据挖掘分论坛<span class="sep"></span><span class="sec">4 结论</span></span><span><span class="crest">示</span>示例大学 交通工程学院</span></div>
+  <div class="abs hr-top"></div>
+  <h2 class="abs title">更少的边，换来更准、更省的预测</h2>
+  <div class="abs con fx">
+    <div class="h2">主要结论</div>
+    <ol class="body">
+      <li><b>01</b><span>只保留 3.9% 的边，两个数据集 MAE 均比 AGCRN 低 <span class="lat red">4.6%</span>（RQ1）。</span></li>
+      <li><b>02</b><span>时变门控让图结构随早晚高峰切换，去掉后 MAE 上升 2.96%（RQ2）。</span></li>
+      <li><b>03</b><span>883 节点路网上显存降至稠密方法的 32%，训练时间降至 41%（RQ3）。</span></li>
+      <li class="lim"><b>—</b><span>局限：<span class="m">k</span> 对所有节点取同一值；下一步研究按节点自适应的 <span class="m">k</span> 与跨城市迁移。</span></li>
+    </ol>
+  </div>
+  <div class="abs ref fx2">
+    <div class="h2">参考文献</div>
+    <ol>
+      <li><span>[1]</span><span>Li Y, Yu R, Shahabi C, et al. Diffusion convolutional recurrent neural network: Data-driven traffic forecasting. <i>ICLR</i>, 2018.</span></li>
+      <li><span>[2]</span><span>Wu Z, Pan S, Long G, et al. Graph WaveNet for deep spatial-temporal graph modeling. <i>IJCAI</i>, 2019.</span></li>
+      <li><span>[3]</span><span>Song C, Lin Y, Guo S, et al. Spatial-temporal synchronous graph convolutional networks. <i>AAAI</i>, 2020.</span></li>
+      <li><span>[4]</span><span>Bai L, Yao L, Li C, et al. Adaptive graph convolutional recurrent network for traffic forecasting. <i>NeurIPS</i>, 2020.</span></li>
+      <li><span>[5]</span><span>Chen C, Petty K, Skabardonis A, et al. Freeway performance measurement system: Mining loop detector data. <i>TRR</i>, 2001.</span></li>
+    </ol>
+  </div>
+  <p class="abs ack">本页为学术排版示例，研究数据与项目说明仅用于演示。</p>
+  <p class="abs code">代码与模型权重　<span class="lat">example.com</span></p>
+  <div class="abs hr-bot"></div>
+  <div class="ft"><span>示例甲 · 示例乙 · 示例丙　|　ASGN：自适应稀疏时空图网络</span><span class="pg">08 <span>/ 08</span></span></div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

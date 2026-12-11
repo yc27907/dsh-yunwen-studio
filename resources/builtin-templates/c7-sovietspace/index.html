@@ -1,0 +1,511 @@
+﻿<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>苏联太空 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --space: #0E1A2B; --cream: #E9E1CC; --red: #D9432B; --gold: #F1B53B; --steel: #5B8DB8;
+  --orbit: rgba(233,225,204,.3); --cream-70: rgba(233,225,204,.72); --cream-50: rgba(233,225,204,.5);
+  --f-lat: "Trebuchet MS", "Segoe UI", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-num: "Bahnschrift", "Arial Narrow", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-label: "Consolas", "Cascadia Mono", "Microsoft YaHei", monospace, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, monospace;
+  --ease-machine: cubic-bezier(.77,0,.18,1);
+  --ease-cut: cubic-bezier(.2,0,0,1);
+  --ease-lift: cubic-bezier(.6,0,.1,1);
+}
+.slide { background: var(--space); color: var(--cream); font-family: var(--f-cn); }
+.abs { position: absolute; }
+
+
+.stars { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 132px 88px, rgba(233,225,204,.8) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 404px 212px, rgba(233,225,204,.5) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 610px 46px, rgba(233,225,204,.7) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 286px 398px, rgba(241,181,59,.7) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 702px 330px, rgba(233,225,204,.45) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 520px 470px, rgba(233,225,204,.6) 0 1.2px, transparent 1.8px);
+  background-size: 760px 520px; }
+.stars::after { content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 60px 300px, rgba(233,225,204,.55) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 380px 40px, rgba(233,225,204,.4) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 900px 250px, rgba(233,225,204,.6) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 1040px 120px, rgba(91,141,184,.8) 0 1.4px, transparent 2px);
+  background-size: 1130px 610px; }
+
+.slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .22; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .9  0 0 0 0 .86  0 0 0 0 .78  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+
+.planet { border-radius: 50%; background: var(--red); overflow: hidden; }
+.planet::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle, rgba(14,26,43,.5) 0 1.7px, transparent 2.2px) 0 0 / 8px 8px;
+  clip-path: circle(62% at 92% 88%); }
+.planet.earth { background: var(--steel); }
+
+
+.orbit { position: absolute; transform: rotate(-30deg); pointer-events: none; }
+.orbit svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.orbit ellipse { fill: none; stroke: var(--cream); stroke-opacity: .3; stroke-width: 1; }
+.sat { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--gold);
+  offset-rotate: 0deg; offset-distance: var(--o0, 0%); }
+.sat.sm { width: 10px; height: 10px; background: var(--cream); }
+.slide.is-active .sat { animation: orbitRun 20s linear infinite both; }
+@keyframes orbitRun { from { offset-distance: var(--o0); } to { offset-distance: calc(var(--o0) + 100%); } }
+
+
+.h1 { font: 700 64px/1.15 var(--f-cn); letter-spacing: -.01em; white-space: nowrap; }
+.body { font: 400 24px/1.5 var(--f-cn); color: var(--cream-70); }
+.num { font-family: var(--f-num); font-weight: 700; font-variant-numeric: tabular-nums; }
+.lat { font-family: var(--f-lat); }
+.label { font: 400 16px/1.4 var(--f-label); letter-spacing: .04em; }
+.gold { color: var(--gold); } .red { color: var(--red); }
+
+
+.hd { position: absolute; left: 96px; right: 96px; top: 68px; display: flex; justify-content: space-between; color: var(--cream-70); }
+.hd .r { color: var(--steel); }
+.hd-rule { position: absolute; left: 96px; width: 1728px; top: 104px; height: 2px; background: var(--cream); opacity: .24; }
+.ft { position: absolute; left: 96px; right: 96px; bottom: 64px; display: flex; justify-content: space-between; align-items: baseline; }
+.ft .src { color: var(--steel); }
+.ft .pg { font: 700 28px/1 var(--f-num); color: var(--cream); }
+.ft .pg small { font: 400 16px/1 var(--f-num); color: var(--cream-50); margin-left: 6px; }
+.chap { position: absolute; left: 0; width: 16px; height: 160px; background: var(--red); }
+
+
+.lm { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.lm > span { display: block; }
+.slide.is-active .lm > span { animation: liftOff 900ms var(--ease-lift) both; }
+@keyframes liftOff { from { transform: translateY(110%); } }
+.slide.is-active .a-fade { animation: fadeUp 480ms var(--ease-cut) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } }
+.slide.is-active .a-iris { animation: iris 900ms var(--ease-cut) both; }
+@keyframes iris { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(71% at 50% 50%); } }
+.slide.is-active .a-growx { animation: growX 640ms var(--ease-machine) both; }
+@keyframes growX { from { transform: scaleX(0); } }
+.slide.is-active .a-growy { animation: growY 700ms var(--ease-machine) both; }
+@keyframes growY { from { transform: scaleY(0); } }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.slide.is-active .draw { animation: draw 1600ms var(--ease-machine) both; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.slide.is-active .a-rise { animation: rise 1500ms var(--ease-lift) both; }
+@keyframes rise { from { transform: translateY(520px); } }
+.slide.is-active .a-orbit { animation: orbitIn 1200ms var(--ease-cut) both; }
+@keyframes orbitIn { from { opacity: 0; scale: .6; } }
+.d1 { animation-delay: 120ms !important; } .d2 { animation-delay: 240ms !important; }
+.d3 { animation-delay: 360ms !important; } .d4 { animation-delay: 480ms !important; }
+.d5 { animation-delay: 600ms !important; } .d6 { animation-delay: 720ms !important; }
+.d7 { animation-delay: 840ms !important; } .d8 { animation-delay: 960ms !important; }
+.d9 { animation-delay: 1080ms !important; } .d10 { animation-delay: 1200ms !important; }
+
+
+.s1 .planet { left: 1020px; top: 40px; width: 720px; height: 720px; }
+.s1 .rk { left: 1420px; top: 200px; width: 120px; height: 640px; transform: rotate(30deg); }
+.s1 .rk svg { width: 120px; height: 640px; display: block; }
+.s1 .trail { left: 0; top: 0; }
+.s1 .kicker { left: 96px; top: 136px; color: var(--gold); }
+.s1 .far { left: 88px; top: 176px; font: 700 200px/.9 var(--f-lat); color: var(--gold); letter-spacing: -.01em; white-space: nowrap; }
+.s1 .star { left: 96px; top: 456px; width: 48px; height: 48px; color: var(--red); }
+.s1 .title { left: 90px; top: 528px; font: 700 120px/1.08 var(--f-cn); letter-spacing: -.02em; white-space: nowrap; }
+.s1 .sub { left: 96px; top: 840px; font: 400 32px/1.4 var(--f-cn); color: var(--cream-70); white-space: nowrap; }
+.s1 .meta { left: 96px; top: 952px; color: var(--cream-70); }
+.s1 .meta2 { right: 96px; top: 952px; color: var(--steel); text-align: right; }
+
+
+.s2 .h1 { left: 96px; top: 136px; }
+.s2 .earth { left: -150px; top: 670px; width: 300px; height: 300px; }
+.s2 .moon { left: 1600px; top: 136px; width: 208px; height: 208px; }
+.s2 .path { left: 0; top: 0; }
+.s2 .node { width: 20px; height: 20px; border-radius: 50%; background: var(--space); border: 2px solid var(--cream); margin: -10px 0 0 -10px; }
+.s2 .node.key { width: 32px; height: 32px; margin: -16px 0 0 -16px; background: var(--red); border: 0; }
+.s2 .node.end { background: var(--gold); border: 0; }
+.s2 .ms { width: 268px; }
+.s2 .ms .y { display: block; font: 700 48px/1 var(--f-num); }
+.s2 .ms .t { display: block; font: 700 28px/1.3 var(--f-cn); margin-top: 8px; }
+.s2 .ms .body { margin-top: 8px; }
+.s2 .stage { font: 400 24px/1.2 var(--f-label); color: var(--gold); letter-spacing: .02em; white-space: nowrap; }
+
+
+.s3 .h1 { left: 96px; top: 136px; }
+.s3 .planet { left: 900px; top: 900px; width: 1200px; height: 1200px; }
+.s3 .rk { left: 1622px; top: 712px; width: 38px; height: 202px; transform: rotate(30deg); }
+.s3 .rk svg { width: 38px; height: 202px; display: block; }
+.s3 .goal { width: 560px; }
+.s3 .goal .tag { display: flex; align-items: center; gap: 12px; height: 32px; font: 600 24px/1 var(--f-lat); color: var(--gold); letter-spacing: .14em; }
+.s3 .goal .tag svg { width: 24px; height: 24px; color: var(--gold); }
+.s3 .goal .rule { height: 6px; background: var(--cream); margin-top: 16px; transform-origin: left; }
+.s3 .goal .rule.r { background: var(--red); }
+.s3 .goal .t { font: 700 40px/1.25 var(--f-cn); margin-top: 32px; white-space: nowrap; }
+.s3 .goal .n { font: 700 96px/1 var(--f-num); margin-top: 24px; font-variant-numeric: tabular-nums; }
+.s3 .goal .n small { font-size: 40px; margin-left: 8px; font-family: var(--f-cn); font-weight: 700; }
+.s3 .goal .body { margin-top: 24px; }
+
+
+.s4 .h1 { left: 96px; top: 136px; }
+.s4 .big { left: 84px; top: 392px; font: 700 240px/.85 var(--f-num); color: var(--gold); letter-spacing: -.02em; }
+.s4 .cap { left: 96px; top: 624px; width: 440px; }
+.s4 .facts { left: 96px; top: 760px; width: 440px; }
+.s4 .facts div { display: flex; justify-content: space-between; font: 400 24px/1 var(--f-cn); padding: 16px 0; border-top: 2px solid var(--orbit); }
+.s4 .facts div:last-child { border-bottom: 2px solid var(--orbit); }
+.s4 .facts b { font: 700 24px/1 var(--f-num); color: var(--cream); }
+.s4 .chart { left: 680px; top: 240px; width: 1112px; height: 600px; display: flex; gap: 28px; align-items: flex-end; }
+.s4 .col { width: 48px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.s4 .bar { width: 48px; background: var(--steel); transform-origin: bottom; }
+.s4 .bar.r { background: var(--red); } .s4 .bar.g { background: var(--gold); }
+.s4 .v { font: 700 48px/1 var(--f-num); margin-bottom: 12px; white-space: nowrap; }
+.s4 .base { left: 680px; top: 840px; width: 1144px; height: 2px; background: var(--cream); transform-origin: left; }
+.s4 .years { left: 680px; top: 856px; width: 1112px; display: flex; gap: 28px; }
+.s4 .years span { width: 48px; text-align: center; font: 400 24px/1 var(--f-num); color: var(--cream-50); }
+.s4 .years span.on { color: var(--cream); }
+.s4 .ph { top: 900px; width: 352px; border-top: 2px solid var(--orbit); padding-top: 12px; font: 400 24px/1 var(--f-cn); color: var(--cream-70); }
+.s4 .ph::before, .s4 .ph::after { content: ""; position: absolute; top: -10px; width: 2px; height: 10px; background: var(--orbit); }
+.s4 .ph::before { left: 0; } .s4 .ph::after { right: 0; }
+
+
+.s5 .rays { left: 0; top: 0; width: 1920px; height: 1080px;
+  background: repeating-conic-gradient(from 0deg at 1420px 560px, rgba(91,141,184,.16) 0 5deg, transparent 5deg 10deg); }
+.s5 .ring { left: 1000px; top: 140px; width: 840px; height: 840px; border-radius: 50%; border: 1px solid var(--gold); opacity: .55; }
+.s5 .bigstar { left: 1060px; top: 200px; width: 720px; height: 720px; color: var(--red); }
+.s5 .kicker { left: 96px; top: 232px; font: 400 24px/1.2 var(--f-label); color: var(--gold); white-space: nowrap; }
+.s5 .slogan { left: 88px; top: 296px; font: 700 136px/1.1 var(--f-cn); letter-spacing: -.02em; white-space: nowrap; }
+.s5 .en { left: 96px; top: 656px; font: 300 40px/1.2 var(--f-lat); letter-spacing: .04em; color: var(--gold); white-space: nowrap; }
+.s5 .sub { left: 96px; top: 736px; font: 400 32px/1.4 var(--f-cn); color: var(--cream-70); white-space: nowrap; }
+.s5 .bar { left: 96px; top: 880px; width: 560px; height: 16px; background: var(--cream); transform-origin: left; }
+.s5 .meta { left: 96px; top: 920px; font: 400 24px/1.2 var(--f-label); color: var(--steel); white-space: nowrap; }
+
+
+.s6 .look { left: 0; top: 0; }
+.s6 .tower { left: 1140px; top: 160px; }
+.s6 .rk { left: 1312px; top: 96px; width: 160px; height: 853px; }
+.s6 .rk svg { width: 160px; height: 853px; display: block; }
+.s6 .cloud { border-radius: 50%; background: var(--cream); }
+.s6 .ground { left: 96px; top: 936px; width: 1728px; height: 2px; background: var(--steel); transform-origin: left; }
+.s6 .planet { left: 1640px; top: 152px; width: 168px; height: 168px; }
+.s6 .kicker { left: 96px; top: 232px; font: 400 24px/1.2 var(--f-label); color: var(--gold); white-space: nowrap; }
+.s6 .go { left: 88px; top: 288px; font: 700 180px/.9 var(--f-lat); color: var(--gold); white-space: nowrap; letter-spacing: -.01em; }
+.s6 .title { left: 92px; top: 504px; font: 700 96px/1.1 var(--f-cn); letter-spacing: -.02em; white-space: nowrap; }
+.s6 .sub { left: 96px; top: 768px; font: 400 32px/1.4 var(--f-cn); color: var(--cream-70); white-space: nowrap; }
+.s6 .contact { left: 96px; top: 968px; font: 400 24px/1.2 var(--f-label); color: var(--cream); white-space: nowrap; }
+</style>
+<meta name="description" content="苏联太空：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><g id="star">
+    <path fill="currentColor" d="M0,-1 L.2245,-.309 L.951,-.309 L.3633,.118 L.588,.809 L0,.382 L-.588,.809 L-.3633,.118 L-.951,-.309 L-.2245,-.309Z"/>
+  </g></defs>
+  <symbol id="rocket" viewBox="0 0 120 640">
+    <path d="M38 508 L82 508 L60 640Z" fill="#F1B53B"/>
+    <path d="M48 508 L72 508 L60 586Z" fill="#E9E1CC"/>
+    <path d="M42 470 L78 470 L84 506 L36 506Z" fill="#5B8DB8"/>
+    <path d="M32 350 L4 462 L4 540 L32 496Z" fill="#D9432B"/>
+    <path d="M88 350 L116 462 L116 540 L88 496Z" fill="#D9432B"/>
+    <path d="M60 0 C80 46 88 110 88 190 L88 470 L32 470 L32 190 C32 110 40 46 60 0Z" fill="#E9E1CC"/>
+    <path d="M60 0 C71 26 78 56 82 90 L38 90 C42 56 49 26 60 0Z" fill="#D9432B"/>
+    <circle cx="60" cy="150" r="11" fill="#0E1A2B"/>
+    <rect x="32" y="300" width="56" height="16" fill="#D9432B"/>
+    <rect x="32" y="232" width="56" height="2" fill="#0E1A2B" opacity=".5"/>
+    <rect x="32" y="420" width="56" height="2" fill="#0E1A2B" opacity=".5"/>
+    <rect x="57" y="430" width="6" height="110" fill="#D9432B"/>
+  </symbol>
+</svg>
+
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="stars"></div>
+  <div class="abs planet a-iris"></div>
+  <div class="orbit a-orbit d2" style="left:760px;top:250px;width:1240px;height:300px">
+    <svg width="1240" height="300"><ellipse cx="620" cy="150" rx="620" ry="150"/></svg>
+    <i class="sat" style="--o0:88%;offset-path:path('M0,150 A620 150 0 1 1 1240,150 A620 150 0 1 1 0,150 Z')"></i>
+  </div>
+  <div class="orbit a-orbit d3" style="left:960px;top:310px;width:840px;height:180px">
+    <svg width="840" height="180"><ellipse cx="420" cy="90" rx="420" ry="90"/></svg>
+    <i class="sat sm" style="--o0:40%;offset-path:path('M0,90 A420 90 0 1 1 840,90 A420 90 0 1 1 0,90 Z')"></i>
+  </div>
+  <svg class="abs trail" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <g stroke="#F1B53B" stroke-width="2">
+      <line class="draw d6" pathLength="1" x1="1297" y1="798" x2="1097" y2="1144"/>
+      <line class="draw d7" pathLength="1" x1="1314" y1="808" x2="1114" y2="1154"/>
+      <line class="draw d8" pathLength="1" x1="1331" y1="818" x2="1131" y2="1164"/>
+    </g>
+  </svg>
+  <div class="abs rk"><svg class="a-rise d3" viewBox="0 0 120 640"><use href="#rocket"/></svg></div>
+  <div class="abs label kicker a-fade d2">LUNA-15 · 深空探测长期规划纲要</div>
+  <div class="abs far"><span class="lm"><span class="d3">FAR SIDE</span></span></div>
+  <svg class="abs star a-iris d5" viewBox="-1 -1 2 1.81"><use href="#star"/></svg>
+  <h1 class="abs title"><span class="lm"><span class="d4">用十五年</span></span><span class="lm"><span class="d5">飞抵月球背面</span></span></h1>
+  <div class="abs sub a-fade d7">示例深空探测中心 · 2026—2040 长期规划</div>
+  <div class="abs label meta a-fade d8">PLAN-LUNA-15 / REV.B / 规划与总体部</div>
+  <div class="abs label meta2 a-fade d8">2026.12 · 公开示例稿</div>
+</section>
+
+
+<section class="slide s2">
+  <div class="stars"></div>
+  <div class="chap" style="top:72px"></div>
+  <div class="hd label"><span>§01 / 长期规划</span><span class="r">LUNA-15 · PLAN 2026—2040</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs h1"><span class="lm"><span>分<span class="gold">三级</span>入轨，每一级为下一级铺路</span></span></h2>
+  <div class="abs planet earth a-iris d1"></div>
+  <div class="abs planet moon a-iris d6"></div>
+  <div class="orbit a-orbit d7" style="left:1484px;top:176px;width:440px;height:128px">
+    <svg width="440" height="128"><ellipse cx="220" cy="64" rx="220" ry="64"/></svg>
+    <i class="sat" style="--o0:62%;offset-path:path('M0,64 A220 64 0 1 1 440,64 A220 64 0 1 1 0,64 Z')"></i>
+  </div>
+  <svg class="abs path" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <path class="draw d2" pathLength="1" fill="none" stroke="#E9E1CC" stroke-opacity=".7" stroke-width="2"
+      d="M150 800 C183 787 184.7 780.7 250 760 C315.3 739.3 444.7 706 542 676 C639.3 646 736.7 614.3 834 580 C931.3 545.7 1028.7 508.3 1126 470 C1223.3 431.7 1337.3 382.3 1418 350 C1498.7 317.7 1546 301 1606 280"/>
+  </svg>
+  <i class="abs node a-iris d3" style="left:250px;top:760px"></i>
+  <i class="abs node a-iris d4" style="left:542px;top:676px"></i>
+  <i class="abs node key a-iris d5" style="left:834px;top:580px"></i>
+  <i class="abs node a-iris d6" style="left:1126px;top:470px"></i>
+  <i class="abs node end a-iris d7" style="left:1418px;top:350px"></i>
+  <div class="abs stage a-fade d3" style="left:242px;top:640px">STAGE I · 2026—30</div>
+  <div class="abs stage a-fade d5" style="left:826px;top:400px">STAGE II · 2031—35</div>
+  <div class="abs stage a-fade d7" style="left:1118px;top:296px">STAGE III · 2036—40</div>
+  <div class="abs ms a-fade d3" style="left:242px;top:800px"><span class="y">2027</span><span class="t">重型火箭首飞</span><p class="body">一子级海上回收，验证 30 天复飞</p></div>
+  <div class="abs ms a-fade d4" style="left:534px;top:716px"><span class="y">2030</span><span class="t">近月轨道站建成</span><p class="body">四舱组合体，可同时停靠两艘飞船</p></div>
+  <div class="abs ms a-fade d5" style="left:826px;top:620px"><span class="y red">2033</span><span class="t">载人月背着陆</span><p class="body">南极—艾特肯盆地，月面停留 14 天</p></div>
+  <div class="abs ms a-fade d6" style="left:1118px;top:510px"><span class="y">2036</span><span class="t">月面科研站一期</span><p class="body">制氧舱与月壤打印舱投用</p></div>
+  <div class="abs ms a-fade d7" style="left:1410px;top:390px"><span class="y gold">2040</span><span class="t">四人连续驻留</span><p class="body">乘组月面工作 180 天</p></div>
+  <div class="ft label"><span class="src">节点为计划首次实现年份，按年度评审滚动修订</span><span class="pg">02<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s3">
+  <div class="stars"></div>
+  <div class="chap" style="top:72px"></div>
+  <div class="hd label"><span>§01 / 长期规划</span><span class="r">LUNA-15 · PLAN 2026—2040</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs h1"><span class="lm"><span>三个目标，一个比一个离地球更远</span></span></h2>
+  <div class="abs planet a-iris d2"></div>
+  <div class="abs rk"><svg class="a-rise d6" viewBox="0 0 120 640"><use href="#rocket"/></svg></div>
+  <div class="abs goal" style="left:96px;top:472px">
+    <div class="tag a-fade d2"><svg viewBox="-1 -1 2 1.81"><use href="#star"/></svg>GOAL I · 2030</div>
+    <div class="rule a-growx d2"></div>
+    <div class="t a-fade d3">入轨成本降到四分之一</div>
+    <div class="n a-fade d3">25<small>%</small></div>
+    <p class="body a-fade d4">一子级海上回收、30 天复飞，每公斤入轨价格降至 2025 年水平的 25%。</p>
+  </div>
+  <div class="abs goal" style="left:680px;top:384px">
+    <div class="tag a-fade d4"><svg viewBox="-1 -1 2 1.81"><use href="#star"/></svg>GOAL II · 2033</div>
+    <div class="rule r a-growx d4"></div>
+    <div class="t a-fade d5">在月球背面留下脚印</div>
+    <div class="n a-fade d5">14<small>天</small></div>
+    <p class="body a-fade d6">两名航天员着陆南极—艾特肯盆地，月面巡视 14 天，带回 30 公斤样品。</p>
+  </div>
+  <div class="abs goal" style="left:1264px;top:296px">
+    <div class="tag a-fade d6"><svg viewBox="-1 -1 2 1.81"><use href="#star"/></svg>GOAL III · 2040</div>
+    <div class="rule a-growx d6"></div>
+    <div class="t a-fade d7">建成长期有人的月面站</div>
+    <div class="n gold a-fade d7">180<small>天</small></div>
+    <p class="body a-fade d8">四人乘组连续驻留 180 天，水和氧气七成在月面就地生产。</p>
+  </div>
+  <div class="ft label"><span class="src">成本基准：2025 年近地轨道商业发射均价</span><span class="pg">03<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s4">
+  <div class="stars"></div>
+  <div class="chap" style="top:232px"></div>
+  <div class="hd label"><span>§02 / 运力</span><span class="r">LUNA-15 · PLAN 2026—2040</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs h1"><span class="lm"><span>年发射次数十五年翻<span class="gold">七倍</span></span></span></h2>
+  <div class="abs big num a-fade d2">519</div>
+  <p class="abs body cap a-fade d3">2026—2040 年计划累计发射次数。前五年打运力，后十年拼频次。</p>
+  <div class="abs facts a-fade d4">
+    <div><span>载人任务</span><b>46</b></div>
+    <div><span>月面货运</span><b>73</b></div>
+    <div><span>轨道站补给</span><b>128</b></div>
+  </div>
+  <div class="abs base a-growx d1"></div>
+  <div class="abs chart">
+    <div class="col"><span class="v a-fade d4">9</span><i class="bar a-growy d1" style="height:73px"></i></div>
+    <div class="col"><i class="bar a-growy d1" style="height:89px"></i></div>
+    <div class="col"><i class="bar a-growy d2" style="height:114px"></i></div>
+    <div class="col"><i class="bar a-growy d2" style="height:138px"></i></div>
+    <div class="col"><i class="bar a-growy d3" style="height:179px"></i></div>
+    <div class="col"><i class="bar a-growy d3" style="height:211px"></i></div>
+    <div class="col"><i class="bar a-growy d4" style="height:244px"></i></div>
+    <div class="col"><span class="v red a-fade d7">34</span><i class="bar r a-growy d4" style="height:276px"></i></div>
+    <div class="col"><i class="bar a-growy d5" style="height:309px"></i></div>
+    <div class="col"><i class="bar a-growy d5" style="height:341px"></i></div>
+    <div class="col"><i class="bar a-growy d6" style="height:374px"></i></div>
+    <div class="col"><i class="bar a-growy d6" style="height:414px"></i></div>
+    <div class="col"><i class="bar a-growy d7" style="height:447px"></i></div>
+    <div class="col"><i class="bar a-growy d7" style="height:488px"></i></div>
+    <div class="col"><span class="v gold a-fade d9">64</span><i class="bar g a-growy d8" style="height:520px"></i></div>
+  </div>
+  <div class="abs years a-fade d5"><span class="on">26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span><span>32</span><span class="on">33</span><span>34</span><span>35</span><span>36</span><span>37</span><span>38</span><span>39</span><span class="on">40</span></div>
+  <div class="abs ph a-fade d6" style="left:680px">一级 · 打运力</div>
+  <div class="abs ph a-fade d7" style="left:1060px">二级 · 登月背</div>
+  <div class="abs ph a-fade d8" style="left:1440px">三级 · 常驻月面</div>
+  <div class="ft label"><span class="src">单位：次 / 年 · 红色为载人月背着陆年</span><span class="pg">04<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s5">
+  <div class="stars"></div>
+  <div class="abs rays a-fade"></div>
+  <div class="abs ring a-iris d1"></div>
+  <svg class="abs bigstar a-iris d2" viewBox="-1 -1 2 1.81"><use href="#star"/></svg>
+  <div class="orbit a-orbit d4" style="left:900px;top:430px;width:1040px;height:260px">
+    <svg width="1040" height="260"><ellipse cx="520" cy="130" rx="520" ry="130"/></svg>
+    <i class="sat" style="--o0:84%;offset-path:path('M0,130 A520 130 0 1 1 1040,130 A520 130 0 1 1 0,130 Z')"></i>
+  </div>
+  <div class="abs kicker a-fade d2">LUNA-15 · 2033 载人月背任务</div>
+  <h2 class="abs slogan"><span class="lm"><span class="d3">把第一行脚印</span></span><span class="lm"><span class="d4">留在<span class="gold">月球背面</span></span></span></h2>
+  <div class="abs en a-fade d6">FIRST FOOTPRINTS ON THE FAR SIDE</div>
+  <div class="abs sub a-fade d7">写给 2033 年那两名还没被选出来的航天员</div>
+  <div class="abs bar a-growx d7"></div>
+  <div class="abs meta a-fade d8">05 / 06 · 任务口号</div>
+</section>
+
+
+<section class="slide s6">
+  <div class="stars"></div>
+  <svg class="abs look" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <g stroke="#E9E1CC" stroke-opacity=".12" stroke-width="1">
+      <line x1="960" y1="1080" x2="1392" y2="-900"/><line x1="1080" y1="1080" x2="1392" y2="-900"/>
+      <line x1="1200" y1="1080" x2="1392" y2="-900"/><line x1="1600" y1="1080" x2="1392" y2="-900"/>
+      <line x1="1720" y1="1080" x2="1392" y2="-900"/><line x1="1840" y1="1080" x2="1392" y2="-900"/>
+      <line x1="1960" y1="1080" x2="1392" y2="-900"/>
+    </g>
+  </svg>
+  <svg class="abs tower a-fade d2" width="120" height="780" viewBox="0 0 120 780">
+    <g stroke="#5B8DB8" stroke-width="2" fill="none">
+      <line x1="8" y1="0" x2="8" y2="780"/><line x1="72" y1="0" x2="72" y2="780"/>
+      <path d="M8 0 L72 64 L8 128 L72 192 L8 256 L72 320 L8 384 L72 448 L8 512 L72 576 L8 640 L72 704 L8 768"/>
+      <line x1="8" y1="0" x2="72" y2="0"/>
+      <line x1="72" y1="160" x2="172" y2="160"/><line x1="72" y1="420" x2="172" y2="420"/>
+    </g>
+  </svg>
+  <div class="abs planet a-iris d4"></div>
+  <div class="orbit a-orbit d5" style="left:1484px;top:166px;width:480px;height:140px">
+    <svg width="480" height="140"><ellipse cx="240" cy="70" rx="240" ry="70"/></svg>
+    <i class="sat" style="--o0:70%;offset-path:path('M0,70 A240 70 0 1 1 480,70 A240 70 0 1 1 0,70 Z')"></i>
+  </div>
+  <div class="abs rk"><svg class="a-rise d1" viewBox="0 0 120 640"><use href="#rocket"/></svg></div>
+  <div class="abs cloud a-iris d3" style="left:1150px;top:900px;width:240px;height:240px" data-bleed></div>
+  <div class="abs cloud a-iris d3" style="left:1330px;top:930px;width:200px;height:200px;background:var(--gold)" data-bleed></div>
+  <div class="abs cloud a-iris d4" style="left:1460px;top:890px;width:280px;height:280px" data-bleed></div>
+  <div class="abs cloud a-iris d5" style="left:1030px;top:980px;width:160px;height:160px;background:var(--steel)" data-bleed></div>
+  <div class="abs ground a-growx"></div>
+  <div class="abs kicker a-fade d2">1961.04.12 · 加加林升空时喊出的话</div>
+  <div class="abs go"><span class="lm"><span class="d3">LET’S GO!</span></span></div>
+  <h2 class="abs title"><span class="lm"><span class="d4">下一站，</span></span><span class="lm"><span class="d5">月球背面</span></span></h2>
+  <div class="abs sub a-fade d7">下一次规划评审：2027 年 3 月 · 欢迎提交修订意见</div>
+  <div class="abs contact a-fade d8">规划与总体部 · hello@example.com · 示例联系</div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

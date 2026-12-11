@@ -1,0 +1,388 @@
+<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>夜间海报 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --bg: #121110; --paper: #EDE6D6; --red: #E5321F; --red-deep: #9E2014;
+  --grey: #8C8578; --rule: rgba(237,230,214,.22);
+  --dots: radial-gradient(#ffffff14 1px, transparent 1.5px) 0 0 / 6px 6px;
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-num: "Bahnschrift", "Arial Narrow", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-label: "Consolas", "Cascadia Mono", "Microsoft YaHei", monospace, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, monospace;
+  --ease-machine: cubic-bezier(.77,0,.18,1);
+  --ease-cut: cubic-bezier(.2,0,0,1);
+  --t0: 480ms; --step: 110ms;
+}
+.slide { background: var(--bg); color: var(--paper); font-family: var(--f-cn); }
+.abs { position: absolute; }
+
+
+.slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 60; background: var(--dots); }
+
+
+.slide::before { content: ""; position: absolute; z-index: 70; pointer-events: none;
+  left: -1040px; top: -460px; width: 4000px; height: 2000px; background: var(--red);
+  transform: translate(2000px, -3464px) rotate(-30deg); }
+.slide.is-active::before { animation: sweep 900ms var(--ease-machine) both; }
+@keyframes sweep {
+  0% { transform: translate(-2000px, 3464px) rotate(-30deg); }
+  44%, 56% { transform: translate(0, 0) rotate(-30deg); }
+  100% { transform: translate(2000px, -3464px) rotate(-30deg); }
+}
+
+
+.display { font: 900 152px/1.0 var(--f-cn); letter-spacing: -.03em; }
+.h1 { font: 900 64px/1.15 var(--f-cn); letter-spacing: -.01em; }
+.body { font: 400 28px/1.6 var(--f-cn); }
+.num { font-family: var(--f-num); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.kicker { font: 700 20px/1.2 var(--f-num); letter-spacing: .18em; text-transform: uppercase; color: var(--red); }
+.label { font: 400 16px/1.4 var(--f-label); letter-spacing: .04em; }
+.red { color: var(--red); }
+.mark-p { background: var(--paper); color: var(--bg); padding: 0 .1em; margin: 0 .04em; }
+
+
+.hd { position: absolute; left: 96px; right: 96px; top: 68px; display: flex; justify-content: space-between; z-index: 5; }
+.hd .r { color: var(--grey); }
+.hd-rule { position: absolute; left: 96px; width: 1728px; top: 104px; height: 2px; background: var(--paper); z-index: 5; }
+.ft { position: absolute; left: 96px; right: 96px; bottom: 64px; display: flex; justify-content: space-between; align-items: baseline; z-index: 5; }
+.ft .src { color: var(--grey); }
+.ft .pg { font: 700 28px/1 var(--f-num); }
+.ft .pg small { font: 400 16px/1 var(--f-num); opacity: .6; margin-left: 6px; }
+.chap { position: absolute; left: 0; width: 16px; height: 160px; background: var(--red); z-index: 5; }
+
+
+.slide.is-active .a-iris { animation: iris 640ms var(--ease-cut) var(--t0) both; }
+@keyframes iris { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(71% at 50% 50%); } }
+.slide.is-active .a-growx { animation: growX 560ms var(--ease-machine) var(--t0) both; }
+@keyframes growX { from { transform: scaleX(0); } }
+.slide.is-active .a-wipe-tl { animation: wipeTL 1000ms var(--ease-machine) var(--t0) both; }
+@keyframes wipeTL { from { clip-path: inset(0 100% 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.lm { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+.lm > span { display: block; }
+.slide.is-active .lm > span { animation: lineUp 440ms var(--ease-cut) var(--t0) both; }
+@keyframes lineUp { from { transform: translateY(105%); } }
+.slide.is-active .a-fade { animation: fadeUp 420ms var(--ease-cut) var(--t0) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } }
+.d1 { animation-delay: calc(var(--t0) + 1 * var(--step)) !important; }
+.d2 { animation-delay: calc(var(--t0) + 2 * var(--step)) !important; }
+.d3 { animation-delay: calc(var(--t0) + 3 * var(--step)) !important; }
+.d4 { animation-delay: calc(var(--t0) + 4 * var(--step)) !important; }
+.d5 { animation-delay: calc(var(--t0) + 5 * var(--step)) !important; }
+.d6 { animation-delay: calc(var(--t0) + 6 * var(--step)) !important; }
+.d7 { animation-delay: calc(var(--t0) + 7 * var(--step)) !important; }
+.d8 { animation-delay: calc(var(--t0) + 8 * var(--step)) !important; }
+.d9 { animation-delay: calc(var(--t0) + 9 * var(--step)) !important; }
+.d10 { animation-delay: calc(var(--t0) + 10 * var(--step)) !important; }
+
+
+.s1 .sun { left: 1064px; top: 72px; width: 776px; height: 776px; border-radius: 50%; background: var(--paper); }
+.s1 .wedge { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--red);
+  clip-path: polygon(-160px 1080px, 542px 1080px, 1200px 700px); }
+.slide.is-active.s1 .wedge { animation: wedgeIn 760ms var(--ease-machine) calc(var(--t0) + 200ms) both; }
+@keyframes wedgeIn { from { transform: translate(-320px, 300px) rotate(-6deg); } }
+.s1 .orbit { left: 0; top: 0; }
+.slide.is-active.s1 .orbit line { animation: draw 900ms var(--ease-cut) calc(var(--t0) + 600ms) both; }
+@keyframes draw { from { stroke-dashoffset: 1113; } }
+.s1 .kicker { left: 96px; top: 168px; }
+.s1 .display { left: 88px; top: 216px; }
+.s1 .sub { left: 96px; top: 568px; font: 500 32px/1.4 var(--f-cn); }
+.s1 .inside { left: 1344px; top: 744px; color: var(--bg); }
+.s1 .meta { right: 96px; bottom: 64px; text-align: right; color: var(--paper); }
+.s1 .meta span { color: var(--grey); }
+.s1 .origin { left: 96px; top: 1024px; color: var(--grey); }
+
+
+.s2 .bar { left: 700px; top: 960px; width: 1700px; height: 120px; background: var(--red);
+  transform: rotate(-30deg); transform-origin: left center; }
+.slide.is-active.s2 .bar { animation: barIn 680ms var(--ease-machine) var(--t0) both; }
+@keyframes barIn { from { transform: rotate(-30deg) scaleX(0); } }
+.s2 .n { right: 64px; top: 120px; font-size: 880px; line-height: .8; color: var(--paper); text-align: right; }
+.s2 .kicker { left: 96px; top: 168px; }
+.s2 .h1 { left: 96px; top: 208px; width: 706px; }
+.s2 .rows { left: 96px; top: 456px; width: 706px; }
+.s2 .row { display: flex; align-items: baseline; padding: 20px 0 22px; border-top: 2px solid var(--rule); }
+.s2 .row:last-child { border-bottom: 2px solid var(--rule); }
+.s2 .row .dt { width: 200px; font: 700 28px/1.3 var(--f-num); font-variant-numeric: tabular-nums; }
+.s2 .row .ds { font: 400 28px/1.3 var(--f-cn); }
+.s2 .row.hot .dt { color: var(--red); }
+.s2 .note { left: 96px; top: 744px; width: 706px; color: var(--grey); }
+.s2 .unit { right: 96px; top: 872px; text-align: right; }
+
+
+.s3 .kicker { left: 96px; top: 152px; }
+.s3 .h1 { left: 96px; top: 168px; font-size: 56px; }
+.s3 .rod { left: 1400px; top: 360px; width: 760px; height: 16px; background: var(--red); transform: rotate(-30deg); transform-origin: left center; }
+.s3 .ag { left: 96px; top: 296px; width: 1728px; }
+.s3 .ar { position: relative; display: flex; align-items: center; height: 128px; border-top: 2px solid var(--rule); }
+.s3 .ar:last-child { border-bottom: 2px solid var(--rule); }
+.s3 .ar .c1 { width: 292px; }
+.s3 .ar .c2 { width: 760px; }
+.s3 .ar .c3 { width: 360px; display: flex; align-items: center; gap: 20px; }
+.s3 .ar .c4 { flex: 1; text-align: right; color: var(--grey); }
+.s3 .dt { display: block; font: 700 32px/1.1 var(--f-num); font-variant-numeric: tabular-nums; }
+.s3 .tm, .s3 .tag, .s3 .role { display: block; margin-top: 6px; color: var(--grey); }
+.s3 .tt { display: block; font: 700 32px/1.2 var(--f-cn); }
+.s3 .nm { display: block; font: 500 24px/1.2 var(--f-cn); }
+.s3 .av { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; flex: none; }
+.s3 .av svg { display: block; width: 100%; height: 100%; }
+.s3 .ar.hot::before { content: ""; position: absolute; left: -96px; top: 0; width: 16px; height: 126px; background: var(--red); }
+.s3 .ar.hot .dt, .s3 .ar.hot .tag { color: var(--red); }
+
+
+.s4 .wedge { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--red);
+  clip-path: polygon(1000px 1080px, 1920px 549px, 1920px 820px); }
+.slide.is-active.s4 .wedge { animation: wedge4 700ms var(--ease-machine) var(--t0) both; }
+@keyframes wedge4 { from { transform: translate(400px, 160px); } }
+.s4 .n { left: 48px; top: 144px; font-size: 720px; line-height: .86; }
+.s4 .dim { left: 96px; top: 816px; width: 926px; height: 2px; background: var(--paper); transform-origin: left; }
+.s4 .dim::before, .s4 .dim::after { content: ""; position: absolute; top: -12px; width: 2px; height: 26px; background: var(--paper); }
+.s4 .dim::before { left: 0; } .s4 .dim::after { right: 0; }
+.s4 .dimtxt { left: 96px; top: 840px; }
+.s4 .dimtxt2 { left: 622px; top: 840px; width: 400px; text-align: right; color: var(--red); }
+.s4 .focus { left: 1118px; top: 232px; width: 40px; height: 40px; border-radius: 50%; background: var(--red); }
+.s4 .h1 { left: 1118px; top: 296px; width: 706px; font-size: 56px; }
+.s4 .body { left: 1118px; top: 472px; width: 640px; }
+
+
+.s5 .horn { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--red);
+  clip-path: polygon(240px 540px, 1920px 120px, 1920px 960px); }
+.slide.is-active.s5 .horn { animation: horn 820ms var(--ease-machine) var(--t0) both; }
+@keyframes horn { from { clip-path: polygon(240px 540px, 240px 540px, 240px 540px); } }
+.s5 .q { left: 920px; top: 400px; font: 900 128px/1.08 var(--f-cn); letter-spacing: -.03em; color: var(--bg); }
+.s5 .kicker { left: 96px; top: 392px; color: var(--paper); }
+.s5 .who { left: 96px; top: 616px; width: 360px; }
+.s5 .who b { display: block; font: 700 28px/1.4 var(--f-cn); margin-bottom: 8px; }
+.s5 .who span { color: var(--grey); }
+
+
+.s6 .sq { left: 640px; top: 152px; width: 640px; height: 640px; background: var(--paper); color: var(--bg); }
+.s6 .sq p { position: absolute; left: 56px; bottom: 48px; font: 900 80px/1.12 var(--f-cn); letter-spacing: -.03em; }
+.s6 .sq .label { position: absolute; left: 56px; top: 48px; color: var(--red); }
+.s6 .sq .label.r { left: auto; right: 56px; color: var(--bg); }
+.s6 .redbar { left: 640px; top: 792px; width: 640px; height: 16px; background: var(--red); transform-origin: left; }
+.s6 .contact { left: 640px; top: 856px; width: 640px; display: flex; justify-content: space-between; }
+.s6 .contact span { color: var(--grey); text-align: right; }
+.s6 .contact b { font-weight: 400; }
+</style>
+<meta name="description" content="夜间海报：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="abs sun a-iris"></div>
+  <div class="abs wedge"></div>
+  <svg class="abs orbit" width="1920" height="1080" viewBox="0 0 1920 1080" data-bleed>
+    <line x1="96" y1="1008" x2="1060" y2="452" stroke="#EDE6D6" stroke-width="2" stroke-dasharray="1113" stroke-dashoffset="0"/>
+  </svg>
+  <div class="abs kicker a-fade d2">11th Example Night Film Festival</div>
+  <h1 class="abs display"><span class="lm"><span class="d3">第十一届</span></span><span class="lm"><span class="d4">示例<span class="red">夜映</span></span></span></h1>
+  <div class="abs sub a-fade d6">十个夜晚，148 部电影，在江边放到天亮</div>
+  <div class="abs label inside a-fade d7">SCREEN Ø 776 · FIG.01</div>
+  <div class="abs label meta a-fade d8">2027.03.19 — 03.28<br><span>示例城市 · 示例滨江 · 4 个露天放映点 · NSNFF-2027 / REV.A</span></div>
+</section>
+
+
+<section class="slide s2">
+  <div class="chap" style="top:72px"></div>
+  <div class="hd label"><span>§01 / 档期</span><span class="r">NSNFF-2027 · PRESS KIT</span></div>
+  <div class="hd-rule"></div>
+  <div class="abs bar" data-bleed></div>
+  <div class="abs num n" data-bleed><span class="lm"><span>99</span></span></div>
+  <div class="abs label unit a-fade d5">NIGHTS TO GO<br><span class="red">T—99 · 2026.12.10</span></div>
+  <h2 class="abs h1"><span class="lm"><span class="d3">九十九夜之后，</span></span><span class="lm"><span class="d4">银幕在<span class="red">江边</span>亮起</span></span></h2>
+  <div class="abs rows a-fade d6">
+    <div class="row hot"><span class="dt">03.19 FRI</span><span class="ds">开幕之夜 ·《潮汐以北》世界首映</span></div>
+    <div class="row"><span class="dt">03.20—27</span><span class="ds">八个竞赛夜，另加四场午夜场</span></div>
+    <div class="row"><span class="dt">03.28 SUN</span><span class="ds">闭幕颁奖与闭幕片《夜车》</span></div>
+  </div>
+  <div class="abs label note a-fade d8">早鸟十夜通票 ¥680 · 2027.03.01 12:00 开售 · 限量 3000 张</div>
+  <div class="ft label"><span class="src">每晚 19:30 开场，最后一场不早于 23:00</span><span class="pg">02<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s3">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <pattern id="ht" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#121110"/></pattern>
+      <symbol id="pa" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a2724"/><circle cx="32" cy="27" r="13" fill="#d9d1c0"/><path d="M8 64 C11 46 21 42 32 42 C43 42 53 46 56 64Z" fill="#d9d1c0"/><path d="M18 25 A14 14 0 0 1 46 25 L46 20 A14 14 0 0 0 18 20Z" fill="#121110"/><rect width="64" height="64" fill="url(#ht)" opacity=".45"/></symbol>
+      <symbol id="pb" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a2724"/><path d="M15 40 C13 20 20 12 32 12 C44 12 51 20 49 40Z" fill="#121110"/><circle cx="32" cy="28" r="12" fill="#d9d1c0"/><path d="M8 64 C11 47 21 43 32 43 C43 43 53 47 56 64Z" fill="#d9d1c0"/><rect width="64" height="64" fill="url(#ht)" opacity=".45"/></symbol>
+      <symbol id="pc" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a2724"/><circle cx="32" cy="27" r="13" fill="#d9d1c0"/><rect x="20" y="24" width="24" height="6" fill="#121110"/><path d="M8 64 C11 46 21 42 32 42 C43 42 53 46 56 64Z" fill="#d9d1c0"/><rect width="64" height="64" fill="url(#ht)" opacity=".45"/></symbol>
+    </defs>
+  </svg>
+  <div class="chap" style="top:232px"></div>
+  <div class="hd label"><span>§02 / 必看之夜</span><span class="r">NSNFF-2027 · PRESS KIT</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs h1"><span class="lm"><span class="d2">五个必看之夜，主创都会到场</span></span></h2>
+  <div class="abs ag">
+    <div class="ar a-fade d3"><div class="c1"><span class="dt">03.19</span><span class="label tm">FRI 19:30</span></div>
+      <div class="c2"><span class="tt">开幕片《潮汐以北》</span><span class="label tag">WORLD PREMIERE · 128 MIN</span></div>
+      <div class="c3"><span class="av"><svg><use href="#pa"/></svg></span><span><span class="nm">示例甲</span><span class="label role">导演 · 映后对谈</span></span></div>
+      <div class="c4 label">1 号草坪 · 主银幕</div></div>
+    <div class="ar a-fade d4"><div class="c1"><span class="dt">03.21</span><span class="label tm">SUN 23:00</span></div>
+      <div class="c2"><span class="tt">午夜场：港产夜戏修复三连映</span><span class="label tag">4K RESTORED · 1987—1994</span></div>
+      <div class="c3"><span class="av"><svg><use href="#pb"/></svg></span><span><span class="nm">示例乙</span><span class="label role">修复师</span></span></div>
+      <div class="c4 label">2 号码头仓库</div></div>
+    <div class="ar a-fade d5"><div class="c1"><span class="dt">03.23</span><span class="label tm">TUE 20:00</span></div>
+      <div class="c2"><span class="tt">大师课：在没有光的地方拍摄</span><span class="label tag">MASTERCLASS · 90 MIN</span></div>
+      <div class="c3"><span class="av"><svg><use href="#pc"/></svg></span><span><span class="nm">示例丙</span><span class="label role">摄影指导</span></span></div>
+      <div class="c4 label">示例艺术馆 B1</div></div>
+    <div class="ar hot a-fade d6"><div class="c1"><span class="dt">03.25</span><span class="label tm">THU 22:30 → 06:00</span></div>
+      <div class="c2"><span class="tt">通宵场：从日落放到日出</span><span class="label tag">ALL NIGHT · 6 FILMS</span></div>
+      <div class="c3"><span class="av"><svg><use href="#pb"/></svg></span><span><span class="nm">Example Curator</span><span class="label role">策展人</span></span></div>
+      <div class="c4 label">1 号草坪 · 主银幕</div></div>
+    <div class="ar a-fade d7"><div class="c1"><span class="dt">03.28</span><span class="label tm">SUN 19:00</span></div>
+      <div class="c2"><span class="tt">闭幕颁奖与闭幕片《夜车》</span><span class="label tag">CLOSING NIGHT</span></div>
+      <div class="c3"><span class="av"><svg><use href="#pa"/></svg></span><span><span class="nm">示例丁</span><span class="label role">评委会主席</span></span></div>
+      <div class="c4 label">1 号草坪 · 主银幕</div></div>
+  </div>
+  <div class="ft label"><span class="src">完整片单 2027.02.14 公布 · 嘉宾以现场为准</span><span class="pg">03<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s4">
+  <div class="chap" style="top:392px"></div>
+  <div class="hd label"><span>§03 / 片单规模</span><span class="r">NSNFF-2027 · PRESS KIT</span></div>
+  <div class="hd-rule"></div>
+  <div class="abs wedge"></div>
+  <div class="abs num n" data-bleed><span class="lm"><span>148</span></span></div>
+  <div class="abs dim a-growx d4"></div>
+  <div class="abs label dimtxt a-fade d5">2025 · 96 部 → 2027 · 148 部</div>
+  <div class="abs label dimtxt2 a-fade d5">Δ +52 部 / +54%</div>
+  <div class="abs focus a-iris d5"></div>
+  <h2 class="abs h1"><span class="lm"><span class="d5">部影片，其中</span></span><span class="lm"><span class="d6"><span class="red">41</span> 部世界首映</span></span></h2>
+  <p class="abs body a-fade d7">来自 37 个国家和地区。所有首映都排在 22:00 以后的夜场，导演随片到场。</p>
+  <div class="ft label"><span class="src">来源：组委会选片办公室，截至 2026.12.08</span><span class="pg">04<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s5">
+  <div class="chap" style="top:552px"></div>
+  <div class="hd label"><span>§04 / 主张</span><span class="r">NSNFF-2027 · PRESS KIT</span></div>
+  <div class="hd-rule"></div>
+  <div class="abs horn" data-bleed></div>
+  <div class="abs kicker a-fade d2">Manifesto 2027</div>
+  <blockquote class="abs q"><span class="lm"><span class="d3">电影不该在</span></span><span class="lm"><span class="d4"><span class="mark-p">九点半</span>散场。</span></span></blockquote>
+  <div class="abs label who a-fade d6"><b>示例夜映 2027 年度主张</b><span>上届 21.6 万人次观众里，63% 留到了最后一场</span></div>
+  <div class="ft label"><span class="src">来源：2025 届票务系统与出口闸机数据</span><span class="pg">05<small>/ 06</small></span></div>
+</section>
+
+
+<section class="slide s6">
+  <div class="abs sq a-wipe-tl">
+    <span class="label">SEE YOU BY THE RIVER</span>
+    <span class="label r">03.19</span>
+    <p><span class="lm"><span class="d5">灯灭之后，</span></span><span class="lm"><span class="d6">电影<span class="red">开始</span>。</span></span></p>
+  </div>
+  <div class="abs redbar a-growx d7"></div>
+  <div class="abs label contact a-fade d8"><b>示例夜映组委会<br>购票 example.com</b><span>媒体 hello@example.com<br>000-0000-0000</span></div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+﻿<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>日式留白 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --paper: #F5F2EB; --ink: #2B2B2B; --grey: #8A8A85; --shu: #B5482A;
+  --hair: rgba(43,43,43,.28); --clay: #C9B79C;
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-wide: "Arial Black", "Segoe UI", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --ease: cubic-bezier(.16,.6,.3,1);
+  --t-fade: 1200ms; --t-line: 1600ms;
+}
+.slide { background: var(--paper); color: var(--ink); font-family: var(--f-cn); font-weight: 300; }
+.abs { position: absolute; }
+
+.slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .46  0 0 0 0 .4  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+
+.h1 { font: 300 56px/1.45 var(--f-cn); letter-spacing: .04em; }
+.body { font: 300 28px/1.9 var(--f-cn); letter-spacing: .02em; }
+.note { font: 300 16px/1.7 var(--f-cn); color: var(--grey); letter-spacing: .04em; }
+.label { font: 400 14px/1.6 var(--f-wide); letter-spacing: .3em; text-transform: uppercase; color: var(--grey); }
+.v { writing-mode: vertical-rl; text-orientation: mixed; }
+.hair-x { height: 1px; background: var(--hair); transform-origin: left; }
+.hair-y { width: 1px; background: var(--hair); transform-origin: top; }
+.shu { color: var(--shu); }
+
+
+.seal { width: 64px; height: 64px; border-radius: 50%; background: var(--shu); color: var(--paper);
+  display: flex; align-items: center; justify-content: center; }
+.seal span { writing-mode: vertical-rl; font: 300 18px/1 var(--f-cn); letter-spacing: .12em; }
+
+
+.hd-l { left: 96px; top: 72px; }
+.hd-r { right: 96px; top: 70px; font: 300 16px/1.6 var(--f-cn); color: var(--grey); letter-spacing: .2em; }
+.ft-l { left: 96px; bottom: 72px; }
+.ft-r { right: 96px; bottom: 72px; }
+
+
+.slide.is-active .f { animation: fadeIn var(--t-fade) var(--ease) both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } }
+.slide.is-active .fo { animation: fadeOnly var(--t-fade) var(--ease) both; }
+@keyframes fadeOnly { from { opacity: 0; } }
+.slide.is-active .hair-x.ln { animation: growX var(--t-line) var(--ease) both; }
+@keyframes growX { from { transform: scaleX(0); } }
+.slide.is-active .hair-y.ln { animation: growY var(--t-line) var(--ease) both; }
+@keyframes growY { from { transform: scaleY(0); } }
+.d1 { animation-delay: 240ms !important; } .d2 { animation-delay: 480ms !important; }
+.d3 { animation-delay: 720ms !important; } .d4 { animation-delay: 960ms !important; }
+.d5 { animation-delay: 1200ms !important; } .d6 { animation-delay: 1440ms !important; }
+.d7 { animation-delay: 1680ms !important; } .d8 { animation-delay: 1920ms !important; }
+
+
+.s1 .title { left: 1556px; top: 200px; font: 300 96px/1.2 var(--f-cn); letter-spacing: .28em; }
+.s1 .sub { left: 1460px; top: 208px; font: 300 24px/1.6 var(--f-cn); color: var(--grey); letter-spacing: .32em; }
+.s1 .seal { left: 1584px; top: 760px; }
+.s1 .sun { left: 388px; top: 384px; width: 24px; height: 24px; border-radius: 50%; background: var(--shu); }
+.s1 .line { left: 96px; top: 792px; width: 584px; }
+.s1 .en { left: 96px; top: 816px; }
+.s1 .date { left: 96px; bottom: 72px; }
+
+
+.s2 .h1 { left: 96px; top: 216px; width: 600px; }
+.s2 .lead { left: 96px; top: 400px; width: 600px; }
+.s2 .col-no { top: 296px; }
+.s2 .col-t { top: 360px; font: 300 40px/1.5 var(--f-cn); letter-spacing: .3em; }
+.s2 .col-d { top: 368px; font: 300 24px/1.8 var(--f-cn); color: var(--grey); letter-spacing: .16em; height: 440px; }
+.s2 .col-p { top: 848px; }
+.s2 .sep { top: 296px; height: 584px; }
+
+
+.s3 .sunbig { left: 1118px; top: 288px; width: 168px; height: 168px; border-radius: 50%; background: var(--shu); }
+.s3 .chap { left: 1580px; top: 216px; font: 300 72px/1.2 var(--f-cn); letter-spacing: .4em; }
+.s3 .chapno { left: 1508px; top: 224px; font: 300 24px/1.6 var(--f-cn); color: var(--grey); letter-spacing: .3em; }
+.s3 .lab { left: 96px; top: 720px; }
+.s3 .line { left: 96px; top: 760px; width: 438px; }
+.s3 .lead { left: 96px; top: 792px; width: 760px; }
+
+
+.s4 .lab { left: 96px; top: 312px; }
+.s4 .h1 { left: 96px; top: 352px; width: 1100px; font-size: 64px; }
+.s4 .body { left: 96px; top: 600px; width: 730px; }
+.s4 .rule { left: 1410px; top: 216px; height: 648px; }
+.s4 .side { left: 1440px; top: 216px; font: 300 24px/1.9 var(--f-cn); color: var(--grey); letter-spacing: .2em; height: 648px; }
+.s4 .dot { left: 1404px; top: 520px; width: 13px; height: 13px; border-radius: 50%; background: var(--shu); }
+
+
+.s5 .n { left: 80px; top: 160px; font: 300 400px/1 var(--f-cn); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.s5 .pct { left: 580px; top: 224px; font: 300 64px/1 var(--f-cn); color: var(--shu); }
+.s5 .line { left: 96px; top: 640px; width: 730px; }
+.s5 .yrs { left: 96px; top: 664px; width: 730px; display: flex; justify-content: space-between; }
+.s5 .yrs b { font-weight: 400; color: var(--ink); }
+.s5 .h1 { left: 1118px; top: 344px; width: 640px; font-size: 48px; }
+.s5 .body { left: 1118px; top: 504px; width: 680px; }
+
+
+.s6 .h1 { left: 96px; top: 200px; width: 900px; font-size: 48px; }
+.s6 .legend { left: 1264px; top: 216px; display: flex; gap: 40px; align-items: center; }
+.s6 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 12px; vertical-align: 1px; }
+.s6 .base { left: 96px; top: 832px; width: 1728px; }
+.s6 .dot { width: 24px; height: 24px; border-radius: 50%; }
+.s6 .dot.w { background: var(--shu); }
+.s6 .dot.e { border: 1px solid var(--ink); }
+.s6 .m { top: 856px; width: 122px; text-align: center; }
+.s6 .gap { left: 873px; top: 520px; font: 300 24px/1.8 var(--f-cn); color: var(--grey); letter-spacing: .24em; }
+.s6 .gapline { left: 680px; top: 808px; width: 414px; }
+
+
+.s7 .bowl { left: 240px; top: 248px; width: 820px; height: 560px; }
+.s7 .cap { left: 1590px; top: 216px; font: 300 48px/1.3 var(--f-cn); letter-spacing: .3em; }
+.s7 .capd { left: 1440px; top: 224px; font: 300 24px/2 var(--f-cn); letter-spacing: .14em; height: 600px; }
+.s7 .spec { left: 1118px; top: 776px; }
+.s7 .line { left: 1118px; top: 760px; width: 268px; }
+.s7 .seal { left: 1118px; top: 216px; width: 48px; height: 48px; }
+.s7 .seal span { font-size: 14px; }
+
+
+.s8 .end { left: 1296px; top: 216px; font: 300 40px/1.4 var(--f-cn); letter-spacing: .2em; }
+.s8 .endsub { left: 1232px; top: 224px; font: 300 24px/1.6 var(--f-cn); color: var(--grey); letter-spacing: .3em; }
+.s8 .seal { left: 1292px; top: 808px; }
+.s8 .contact { left: 96px; bottom: 72px; }
+.s8 .addr { right: 96px; bottom: 72px; text-align: right; }
+</style>
+<meta name="description" content="日式留白：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="abs label hd-l fo">Example Ceramic Studio</div>
+  <div class="abs sun fo d4"></div>
+  <h1 class="abs v title f d1">器以载时</h1>
+  <div class="abs v sub f d2">示例陶房　二〇二六年度手记</div>
+  <div class="abs seal fo d5"><span>示例</span></div>
+  <div class="abs hair-x line ln d3"></div>
+  <div class="abs label en f d4">Annual Notes · Vol. 06</div>
+  <div class="abs label date f d5">Deqing · 2026.12</div>
+</section>
+
+
+<section class="slide s2">
+  <div class="abs label hd-l fo">Contents</div>
+  <div class="abs hd-r fo">目录</div>
+  <h2 class="abs h1 f d1">一年分四章，<br>按窑火的节奏来读</h2>
+  <p class="abs body lead f d2" style="color:var(--grey)">从备土到开窑，再到器物离开陶房，<br>每一章对应一段工序。</p>
+
+  <div class="abs label col-no f d2" style="left:1702px">01</div>
+  <div class="abs v col-t f d3" style="left:1758px">土</div>
+  <div class="abs v col-d f d3" style="left:1702px">四吨瓷土　陈腐十个月</div>
+  <div class="abs label col-p f d4" style="left:1702px">P.03</div>
+  <div class="abs hair-y sep ln d2" style="left:1617px"></div>
+
+  <div class="abs label col-no f d3" style="left:1410px">02</div>
+  <div class="abs v col-t f d4" style="left:1466px">火</div>
+  <div class="abs v col-d f d4" style="left:1410px">一年开窑十四次</div>
+  <div class="abs label col-p f d5" style="left:1410px">P.04</div>
+  <div class="abs hair-y sep ln d3" style="left:1325px"></div>
+
+  <div class="abs label col-no f d4" style="left:1118px">03</div>
+  <div class="abs v col-t f d5" style="left:1174px">器</div>
+  <div class="abs v col-d f d5" style="left:1118px">成品一千三百余件</div>
+  <div class="abs label col-p f d6" style="left:1118px">P.07</div>
+  <div class="abs hair-y sep ln d4" style="left:1033px"></div>
+
+  <div class="abs label col-no f d5" style="left:826px">04</div>
+  <div class="abs v col-t f d6" style="left:882px">人</div>
+  <div class="abs v col-d f d6" style="left:826px">五位匠人　两位学徒</div>
+  <div class="abs label col-p f d7" style="left:826px">P.08</div>
+
+  <div class="abs note ft-l fo d6">竖列自右向左阅读</div>
+  <div class="abs label ft-r fo">02 — 08</div>
+</section>
+
+
+<section class="slide s3">
+  <div class="abs label hd-l fo">Chapter 02</div>
+  <div class="abs sunbig fo d2"></div>
+  <h2 class="abs v chap f d1">火</h2>
+  <div class="abs v chapno f d2">第二章</div>
+  <div class="abs label lab f d3">Fire / 02 — 04</div>
+  <div class="abs hair-x line ln d3"></div>
+  <p class="abs body lead f d4">一年开窑十四次，柴窑六次、电窑八次。<br>每一窑都要等上三天，冷却之后才知道结果。</p>
+  <div class="abs label ft-r fo">03 — 08</div>
+</section>
+
+
+<section class="slide s4">
+  <div class="abs label hd-l fo">Example · Annual Notes 2026</div>
+  <div class="abs hd-r fo">二　火</div>
+  <div class="abs label lab f d1">Observation</div>
+  <h2 class="abs h1 f d2">把升温放慢之后，<br>开裂的器物反而少了一半。</h2>
+  <p class="abs body f d3">三月起，柴窑在九百度之后的升温从每小时一百五十度降到一百一十度，烧成时间多出六个小时。全年因开裂报废的器物从九十二件降到四十三件。</p>
+  <div class="abs hair-y rule ln d3"></div>
+  <div class="abs dot fo d5"></div>
+  <div class="abs v side f d4">慢，并非多花的时间，<br>而是留给坯体出水的余地。</div>
+  <div class="abs note ft-l fo d5">数据：示例陶房窑务记录，2025 年与 2026 年柴窑对比</div>
+  <div class="abs label ft-r fo">04 — 08</div>
+</section>
+
+
+<section class="slide s5">
+  <div class="abs label hd-l fo">Example · Annual Notes 2026</div>
+  <div class="abs hd-r fo">二　火</div>
+  <div class="abs n f d1">62</div>
+  <div class="abs pct f d3">%</div>
+  <div class="abs hair-x line ln d2"></div>
+  <div class="abs label yrs f d4"><span>2024 · 48%</span><span>2025 · 55%</span><span><b>2026 · 62%</b></span></div>
+  <h2 class="abs h1 f d3">柴窑成品率<br>第一次超过六成</h2>
+  <p class="abs body f d5" style="color:var(--grey)">六次柴窑共装窑 1,186 件，出窑可售 735 件。其余多为落灰过重与釉面缩釉，开裂已不再是主因。</p>
+  <div class="abs note ft-l fo d5">成品率 = 可售件数 ÷ 装窑件数</div>
+  <div class="abs label ft-r fo">05 — 08</div>
+</section>
+
+
+<section class="slide s6">
+  <div class="abs label hd-l fo">Example · Annual Notes 2026</div>
+  <div class="abs hd-r fo">二　火</div>
+  <h2 class="abs h1 f d1">十四次开窑，<br>有七次落在秋冬</h2>
+  <div class="abs note legend f d2"><span><i style="background:var(--shu)"></i>柴窑　6 次</span><span><i style="border:1px solid var(--ink)"></i>电窑　8 次</span></div>
+  <div class="abs hair-x base ln d2"></div>
+
+  <div class="abs v gap f d5">梅雨盛夏　停窑</div>
+
+  <div id="dots"></div>
+  <div class="abs label m f d3" style="left:96px">01</div><div class="abs label m f d3" style="left:242px">02</div>
+  <div class="abs label m f d3" style="left:388px">03</div><div class="abs label m f d3" style="left:534px">04</div>
+  <div class="abs label m f d3" style="left:680px">05</div><div class="abs label m f d3" style="left:826px">06</div>
+  <div class="abs label m f d3" style="left:972px">07</div><div class="abs label m f d3" style="left:1118px">08</div>
+  <div class="abs label m f d3" style="left:1264px">09</div><div class="abs label m f d3" style="left:1410px">10</div>
+  <div class="abs label m f d3" style="left:1556px">11</div><div class="abs label m f d3" style="left:1702px">12</div>
+  <div class="abs note ft-l fo d5">每个圆点代表一次开窑 · 月份按出窑日计</div>
+  <div class="abs label ft-r fo">06 — 08</div>
+</section>
+
+
+<section class="slide s7">
+  <div class="abs label hd-l fo">Example · Annual Notes 2026</div>
+  <div class="abs hd-r fo">三　器</div>
+  <svg class="abs bowl fo d1" viewBox="0 0 820 560">
+    <defs>
+      <linearGradient id="glaze" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5A4434"/><stop offset=".18" stop-color="#2E2621"/>
+        <stop offset=".75" stop-color="#1F1B19"/><stop offset="1" stop-color="#2A2420"/>
+      </linearGradient>
+      <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".28" stop-color="#fff" stop-opacity=".10"/>
+        <stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="clay" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#B49D7E"/><stop offset=".5" stop-color="#CDB99B"/><stop offset="1" stop-color="#A48C6C"/>
+      </linearGradient>
+      <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#2B2B2B" stop-opacity=".22"/><stop offset="1" stop-color="#2B2B2B" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="fur" width="7" height="60" patternUnits="userSpaceOnUse">
+        <line x1="3" y1="0" x2="3.6" y2="60" stroke="#B08A62" stroke-width=".6" stroke-opacity=".16"/>
+      </pattern>
+      <clipPath id="body"><path d="M150 150 C150 330 260 440 410 448 C560 440 670 330 670 150 Z"/></clipPath>
+    </defs>
+    <ellipse cx="420" cy="512" rx="300" ry="26" fill="url(#shadow)"/>
+
+    <path d="M338 440 L346 494 Q410 506 474 494 L482 440 Z" fill="url(#clay)"/>
+    <path d="M346 494 Q410 506 474 494" fill="none" stroke="#8E785D" stroke-width="1"/>
+
+    <path d="M150 150 C150 330 260 440 410 448 C560 440 670 330 670 150 Z" fill="url(#glaze)"/>
+    <g clip-path="url(#body)">
+      <rect x="150" y="150" width="520" height="240" fill="url(#fur)"/>
+
+      <path d="M150 360 Q230 372 270 410 Q300 386 340 430 Q380 400 420 436 Q470 402 500 428 Q540 392 580 410 Q620 380 670 366 L670 560 L150 560 Z" fill="#171413" opacity=".9"/>
+      <rect x="150" y="150" width="520" height="300" fill="url(#sheen)"/>
+    </g>
+
+    <ellipse cx="410" cy="150" rx="260" ry="30" fill="#2A2320"/>
+    <ellipse cx="410" cy="152" rx="248" ry="25" fill="#3B2E26"/>
+    <ellipse cx="410" cy="156" rx="240" ry="21" fill="#191615"/>
+    <path d="M162 150 A248 25 0 0 0 658 150" fill="none" stroke="#7A5A40" stroke-width="2" stroke-opacity=".55"/>
+  </svg>
+  <div class="abs seal f d4"><span>示例</span></div>
+  <h2 class="abs v cap f d2">兔毫天目碗</h2>
+  <p class="abs v capd f d3">第十一窑出窑　柴窑东侧第二层<br>铁釉在一千二百八十度析出褐色细纹<br>同窑十二只　留下五只</p>
+  <div class="abs hair-x line ln d4"></div>
+  <div class="abs label spec f d5">Ø 124 mm · H 68 mm<br>1280 °C · Reduction</div>
+  <div class="abs label ft-r fo">07 — 08</div>
+</section>
+
+
+<section class="slide s8">
+  <div class="abs label hd-l fo">Example Ceramic Studio</div>
+  <h2 class="abs v end f d1">下一窑　二〇二七年一月</h2>
+  <div class="abs v endsub f d2">五位匠人　两位学徒　谢谢一年的等待</div>
+  <div class="abs seal fo d4"><span>示例</span></div>
+  <div class="abs label contact f d3">hello@example.com</div>
+  <div class="abs label addr f d3">Example Town · Example Region</div>
+</section>
+
+</main>
+<script>
+
+(function () {
+  var data = [['w','e'],['e'],['w'],['e'],[],[],[],['e'],['e'],['w','e'],['w','w','e'],['w','e']];
+  var host = document.getElementById('dots'), html = '';
+  data.forEach(function (m, i) {
+    m.forEach(function (k, j) {
+      html += '<div class="abs dot ' + k + ' f d' + (4 + Math.min(j, 2)) + '" style="left:' + (96 + i * 146 + 49) + 'px;top:' + (792 - j * 44) + 'px"></div>';
+    });
+  });
+  host.outerHTML = html;
+})();
+</script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

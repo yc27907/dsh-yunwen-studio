@@ -1,0 +1,598 @@
+<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>暗色科技 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --bg0: #07080B; --bg1: #0E1117; --fg: #E6EDF3; --fg2: #7D8590; --fg3: #4A5260;
+  --cyan: #3BF0E4; --violet: #8B5CF6;
+  --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.14);
+  --glass: rgba(255,255,255,.035);
+  --grad: linear-gradient(90deg, var(--cyan), var(--violet));
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-mono: "Consolas", "Cascadia Mono", "Microsoft YaHei", monospace, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, monospace;
+  --r: 16px;
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --ease-io: cubic-bezier(.65,0,.35,1);
+}
+@property --n { syntax: '<integer>'; initial-value: 0; inherits: false; }
+
+.slide { color: var(--fg); font-family: var(--f-cn);
+  background: radial-gradient(1400px 900px at 70% 0%, var(--bg1) 0%, var(--bg0) 70%); }
+.abs { position: absolute; }
+
+.grid { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 48px 48px; background-position: 0 0;
+  -webkit-mask-image: radial-gradient(1100px 700px at var(--gx,70%) var(--gy,30%), #000 0%, transparent 75%); }
+
+.glow { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(80px); }
+.glow.c { background: radial-gradient(circle, rgba(59,240,228,.32), transparent 65%); }
+.glow.v { background: radial-gradient(circle, rgba(139,92,246,.38), transparent 65%); }
+
+
+.glass { position: absolute; border-radius: var(--r); background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+  border: 1px solid var(--line); backdrop-filter: blur(20px) saturate(1.2); -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 24px 60px rgba(0,0,0,.35); }
+.glass::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); }
+.glass.hot { border-color: rgba(59,240,228,.38);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(59,240,228,.06), 0 0 48px rgba(59,240,228,.14), 0 24px 60px rgba(0,0,0,.4); }
+.glass.hot::before { background: linear-gradient(90deg, transparent, var(--cyan), transparent); }
+
+
+.display { font: 900 120px/1.06 var(--f-cn); letter-spacing: -.02em; }
+.h1 { font: 700 56px/1.2 var(--f-cn); letter-spacing: -.01em; }
+.body { font: 400 24px/1.6 var(--f-cn); color: var(--fg2); }
+.mono { font-family: var(--f-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+.label { font: 400 16px/1.4 var(--f-mono); letter-spacing: .02em; color: var(--fg2); }
+.cy { color: var(--cyan); } .vi { color: var(--violet); }
+.gtxt { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+
+.hd { position: absolute; left: 96px; right: 96px; top: 72px; display: flex; justify-content: space-between; }
+.hd b { font-weight: 400; color: var(--fg); }
+.hd-rule { position: absolute; left: 96px; width: 1728px; top: 112px; height: 1px;
+  background: linear-gradient(90deg, rgba(59,240,228,.7), rgba(139,92,246,.5) 40%, rgba(255,255,255,.06) 75%, transparent); }
+.ft { position: absolute; left: 96px; right: 96px; bottom: 64px; display: flex; justify-content: space-between; align-items: baseline; }
+.ft .pg b { font-weight: 400; color: var(--fg); }
+.s-title { left: 96px; top: 152px; width: 1440px; }
+
+
+.slide.is-active .a-rise { animation: rise 640ms var(--ease-out) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(32px); filter: blur(8px); } }
+.slide.is-active .a-fade { animation: fade 560ms var(--ease-out) both; }
+@keyframes fade { from { opacity: 0; transform: translateY(12px); } }
+.lm { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.lm > span { display: block; }
+.slide.is-active .lm > span { animation: lineUp 640ms var(--ease-out) both; }
+@keyframes lineUp { from { transform: translateY(108%); } }
+.slide.is-active .a-growx { animation: growX 900ms var(--ease-io) both; transform-origin: left; }
+@keyframes growX { from { transform: scaleX(0); } }
+
+.count { counter-reset: n var(--n); }
+.count::before { content: counter(n); }
+.slide.is-active .count { animation: countUp 1600ms var(--ease-out) both; }
+@keyframes countUp { from { --n: 0; } }
+
+.base { fill: none; stroke: var(--line2); stroke-width: 1.5; }
+.flow { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 90 910;
+  filter: drop-shadow(0 0 6px rgba(59,240,228,.9)); }
+.slide.is-active .flow { animation: flow 2800ms linear infinite; }
+@keyframes flow { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+.slide.is-active .draw { animation: draw 1600ms var(--ease-io) both; }
+@keyframes draw { from { stroke-dashoffset: 1000; } }
+.slide.is-active .blink { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.d1 { animation-delay: 120ms !important; } .d2 { animation-delay: 240ms !important; }
+.d3 { animation-delay: 360ms !important; } .d4 { animation-delay: 480ms !important; }
+.d5 { animation-delay: 600ms !important; } .d6 { animation-delay: 720ms !important; }
+.d7 { animation-delay: 840ms !important; } .d8 { animation-delay: 960ms !important; }
+.d9 { animation-delay: 1080ms !important; } .d10 { animation-delay: 1200ms !important; }
+.d11 { animation-delay: 1320ms !important; } .d12 { animation-delay: 1440ms !important; }
+
+
+.s1 .kicker { left: 96px; top: 232px; color: var(--cyan); }
+.s1 .display { left: 90px; top: 272px; }
+.s1 .sub { left: 96px; top: 584px; width: 860px; font: 400 32px/1.5 var(--f-cn); color: var(--fg2); }
+.s1 .sub b { color: var(--fg); font-weight: 400; }
+.s1 .term { left: 96px; top: 752px; width: 706px; height: 64px; border-radius: 8px; display: flex; align-items: center; padding: 0 24px; gap: 12px; }
+.s1 .term .p { color: var(--cyan); }
+.s1 .term .cur { display: inline-block; width: 10px; height: 20px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+.s1 .term span { color: var(--fg); }
+.s1 .meta { left: 96px; right: 96px; bottom: 72px; display: flex; justify-content: space-between; }
+.s1 .orb { left: 1000px; top: 120px; }
+.slide.is-active.s1 .orb { animation: orbIn 1400ms var(--ease-out) both; }
+@keyframes orbIn { from { opacity: 0; transform: scale(.92) rotate(-6deg); } }
+.s1 .fig { left: 1424px; top: 864px; width: 400px; text-align: right; }
+
+
+.s2 .card { top: 336px; width: 414px; height: 528px; padding: 32px; }
+.s2 .card .lab { display: flex; justify-content: space-between; }
+.s2 .card .num { position: absolute; left: 30px; top: 96px; font: 400 112px/1 var(--f-mono); letter-spacing: -.03em; white-space: nowrap; }
+.s2 .card .num small { font-size: 24px; letter-spacing: 0; color: var(--fg2); margin-left: 8px; }
+.s2 .card .delta { position: absolute; left: 32px; right: 32px; top: 236px; display: flex; justify-content: space-between; align-items: center; }
+.s2 .card .chip { color: var(--bg0); background: var(--cyan); border-radius: 4px; padding: 2px 8px; }
+.s2 .card .chip.v { background: var(--violet); color: var(--fg); }
+.s2 .card svg { position: absolute; left: 32px; top: 288px; }
+.s2 .card .body { position: absolute; left: 32px; right: 32px; top: 416px; }
+
+
+.s3 .big { left: 940px; top: 60px; font: 400 760px/1 var(--f-mono); letter-spacing: -.06em; color: transparent;
+  -webkit-text-stroke: 1.5px rgba(59,240,228,.42); }
+.s3 .big2 { left: 940px; top: 60px; font: 400 760px/1 var(--f-mono); letter-spacing: -.06em;
+  background: linear-gradient(180deg, rgba(139,92,246,.22), rgba(59,240,228,0) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.slide.is-active.s3 .big, .slide.is-active.s3 .big2 { animation: bigIn 1400ms var(--ease-out) both; }
+@keyframes bigIn { from { opacity: 0; transform: translateY(60px); } }
+.s3 .lab { left: 96px; top: 368px; color: var(--cyan); }
+.s3 .h { left: 90px; top: 408px; font: 900 104px/1.1 var(--f-cn); letter-spacing: -.02em; }
+.s3 .lead { left: 96px; top: 568px; width: 760px; font: 400 28px/1.6 var(--f-cn); color: var(--fg2); }
+.s3 .toc { left: 96px; top: 856px; width: 1728px; display: flex; }
+.s3 .toc div { width: 414px; margin-right: 24px; font: 400 28px/1.3 var(--f-cn); color: var(--fg3); }
+.s3 .toc div .label { display: block; margin-bottom: 8px; color: var(--fg3); }
+.s3 .toc div.on { color: var(--fg); }
+.s3 .toc div.on .label { color: var(--cyan); }
+
+
+.s4 .node { padding: 24px 28px; }
+.s4 .node .t { font: 700 26px/1.3 var(--f-cn); margin: 8px 0 12px; }
+.s4 .node .label { display: block; }
+.s4 .node .label.k { color: var(--cyan); }
+.s4 .bk { display: flex; align-items: center; height: 40px; margin-top: 8px; }
+.s4 .bk .label { width: 72px; color: var(--fg); }
+.s4 .bk i { display: block; height: 8px; border-radius: 4px; background: var(--grad); box-shadow: 0 0 12px rgba(59,240,228,.5); }
+.s4 .bk em { font-style: normal; margin-left: 12px; }
+.s4 .pool { padding: 22px 28px; display: flex; flex-direction: column; justify-content: center; }
+.s4 .pool .row { display: flex; justify-content: space-between; align-items: baseline; }
+.s4 .pool .t { margin: 6px 0 0; }
+.s4 .bar { padding: 0 28px; display: flex; align-items: center; gap: 32px; }
+.s4 .bar .t { margin: 0; white-space: nowrap; }
+.s4 .dot { fill: var(--cyan); filter: drop-shadow(0 0 6px var(--cyan)); }
+
+
+.s5 .win { left: 96px; top: 296px; width: 998px; height: 640px; overflow: hidden; }
+.s5 .bar { position: absolute; left: 0; right: 0; top: 0; height: 56px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; padding: 0 24px; gap: 8px; }
+.s5 .bar i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.s5 .bar .fn { margin-left: 16px; color: var(--fg); }
+.s5 .bar .rt { margin-left: auto; }
+.s5 pre { position: absolute; left: 0; top: 80px; right: 0; font: 400 24px/40px var(--f-mono); color: var(--fg); counter-reset: ln; }
+.s5 pre .l { display: block; padding-left: 96px; position: relative; white-space: pre; }
+.s5 pre .l::before { counter-increment: ln; content: counter(ln); position: absolute; left: 24px; width: 40px; text-align: right; color: var(--fg3); }
+.s5 pre .l.hl { background: linear-gradient(90deg, rgba(59,240,228,.14), rgba(59,240,228,0) 80%); }
+.s5 pre .l.hl::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+.s5 .kw { color: var(--violet); } .s5 .fnc { color: var(--cyan); } .s5 .cm { color: var(--fg2); } .s5 .nb { color: #F2C66D; } .s5 .ty { color: #8FB8FF; }
+.s5 .pt { left: 1264px; width: 560px; padding-top: 24px; border-top: 1px solid var(--line2); }
+.s5 .pt .label { color: var(--cyan); display: block; }
+.s5 .pt h3 { font: 700 28px/1.3 var(--f-cn); margin: 12px 0 8px; }
+.slide.is-active.s5 .l { animation: fade 400ms var(--ease-out) both; }
+
+
+.s6 .chart { left: 0; top: 0; }
+.s6 .ax { font: 400 16px var(--f-mono); fill: var(--fg2); }
+.s6 .ev { font: 400 16px var(--f-mono); fill: var(--fg); }
+.s6 .lgd { left: 816px; top: 248px; width: 500px; display: flex; justify-content: flex-end; gap: 32px; }
+.s6 .lgd span { display: flex; align-items: center; gap: 10px; }
+.s6 .lgd i { width: 28px; height: 3px; border-radius: 2px; display: block; }
+.s6 .kc { left: 1410px; width: 414px; height: 176px; padding: 24px 28px; }
+.s6 .kc .n { font: 400 56px/1 var(--f-mono); letter-spacing: -.02em; }
+.s6 .kc .d { position: absolute; left: 28px; bottom: 24px; right: 28px; display: flex; justify-content: space-between; align-items: baseline; }
+.s6 .kc .d .body { color: var(--fg); }
+.s6 .endv { left: 1180px; top: 650px; font: 400 24px/1 var(--f-mono); color: var(--cyan); text-shadow: 0 0 16px rgba(59,240,228,.6); }
+
+
+.s7 .term { top: 296px; width: 852px; height: 520px; overflow: hidden; }
+.s7 .term .bar { position: absolute; left: 0; right: 0; top: 0; height: 52px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; padding: 0 24px; gap: 8px; }
+.s7 .term .bar i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.s7 .term .bar .fn { margin-left: 16px; color: var(--fg); }
+.s7 .term .bar .rt { margin-left: auto; }
+.s7 .term pre { position: absolute; left: 32px; top: 76px; font: 400 24px/42px var(--f-mono); color: var(--fg2); }
+.s7 .term pre span { display: block; white-space: pre; }
+.s7 .term pre .c { color: var(--fg); }
+.s7 .term pre .c::first-letter { color: var(--cyan); }
+.s7 .term.old pre .v { color: var(--fg); }
+.s7 .term.new pre .v { color: var(--cyan); }
+.s7 .term pre .bad { color: var(--violet); }
+.s7 .term pre .ok { color: var(--cyan); }
+.slide.is-active.s7 .term pre span { animation: typeIn 1ms both; }
+@keyframes typeIn { from { opacity: 0; } }
+.s7 .cmp { left: 96px; top: 856px; width: 1728px; height: 96px; }
+.s7 .cmp .row { position: absolute; left: 0; height: 40px; display: flex; align-items: center; }
+.s7 .cmp .row .label { width: 160px; }
+.s7 .cmp .row i { display: block; height: 16px; border-radius: 8px; }
+.s7 .cmp .row em { font-style: normal; margin-left: 16px; }
+.s7 .x { right: 96px; top: 864px; font: 400 56px/1 var(--f-mono); }
+
+
+.s8 .lab { left: 96px; top: 216px; color: var(--cyan); }
+.s8 .h { left: 90px; top: 256px; font: 900 88px/1.18 var(--f-cn); letter-spacing: -.02em; }
+.s8 .q { top: 704px; width: 414px; height: 184px; padding: 28px; }
+.s8 .q h3 { font: 700 28px/1.3 var(--f-cn); margin: 12px 0 0; }
+.s8 .q .m { position: absolute; left: 28px; bottom: 26px; }
+.s8 .nd { fill: var(--bg0); stroke: var(--cyan); stroke-width: 2; filter: drop-shadow(0 0 8px var(--cyan)); }
+.s8 .contact { left: 96px; right: 96px; bottom: 64px; display: flex; justify-content: space-between; }
+.s8 .contact b { font-weight: 400; color: var(--fg); }
+</style>
+<meta name="description" content="暗色科技：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="grid" style="--gx:72%;--gy:45%"></div>
+  <div class="glow v" style="left:1080px;top:80px;width:820px;height:820px"></div>
+  <div class="glow c" style="left:1320px;top:420px;width:520px;height:520px"></div>
+  <svg class="abs orb" width="820" height="820" viewBox="0 0 820 820">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3BF0E4"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+      <radialGradient id="sph" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#1a2130"/><stop offset=".7" stop-color="#0b0e14"/><stop offset="1" stop-color="#07080B"/></radialGradient>
+    </defs>
+    <circle cx="420" cy="410" r="300" fill="url(#sph)" stroke="rgba(255,255,255,.14)"/>
+    <g fill="none" stroke="rgba(255,255,255,.07)">
+      <ellipse cx="420" cy="410" rx="300" ry="96"/><ellipse cx="420" cy="410" rx="300" ry="190"/>
+      <ellipse cx="420" cy="410" rx="96" ry="300"/><ellipse cx="420" cy="410" rx="190" ry="300"/><ellipse cx="420" cy="410" rx="260" ry="300"/>
+      <line x1="120" y1="410" x2="720" y2="410"/><line x1="420" y1="110" x2="420" y2="710"/>
+    </g>
+    <g transform="rotate(-18 420 410)">
+      <ellipse class="base" cx="420" cy="410" rx="392" ry="128" stroke="rgba(255,255,255,.16)"/>
+      <ellipse class="flow" pathLength="1000" cx="420" cy="410" rx="392" ry="128" stroke="url(#g1)" style="stroke-dasharray:160 840"/>
+      <ellipse class="base" cx="420" cy="410" rx="352" ry="250" stroke="rgba(139,92,246,.18)"/>
+      <ellipse class="flow" pathLength="1000" cx="420" cy="410" rx="352" ry="250" stroke="#8B5CF6" style="stroke-dasharray:70 930;animation-duration:4200ms;filter:drop-shadow(0 0 6px #8B5CF6)"/>
+      <circle cx="812" cy="410" r="6" fill="#3BF0E4" style="filter:drop-shadow(0 0 8px #3BF0E4)"/>
+      <circle cx="68" cy="410" r="4" fill="#E6EDF3"/>
+      <circle cx="420" cy="660" r="5" fill="#8B5CF6" style="filter:drop-shadow(0 0 8px #8B5CF6)"/>
+    </g>
+  </svg>
+  <div class="abs label kicker a-fade d2">技术复盘 / 示例推理平台 3.0</div>
+  <h1 class="abs display"><span class="lm"><span class="d3">推理延迟</span></span><span class="lm"><span class="d4">压进 <span class="gtxt">120</span> 毫秒</span></span></h1>
+  <p class="abs sub a-fade d6">调度、缓存、观测三处重写，<br>三个季度把 P99 首字延迟<b>从 412 ms 降到 118 ms</b>。</p>
+  <div class="abs glass term a-rise d7"><span class="label p">$</span><span class="label" style="color:var(--fg)">example bench --replay demo-1203 --build v3.0</span><i class="cur blink"></i></div>
+  <div class="abs label fig a-fade d8">轨道 A · 请求路径　轨道 B · KV 回流</div>
+  <div class="abs label meta a-fade d8"><span>基础设施部 · 推理平台组</span><span>SM-ARCH-0312 · 2026.12.10</span></div>
+</section>
+
+
+<section class="slide s2">
+  <div class="grid" style="--gx:50%;--gy:60%"></div>
+  <div class="glow c" style="left:-120px;top:420px;width:760px;height:620px;opacity:.7"></div>
+  <div class="glow v" style="left:1280px;top:200px;width:700px;height:700px;opacity:.6"></div>
+  <div class="hd label"><span><b>示例推理平台 3.0</b>　/　01 结果总览</span><span>SM-ARCH-0312</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs h1 s-title"><span class="lm"><span>三个季度后，P99 延迟只剩原来的 29%</span></span></h2>
+
+  <div class="glass card hot a-rise d2" style="left:96px">
+    <div class="lab label"><span>P99 首字延迟</span><span class="cy">TTFT</span></div>
+    <div class="num cy"><span class="count" style="--n:118"></span><small>ms</small></div>
+    <div class="delta label"><span>Q1 412 → Q4 118</span><span class="chip">↓ 71%</span></div>
+    <svg width="350" height="100" viewBox="0 0 350 100"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3BF0E4" stop-opacity=".25"/><stop offset="1" stop-color="#3BF0E4" stop-opacity="0"/></linearGradient></defs>
+      <path d="M0 10 L31.8 13.8 L63.6 21.2 L95.5 29.6 L127.3 41.6 L159.1 53.8 L190.9 68.8 L222.7 75.3 L254.5 81 L286.4 84.8 L318.2 88.4 L350 90 L350 100 L0 100Z" fill="url(#a1)"/>
+      <polyline class="draw" pathLength="1000" style="stroke-dasharray:1000" fill="none" stroke="#3BF0E4" stroke-width="2" points="0,10 31.8,13.8 63.6,21.2 95.5,29.6 127.3,41.6 159.1,53.8 190.9,68.8 222.7,75.3 254.5,81 286.4,84.8 318.2,88.4 350,90"/>
+      <circle cx="350" cy="90" r="4" fill="#3BF0E4"/></svg>
+    <p class="body">用户发出提问后，0.12 秒内看到第一个字。</p>
+  </div>
+  <div class="glass card a-rise d3" style="left:534px">
+    <div class="lab label"><span>单卡吞吐</span><span>tok/s</span></div>
+    <div class="num"><span class="count" style="--n:2940"></span></div>
+    <div class="delta label"><span>860 → 2940</span><span class="chip v">× 3.4</span></div>
+    <svg width="350" height="100" viewBox="0 0 350 100"><polyline class="draw" pathLength="1000" style="stroke-dasharray:1000" fill="none" stroke="#8B5CF6" stroke-width="2" points="0,90 31.8,88.5 63.6,85.4 95.5,80 127.3,70 159.1,58.1 190.9,44.2 222.7,34.2 254.5,26.2 286.4,19.2 318.2,13.5 350,10"/><circle cx="350" cy="10" r="4" fill="#8B5CF6"/></svg>
+    <p class="body">同样 192 张卡，峰值时段不再需要临时扩容。</p>
+  </div>
+  <div class="glass card a-rise d4" style="left:972px">
+    <div class="lab label"><span>GPU 利用率</span><span>三池加权</span></div>
+    <div class="num"><span class="count" style="--n:81"></span><small>%</small></div>
+    <div class="delta label"><span>37% → 81%</span><span class="chip v">+ 44 PP</span></div>
+    <svg width="350" height="100" viewBox="0 0 350 100"><polyline class="draw" pathLength="1000" style="stroke-dasharray:1000" fill="none" stroke="#8B5CF6" stroke-width="2" points="0,90 31.8,86.4 63.6,80.9 95.5,71.8 127.3,60.9 159.1,48.2 190.9,35.5 222.7,26.4 254.5,19.1 286.4,15.5 318.2,11.8 350,10"/><circle cx="350" cy="10" r="4" fill="#8B5CF6"/></svg>
+    <p class="body">短请求不再陪长请求空等，显存空转减半。</p>
+  </div>
+  <div class="glass card a-rise d5" style="left:1410px">
+    <div class="lab label"><span>单位成本降幅</span><span>每百万 token</span></div>
+    <div class="num"><span class="count" style="--n:64"></span><small>%</small></div>
+    <div class="delta label"><span>¥4.10 → ¥1.48</span><span class="chip v">↓ 64%</span></div>
+    <svg width="350" height="100" viewBox="0 0 350 100"><polyline class="draw" pathLength="1000" style="stroke-dasharray:1000" fill="none" stroke="#8B5CF6" stroke-width="2" points="0,10 31.8,12.4 63.6,18.9 95.5,27.7 127.3,40.5 159.1,54 190.9,67.7 222.7,75.6 254.5,81.5 286.4,85.7 318.2,88.5 350,90"/><circle cx="350" cy="90" r="4" fill="#8B5CF6"/></svg>
+    <p class="body">吞吐涨了 3.4 倍，扣掉缓存硬件后净降六成。</p>
+  </div>
+  <div class="ft label"><span>来源：线上监控周均值 · 2026 Q1 对比 Q4 · 集群 SH-02，192 卡</span><span class="pg"><b>02</b> / 08</span></div>
+</section>
+
+
+<section class="slide s3">
+  <div class="grid" style="--gx:75%;--gy:40%"></div>
+  <div class="glow v" style="left:-200px;top:560px;width:900px;height:700px;opacity:.7"></div>
+  <div class="glow c" style="left:1300px;top:120px;width:600px;height:600px;opacity:.5"></div>
+  <div class="abs big2" data-bleed>02</div>
+  <div class="abs big" data-bleed>02</div>
+  <div class="abs label lab a-fade d2">第 02 章 / 共 03 章</div>
+  <h2 class="abs h"><span class="lm"><span class="d3">调度层重写</span></span></h2>
+  <p class="abs lead a-fade d5">旧调度器按到达顺序组批，一个长请求会拖住整批。3.0 先估长度，再分桶调度。</p>
+  <svg class="abs" style="left:0;top:800px" width="1920" height="8" viewBox="0 0 1920 8" data-bleed>
+    <defs><linearGradient id="g3" x1="0" x2="1"><stop offset="0" stop-color="#3BF0E4"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+    <path class="base" d="M96 4 H1824"/><path class="flow" pathLength="1000" d="M96 4 H1824" stroke="url(#g3)" style="stroke-dasharray:220 780"/>
+  </svg>
+  <div class="abs toc">
+    <div class="a-fade d6"><span class="label">01</span>观测先行</div>
+    <div class="on a-fade d7"><span class="label">02 · 本章</span>调度层重写</div>
+    <div class="a-fade d8"><span class="label">03</span>分层 KV 缓存</div>
+  </div>
+</section>
+
+
+<section class="slide s4">
+  <div class="grid" style="--gx:60%;--gy:55%"></div>
+  <div class="glow c" style="left:860px;top:300px;width:520px;height:520px;opacity:.55"></div>
+  <div class="glow v" style="left:1380px;top:260px;width:600px;height:600px;opacity:.5"></div>
+  <div class="hd label"><span><b>示例推理平台 3.0</b>　/　02 调度层重写</span><span>SM-ARCH-0312</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs h1 s-title"><span class="lm"><span>请求进入 GPU 之前，已经按长度分好了组</span></span></h2>
+
+  <svg class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <defs>
+      <linearGradient id="g4" x1="0" x2="1"><stop offset="0" stop-color="#3BF0E4"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+      <linearGradient id="g4v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3BF0E4"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+    </defs>
+    <g>
+      <path class="base" d="M364 556 H534"/><path class="flow" pathLength="1000" d="M364 556 H534" stroke="url(#g4)" style="stroke-dasharray:300 700"/>
+      <path class="base" d="M802 556 H972"/><path class="flow" pathLength="1000" d="M802 556 H972" stroke="url(#g4)" style="stroke-dasharray:300 700;animation-delay:-700ms"/>
+      <path class="base" d="M1240 412 C1325 412 1325 404 1410 404"/><path class="flow" pathLength="1000" d="M1240 412 C1325 412 1325 404 1410 404" stroke="url(#g4)" style="stroke-dasharray:300 700;animation-delay:-1400ms"/>
+      <path class="base" d="M1240 556 H1410"/><path class="flow" pathLength="1000" d="M1240 556 H1410" stroke="url(#g4)" style="stroke-dasharray:300 700;animation-delay:-1900ms"/>
+      <path class="base" d="M1240 700 C1325 700 1325 708 1410 708"/><path class="flow" pathLength="1000" d="M1240 700 C1325 700 1325 708 1410 708" stroke="url(#g4)" style="stroke-dasharray:300 700;animation-delay:-2300ms"/>
+      <path class="base" d="M1106 776 V840" style="stroke-dasharray:4 6"/>
+      <path class="base" d="M1617 776 V840" style="stroke-dasharray:4 6"/>
+      <path class="base" d="M230 660 V840" style="stroke:rgba(139,92,246,.4);stroke-dasharray:4 6"/>
+      <path class="base" d="M668 660 V840" style="stroke:rgba(139,92,246,.4);stroke-dasharray:4 6"/>
+      <circle class="dot" cx="534" cy="556" r="4"/><circle class="dot" cx="972" cy="556" r="4"/>
+      <circle class="dot" cx="1410" cy="404" r="4"/><circle class="dot" cx="1410" cy="556" r="4"/><circle class="dot" cx="1410" cy="708" r="4"/>
+    </g>
+  </svg>
+
+  <div class="glass node a-rise d1" style="left:96px;top:452px;width:268px;height:208px">
+    <span class="label k">01 · 接入</span><div class="t">接入网关</div>
+    <span class="label">Envoy × 12 节点</span><span class="label">鉴权 · 限流 · 会话粘连</span>
+  </div>
+  <div class="glass node a-rise d2" style="left:534px;top:452px;width:268px;height:208px">
+    <span class="label k">02 · 预估</span><div class="t">长度预估器</div>
+    <span class="label">0.3B 蒸馏模型</span><span class="label">误差 ±11% · 耗时 2.1 ms</span>
+  </div>
+  <div class="glass node hot a-rise d3" style="left:972px;top:336px;width:268px;height:440px">
+    <span class="label k">03 · 调度</span><div class="t">分桶调度器</div>
+    <span class="label" style="margin-bottom:12px">按输出长度分桶 · 流量占比</span>
+    <div class="bk"><span class="label">≤512</span><i class="a-growx d6" style="width:110px"></i><em class="label">58%</em></div>
+    <div class="bk"><span class="label">≤2k</span><i class="a-growx d7" style="width:52px"></i><em class="label">27%</em></div>
+    <div class="bk"><span class="label">≤8k</span><i class="a-growx d8" style="width:21px"></i><em class="label">11%</em></div>
+    <div class="bk"><span class="label">&gt;8k</span><i class="a-growx d9" style="width:8px"></i><em class="label">4%</em></div>
+    <span class="label" style="margin-top:28px">连续批处理<br>每批预算 8192 token</span>
+  </div>
+  <div class="glass node pool a-rise d4" style="left:1410px;top:336px;width:414px;height:136px">
+    <div class="row"><span class="label k">池 A · 短请求</span><span class="label">利用率 84%</span></div><div class="t">H20 × 96</div>
+  </div>
+  <div class="glass node pool a-rise d5" style="left:1410px;top:488px;width:414px;height:136px">
+    <div class="row"><span class="label k">池 B · 中长请求</span><span class="label">利用率 79%</span></div><div class="t">H20 × 64</div>
+  </div>
+  <div class="glass node pool a-rise d6" style="left:1410px;top:640px;width:414px;height:136px">
+    <div class="row"><span class="label k">池 C · 长上下文</span><span class="label">利用率 76%</span></div><div class="t">H800 × 32</div>
+  </div>
+  <div class="glass node bar a-rise d7" style="left:96px;top:840px;width:706px;height:96px">
+    <div class="t" style="color:var(--violet)">全链路观测</div><span class="label">OpenTelemetry · 采样 1% · 指标 15 s 粒度</span>
+  </div>
+  <div class="glass node bar a-rise d8" style="left:972px;top:840px;width:852px;height:96px">
+    <div class="t">分层 KV 缓存</div><span class="label">HBM 80 GB → DRAM 1 TB → NVMe 30 TB</span><span class="label cy" style="margin-left:auto">命中率 73%</span>
+  </div>
+  <div class="ft label"><span>实线 = 请求路径　虚线 = 缓存与遥测回流</span><span class="pg"><b>04</b> / 08</span></div>
+</section>
+
+
+<section class="slide s5">
+  <div class="grid" style="--gx:30%;--gy:60%"></div>
+  <div class="glow v" style="left:200px;top:500px;width:800px;height:600px;opacity:.45"></div>
+  <div class="glow c" style="left:1500px;top:-100px;width:500px;height:500px;opacity:.35"></div>
+  <div class="hd label"><span><b>示例推理平台 3.0</b>　/　02 调度层重写</span><span>SM-ARCH-0312</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs h1 s-title"><span class="lm"><span>连续批处理的核心，只有 13 行调度逻辑</span></span></h2>
+  <div class="glass win a-rise d1">
+    <div class="bar"><i></i><i></i><i></i><span class="label fn">scheduler/batch.rs</span><span class="label rt">Rust · commit 7f3a1c2</span></div>
+<pre><span class="l d2"><span class="cm">// 每个解码步都重新组批，而不是等整批结束</span></span><span class="l d2"><span class="kw">pub fn</span> <span class="fnc">next_batch</span>(q: &amp;<span class="kw">mut</span> <span class="ty">BucketQueue</span>, kv: &amp;<span class="ty">KvPool</span>) -&gt; <span class="ty">Batch</span> {</span><span class="l d3">    <span class="kw">let mut</span> batch = <span class="ty">Batch</span>::<span class="fnc">with_budget</span>(<span class="nb">8192</span>);</span><span class="l d3">    <span class="kw">for</span> bucket <span class="kw">in</span> q.<span class="fnc">buckets_by_wait</span>() {</span><span class="l d4">        <span class="kw">while let</span> <span class="ty">Some</span>(req) = bucket.<span class="fnc">peek</span>() {</span><span class="l hl d4">            <span class="kw">if</span> !kv.<span class="fnc">can_reserve</span>(req.est_len) { <span class="kw">break</span>; }</span><span class="l d5">            <span class="kw">if</span> !batch.<span class="fnc">try_push</span>(req) { <span class="kw">return</span> batch; }</span><span class="l d5">            bucket.<span class="fnc">pop</span>();</span><span class="l d6">        }</span><span class="l d6">    }</span><span class="l d7">    batch.<span class="fnc">fill_decoding</span>(q.<span class="fnc">running</span>());</span><span class="l d7">    batch</span><span class="l d8">}</span></pre>
+  </div>
+  <div class="abs pt a-rise d4" style="top:296px"><span class="label">01 / 第 4 行</span><h3>按等待时长遍历分桶</h3><p class="body">等得越久越靠前，长请求不会被短请求无限插队。</p></div>
+  <div class="abs pt a-rise d6" style="top:512px"><span class="label">02 / 第 6 行</span><h3>先预留 KV，再进批次</h3><p class="body">显存不够就跳过，整批 OOM 重算降到零。</p></div>
+  <div class="abs pt a-rise d8" style="top:728px"><span class="label">03 / 第 11 行</span><h3>空槽位下一步就补满</h3><p class="body">请求一结束，正在解码的请求立即填进空位。</p></div>
+  <div class="ft label"><span>节选自 scheduler/batch.rs，完整实现 412 行，其中调度循环 13 行</span><span class="pg"><b>05</b> / 08</span></div>
+</section>
+
+
+<section class="slide s6">
+  <div class="grid" style="--gx:45%;--gy:60%"></div>
+  <div class="glow c" style="left:900px;top:540px;width:620px;height:460px;opacity:.45"></div>
+  <div class="glow v" style="left:1400px;top:200px;width:600px;height:700px;opacity:.45"></div>
+  <div class="hd label"><span><b>示例推理平台 3.0</b>　/　02 调度层重写</span><span>SM-ARCH-0312</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs h1 s-title"><span class="lm"><span>第 7 周起，P99 延迟稳定在 200 毫秒以下</span></span></h2>
+  <div class="abs lgd label a-fade d2">
+    <span><i style="background:var(--cyan);box-shadow:0 0 8px var(--cyan)"></i>P99</span>
+    <span><i style="background:var(--violet)"></i>P50</span>
+    <span><i style="background:repeating-linear-gradient(90deg,#7D8590 0 6px,transparent 6px 10px)"></i>SLO 200 ms</span>
+  </div>
+  <svg class="abs chart" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <defs>
+      <linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3BF0E4" stop-opacity=".22"/><stop offset="1" stop-color="#3BF0E4" stop-opacity="0"/></linearGradient>
+      <linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset=".5" stop-color="#3BF0E4"/><stop offset="1" stop-color="#3BF0E4"/></linearGradient>
+    </defs>
+    <g stroke="rgba(255,255,255,.06)">
+      <line x1="176" y1="380" x2="1316" y2="380"/><line x1="176" y1="500" x2="1316" y2="500"/><line x1="176" y1="740" x2="1316" y2="740"/>
+    </g>
+    <line x1="176" y1="860" x2="1316" y2="860" stroke="rgba(255,255,255,.2)"/>
+    <g class="ax" text-anchor="end"><text x="152" y="866">0</text><text x="152" y="746">100</text><text x="152" y="626">200</text><text x="152" y="506">300</text><text x="152" y="386">400</text></g>
+    <g class="ax" text-anchor="middle">
+      <text x="176" y="896">W1</text><text x="279.6" y="896">W2</text><text x="383.3" y="896">W3</text><text x="486.9" y="896">W4</text><text x="590.5" y="896">W5</text><text x="694.2" y="896">W6</text>
+      <text x="797.8" y="896">W7</text><text x="901.5" y="896">W8</text><text x="1005.1" y="896">W9</text><text x="1108.7" y="896">W10</text><text x="1212.4" y="896">W11</text><text x="1316" y="896">W12</text>
+    </g>
+    <g stroke="rgba(255,255,255,.18)" stroke-dasharray="2 6"><line x1="383.3" y1="336" x2="383.3" y2="860"/><line x1="797.8" y1="336" x2="797.8" y2="860"/><line x1="1108.7" y1="336" x2="1108.7" y2="860"/></g>
+    <g class="ev"><text x="395" y="352">W3 长度预估器上线</text><text x="810" y="352">W7 分桶调度全量</text><text x="1121" y="352">W10 分层缓存</text></g>
+    <line x1="176" y1="620" x2="1316" y2="620" stroke="#7D8590" stroke-width="1.5" stroke-dasharray="6 6"/>
+    <path d="M176 365.6 L279.6 382.4 L383.3 414.8 L486.9 452 L590.5 504.8 L694.2 558.8 L797.8 624.8 L901.5 653.6 L1005.1 678.8 L1108.7 695.6 L1212.4 711.2 L1316 718.4 L1316 860 L176 860Z" fill="url(#ar)" class="a-fade d6"/>
+    <polyline class="draw d3" pathLength="1000" style="stroke-dasharray:1000" fill="none" stroke="#8B5CF6" stroke-width="2.5" stroke-linejoin="round" points="176,694.4 279.6,702.8 383.3,716 486.9,730.4 590.5,747.2 694.2,761.6 797.8,780.8 901.5,790.4 1005.1,797.6 1108.7,803.6 1212.4,807.2 1316,810.8"/>
+    <polyline class="draw d2" pathLength="1000" style="stroke-dasharray:1000;filter:drop-shadow(0 0 8px rgba(59,240,228,.7))" fill="none" stroke="url(#ln)" stroke-width="3.5" stroke-linejoin="round" points="176,365.6 279.6,382.4 383.3,414.8 486.9,452 590.5,504.8 694.2,558.8 797.8,624.8 901.5,653.6 1005.1,678.8 1108.7,695.6 1212.4,711.2 1316,718.4"/>
+    <circle cx="797.8" cy="624.8" r="6" fill="#07080B" stroke="#3BF0E4" stroke-width="2"/>
+    <circle cx="1316" cy="718.4" r="14" fill="rgba(59,240,228,.18)"/><circle cx="1316" cy="718.4" r="6" fill="#3BF0E4" style="filter:drop-shadow(0 0 8px #3BF0E4)"/>
+    <circle cx="176" cy="365.6" r="5" fill="#E6EDF3"/>
+  </svg>
+  <div class="abs endv a-fade d8">118 ms</div>
+  <div class="abs label a-fade d8" style="left:196px;top:318px;color:var(--fg)">412 ms</div>
+
+  <div class="glass kc hot a-rise d4" style="top:296px"><div class="n cy">−71%</div><div class="d"><span class="body">P99 首字延迟</span><span class="label">412 → 118 ms</span></div></div>
+  <div class="glass kc a-rise d5" style="top:496px"><div class="n">−70%</div><div class="d"><span class="body">P50 首字延迟</span><span class="label">138 → 41 ms</span></div></div>
+  <div class="glass kc a-rise d6" style="top:696px"><div class="n"><span class="count" style="--n:6"></span> 周</div><div class="d"><span class="body">连续零 SLO 违约</span><span class="label">W7 – W12</span></div></div>
+  <div class="ft label"><span>来源：线上 TTFT 周均值 · 2026 W27–W38 · 单位 ms</span><span class="pg"><b>06</b> / 08</span></div>
+</section>
+
+
+<section class="slide s7">
+  <div class="grid" style="--gx:75%;--gy:50%"></div>
+  <div class="glow c" style="left:1200px;top:280px;width:700px;height:600px;opacity:.5"></div>
+  <div class="glow v" style="left:900px;top:600px;width:600px;height:500px;opacity:.4"></div>
+  <div class="hd label"><span><b>示例推理平台 3.0</b>　/　02 调度层重写</span><span>SM-ARCH-0312</span></div>
+  <div class="hd-rule"></div>
+  <h2 class="abs h1 s-title"><span class="lm"><span>同一份生产流量回放，单卡吞吐提升到 3.4 倍</span></span></h2>
+  <div class="glass term old a-rise d1" style="left:96px">
+    <div class="bar"><i></i><i></i><i></i><span class="label fn">v2.4 · 先到先得</span><span class="label rt">bench-sh02-0412</span></div>
+<pre><span class="c d2">$ example bench --replay demo-1203 --build v2.4</span><span class="d3">回放 100 万请求 · 6 小时窗口 · 192 卡</span><span class="d4">qps            <b class="v" style="font-weight:400">412</b></span><span class="d4">ttft p50       <b class="v" style="font-weight:400">138 ms</b></span><span class="d5">ttft p99       <b class="v" style="font-weight:400">412 ms</b></span><span class="d5">tok/s/gpu      <b class="v" style="font-weight:400">860</b></span><span class="d6">oom_retry/day  <b class="v" style="font-weight:400">37</b></span><span class="bad d7">✗ SLO 200 ms   违约 18.4%</span></pre>
+  </div>
+  <div class="glass term new hot a-rise d3" style="left:972px">
+    <div class="bar"><i></i><i></i><i></i><span class="label fn">v3.0 · 分桶调度</span><span class="label rt">bench-sh02-1203</span></div>
+<pre><span class="c d4">$ example bench --replay demo-1203 --build v3.0</span><span class="d5">回放 100 万请求 · 6 小时窗口 · 192 卡</span><span class="d6">qps            <b class="v" style="font-weight:400">1409</b></span><span class="d6">ttft p50       <b class="v" style="font-weight:400">41 ms</b></span><span class="d7">ttft p99       <b class="v" style="font-weight:400">118 ms</b></span><span class="d7">tok/s/gpu      <b class="v" style="font-weight:400">2940</b></span><span class="d8">oom_retry/day  <b class="v" style="font-weight:400">0</b></span><span class="ok d9">✓ SLO 200 ms   违约 0.0%</span></pre>
+  </div>
+  <div class="abs cmp">
+    <div class="row" style="top:0"><span class="label">v2.4 · 860</span><i class="a-growx d8" style="width:381px;background:rgba(255,255,255,.2)"></i></div>
+    <div class="row" style="top:48px"><span class="label cy">v3.0 · 2940</span><i class="a-growx d9" style="width:1302px;background:var(--grad);box-shadow:0 0 20px rgba(59,240,228,.45)"></i></div>
+  </div>
+  <div class="abs x gtxt a-fade d10">× 3.4</div>
+  <div class="ft label"><span>回放集 demo-1203：2026-12-03 全天示例请求抽样 · 单位 tok/s/gpu</span><span class="pg"><b>07</b> / 08</span></div>
+</section>
+
+
+<section class="slide s8">
+  <div class="grid" style="--gx:50%;--gy:75%"></div>
+  <div class="glow v" style="left:300px;top:500px;width:1000px;height:700px;opacity:.55"></div>
+  <div class="glow c" style="left:1100px;top:480px;width:800px;height:600px;opacity:.45"></div>
+  <div class="abs label lab a-fade d1">下一步 / 2027 路线</div>
+  <h2 class="abs h"><span class="lm"><span class="d2">下一步：把冷启动</span></span><span class="lm"><span class="d3">从 47 秒压到 <span class="gtxt">5 秒</span>以内</span></span></h2>
+  <svg class="abs" style="left:0;top:600px" width="1920" height="80" viewBox="0 0 1920 80" data-bleed>
+    <defs><linearGradient id="g8" x1="0" x2="1"><stop offset="0" stop-color="#3BF0E4"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+    <path class="base" d="M96 40 H1824"/>
+    <path class="flow" pathLength="1000" d="M96 40 H1824" stroke="url(#g8)" style="stroke-dasharray:240 760;animation-duration:4000ms"/>
+    <circle class="nd" cx="104" cy="40" r="8"/><circle class="nd" cx="542" cy="40" r="8"/><circle class="nd" cx="980" cy="40" r="8"/><circle class="nd" cx="1418" cy="40" r="8"/>
+  </svg>
+  <div class="glass q a-rise d4" style="left:96px"><span class="label cy">2027 Q1</span><h3>权重分片预热</h3><span class="label m">冷启动 47 s → 18 s</span></div>
+  <div class="glass q a-rise d5" style="left:534px"><span class="label cy">2027 Q2</span><h3>显存快照恢复</h3><span class="label m">冷启动 18 s → 7 s</span></div>
+  <div class="glass q a-rise d6" style="left:972px"><span class="label cy">2027 Q3</span><h3>按层流式加载</h3><span class="label m">冷启动 7 s → 4.6 s</span></div>
+  <div class="glass q a-rise d7" style="left:1410px"><span class="label cy">2027 Q4</span><h3>跨池弹性借调</h3><span class="label m">峰值扩容 90 s → 20 s</span></div>
+  <div class="abs label contact a-fade d8"><span><b>推理平台组</b>　hello@example.com · 示例联系</span><span>SM-ARCH-0312 · <b>08</b> / 08</span></div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

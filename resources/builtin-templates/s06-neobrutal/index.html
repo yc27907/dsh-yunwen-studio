@@ -1,0 +1,494 @@
+<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>新粗野主义 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --cream: #FFF4E0; --lemon: #FFE14D; --pink: #FF8FB1; --grass: #7BD389; --cobalt: #3D5AFE; --ink: #111;
+  --bw: 4px; --sh: 8px 8px 0 #111; --tilt: -3deg;
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-lat: "Century Gothic", "Trebuchet MS", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-tag: "Trebuchet MS", "Segoe UI", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --ease-pop: cubic-bezier(.34,1.56,.64,1);
+}
+.slide { background: var(--cream); color: var(--ink); font-family: var(--f-cn); }
+.abs { position: absolute; }
+.box { border: var(--bw) solid var(--ink); box-shadow: var(--sh); }
+.lat { font-family: var(--f-lat); font-weight: 700; }
+.dots { background-image: radial-gradient(#111 2.4px, transparent 2.8px); background-size: 24px 24px; }
+svg { overflow: visible; }
+
+
+.logo { left: 96px; top: 64px; height: 48px; padding: 0 18px 0 12px; display: flex; align-items: center; gap: 10px;
+  background: var(--cream); border: var(--bw) solid var(--ink); box-shadow: 4px 4px 0 #111; border-radius: 24px;
+  font: 700 20px/1 var(--f-tag); letter-spacing: .06em; color: var(--ink); }
+.logo i { width: 22px; height: 22px; border-radius: 50%; background: var(--pink); border: 3px solid var(--ink); }
+.hd-r { right: 96px; top: 64px; height: 48px; display: flex; align-items: center; font: 500 20px/1 var(--f-cn); }
+.pg { right: 96px; bottom: 72px; padding: 8px 14px; background: var(--cream); border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 #111; font: 700 20px/1 var(--f-lat); color: var(--ink); }
+.src { left: 96px; bottom: 80px; font: 500 18px/1.3 var(--f-cn); }
+.on-dark .hd-r, .on-dark .src { color: var(--cream); }
+
+
+.d1 { --d: 100ms; } .d2 { --d: 200ms; } .d3 { --d: 300ms; } .d4 { --d: 400ms; }
+.d5 { --d: 500ms; } .d6 { --d: 600ms; } .d7 { --d: 700ms; } .d8 { --d: 800ms; }
+.slide.is-active .pop { animation: pop 600ms var(--ease-pop) var(--d, 0ms) both; }
+@keyframes pop { from { scale: .8; opacity: 0; } }
+.slide.is-active .rise { animation: rise 560ms var(--ease-pop) var(--d, 0ms) both; }
+@keyframes rise { from { translate: 0 48px; opacity: 0; } }
+.grow { transform-origin: left center; }
+.slide.is-active .grow { animation: grow 720ms var(--ease-pop) var(--d, 0ms) both; }
+@keyframes grow { from { scale: 0 1; } }
+.slide.is-active .wig { animation: pop 600ms var(--ease-pop) var(--d, 0ms) both,
+  wig 2.6s ease-in-out calc(var(--d, 0ms) + 900ms) infinite; }
+@keyframes wig { 0%, 100% { rotate: var(--r, 0deg); } 50% { rotate: calc(var(--r, 0deg) + 5deg); } }
+.slide.is-active .spin { animation: spin 24s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.arrow path { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 0; }
+.slide.is-active .arrow path { animation: draw 700ms ease-out var(--d, 0ms) both; }
+.slide.is-active .arrow path + path { animation-delay: calc(var(--d, 0ms) + 600ms); animation-duration: 240ms; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+
+
+.star { display: grid; place-items: center; text-align: center; }
+.star > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.star > span { position: relative; }
+.pill { border: var(--bw) solid var(--ink); box-shadow: var(--sh); border-radius: 999px; }
+
+
+.s1 { background: var(--lemon); }
+.s1 .dots { left: 1056px; top: 0; width: 864px; height: 1080px; opacity: .14; }
+.s1 .disc { left: 1150px; top: 210px; width: 600px; height: 600px; border-radius: 50%; background: var(--cream); }
+.s1 .kick { left: 96px; top: 184px; padding: 10px 22px; background: var(--pink); font: 700 24px/1 var(--f-tag); letter-spacing: .08em; rotate: -3deg; }
+.s1 h1 { left: 92px; top: 262px; font: 900 168px/1.04 var(--f-cn); letter-spacing: -.02em; }
+.s1 h1 .hl { display: inline-block; background: var(--cream); border: var(--bw) solid var(--ink); box-shadow: var(--sh);
+  padding: 0 .06em; margin-right: .04em; rotate: -3deg; line-height: 1.1; }
+.s1 .sub { left: 96px; top: 680px; width: 820px; padding: 28px 36px; background: var(--cream); rotate: -3deg; font: 500 32px/1.45 var(--f-cn); }
+.s1 .meta { left: 96px; top: 936px; font: 500 24px/1 var(--f-cn); }
+.s1 .new { left: 1660px; top: 150px; width: 150px; height: 150px; border-radius: 50%; background: var(--pink); --r: 12deg; rotate: 12deg;
+  display: grid; place-items: center; font: 700 32px/1 var(--f-tag); }
+.s1 .zero { left: 1010px; top: 640px; width: 250px; height: 250px; font: 900 32px/1.15 var(--f-cn); --r: -10deg; rotate: -10deg; }
+
+
+.s2 h2 { left: 92px; top: 152px; font: 900 96px/1.1 var(--f-cn); letter-spacing: -.02em; }
+.s2 .card { top: 384px; width: 414px; height: 496px; }
+.s2 .card .no { position: absolute; left: 32px; top: 28px; font: 700 120px/1 var(--f-lat); letter-spacing: -.04em; }
+.s2 .card .ct { position: absolute; left: 32px; right: 32px; bottom: 36px; }
+.s2 .card h3 { font: 900 48px/1.15 var(--f-cn); margin-bottom: 16px; }
+.s2 .card p { font: 500 24px/1.5 var(--f-cn); }
+.s2 .card .tag { position: absolute; right: 28px; top: -26px; padding: 8px 16px; background: var(--cream); font: 700 24px/1 var(--f-tag); rotate: 6deg; }
+.s2 .note { left: 840px; top: 196px; font: 900 24px/1 var(--f-cn); rotate: -4deg; }
+
+
+.s3 { background: var(--cobalt); color: var(--cream); }
+.s3 h2 { left: 96px; top: 152px; font: 900 64px/1.2 var(--f-cn); }
+.s3 .big { left: 84px; top: 268px; font: 700 380px/0.92 var(--f-lat); letter-spacing: -.035em; color: var(--lemon);
+  -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; text-shadow: 14px 14px 0 #111; }
+.s3 .unit { left: 1010px; top: 468px; font: 900 120px/1 var(--f-cn); text-shadow: 8px 8px 0 #111; }
+.s3 .stat { top: 712px; width: 560px; height: 208px; padding: 28px 36px; color: var(--ink); }
+.s3 .stat b { display: block; font: 700 64px/1 var(--f-lat); letter-spacing: -.02em; margin-bottom: 20px; }
+.s3 .stat span { font: 500 24px/1.4 var(--f-cn); }
+.s3 .x3 { left: 1500px; top: 176px; width: 300px; height: 300px; color: var(--ink); font: 700 64px/1 var(--f-lat); --r: 8deg; rotate: 8deg; }
+
+
+.s4 h2 { left: 92px; top: 152px; font: 900 72px/1.2 var(--f-cn); letter-spacing: -.01em; }
+.s4 .row { left: 96px; height: 88px; width: 1728px; display: flex; align-items: center; }
+.s4 .row .nm { width: 244px; text-align: right; font: 900 32px/1 var(--f-cn); }
+.s4 .row .bar { position: absolute; left: 292px; height: 88px; background: var(--cream); border: var(--bw) solid var(--ink); box-shadow: var(--sh);
+  display: flex; align-items: center; padding-left: 24px; font: 500 24px/1 var(--f-cn); white-space: nowrap; }
+.s4 .row .v { position: absolute; font: 700 40px/1 var(--f-lat); white-space: nowrap; }
+.s4 .row .v small { font: 500 24px/1 var(--f-cn); margin-left: 8px; }
+.s4 .half { left: 1520px; top: 584px; width: 260px; height: 260px; border-radius: 50%; background: var(--lemon); --r: -8deg; rotate: -8deg;
+  display: grid; place-content: center; text-align: center; }
+.s4 .half b { font: 700 72px/1 var(--f-lat); letter-spacing: -.03em; }
+.s4 .half span { font: 500 24px/1.3 var(--f-cn); margin-top: 6px; }
+
+
+.s5 { background: var(--grass); }
+.s5 h2 { left: 92px; top: 152px; font: 900 72px/1.2 var(--f-cn); letter-spacing: -.01em; }
+.s5 .card { top: 300px; width: 560px; height: 616px; background: var(--cream); }
+.s5 .art { position: absolute; left: 0; top: 0; right: 0; height: 320px; border-bottom: var(--bw) solid var(--ink); overflow: hidden; }
+.s5 .art .dt { position: absolute; inset: 0; opacity: .18; }
+.s5 .art svg.can { position: absolute; left: 50%; top: 22px; width: 156px; height: 286px; margin-left: -78px; }
+.s5 .art .no { position: absolute; left: 24px; top: 24px; padding: 8px 14px; background: var(--cream); border: var(--bw) solid var(--ink); font: 700 24px/1 var(--f-tag); }
+.s5 .tx { position: absolute; left: 36px; right: 36px; top: 352px; }
+.s5 h3 { font: 900 48px/1.1 var(--f-cn); margin-bottom: 16px; }
+.s5 p { font: 500 24px/1.5 var(--f-cn); }
+.s5 .spec { position: absolute; left: 36px; right: 36px; bottom: 28px; display: flex; justify-content: space-between; align-items: baseline;
+  border-top: var(--bw) solid var(--ink); padding-top: 18px; font: 700 24px/1 var(--f-tag); }
+.s5 .ltd { left: 1640px; top: 262px; padding: 10px 18px; background: var(--lemon); font: 900 24px/1 var(--f-cn); --r: 8deg; rotate: 8deg; z-index: 3; }
+
+
+.s6 { background: var(--pink); }
+.s6 h2 { left: 92px; top: 152px; font: 900 72px/1.2 var(--f-cn); letter-spacing: -.01em; }
+.s6 .step { width: 300px; height: 260px; padding: 28px 28px; }
+.s6 .step b { display: block; font: 700 48px/1 var(--f-lat); letter-spacing: -.02em; margin-bottom: 24px; }
+.s6 .step h3 { font: 900 40px/1.1 var(--f-cn); margin-bottom: 12px; }
+.s6 .step p { font: 500 24px/1.4 var(--f-cn); }
+.s6 .fast { left: 1520px; top: 680px; width: 280px; height: 280px; font: 900 40px/1.1 var(--f-cn); --r: -6deg; rotate: -6deg; }
+.s6 .fast small { display: block; font: 500 24px/1.3 var(--f-cn); margin-top: 8px; }
+.s6 .ruler { left: 96px; top: 940px; width: 1360px; height: 24px; display: flex; }
+.s6 .ruler i { height: 24px; border: var(--bw) solid var(--ink); margin-right: -4px; }
+
+
+.s7 { background: var(--lemon); }
+.s7 .bubble { left: 96px; top: 196px; width: 1168px; height: 560px; background: var(--cream); rotate: -2deg; }
+.s7 .qm { position: absolute; left: 52px; top: 24px; font: 700 200px/1 var(--f-lat); color: var(--cobalt); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.s7 blockquote { position: absolute; left: 64px; top: 196px; width: 1040px; font: 900 76px/1.3 var(--f-cn); letter-spacing: -.01em; }
+.s7 blockquote em { font-style: normal; background: var(--pink); padding: 0 .08em; box-shadow: inset 0 -.0em 0 var(--pink); }
+.s7 .face { left: 1400px; top: 214px; width: 380px; height: 380px; border-radius: 50%; overflow: hidden; background: var(--grass); }
+.s7 .face svg { width: 100%; height: 100%; display: block; }
+.s7 .name { left: 1388px; top: 656px; padding: 24px 32px; background: var(--pink); rotate: 3deg; }
+.s7 .name b { display: block; font: 900 40px/1.1 var(--f-cn); margin-bottom: 10px; }
+.s7 .name span { font: 500 24px/1.3 var(--f-cn); }
+.s7 .from { left: 96px; top: 856px; font: 500 24px/1.4 var(--f-cn); }
+
+
+.s8 { background: var(--cobalt); color: var(--cream); }
+.s8 h2 { left: 92px; top: 176px; font: 900 200px/1.06 var(--f-cn); letter-spacing: -.03em; }
+.s8 h2 .hl { display: inline-block; background: var(--lemon); color: var(--ink); border: var(--bw) solid var(--ink); box-shadow: var(--sh);
+  padding: 0 .06em; rotate: -3deg; line-height: 1.08; margin-top: 16px; }
+.s8 .cta { top: 744px; width: 560px; height: 184px; padding: 28px 36px; color: var(--ink); }
+.s8 .cta b { display: block; font: 900 40px/1.1 var(--f-cn); margin-bottom: 14px; }
+.s8 .cta b .lat { font-size: 40px; }
+.s8 .cta span { font: 500 24px/1.4 var(--f-cn); }
+.s8 .cheers { left: 1020px; top: 470px; width: 220px; height: 220px; color: var(--ink); font: 900 40px/1 var(--f-cn); --r: -12deg; rotate: -12deg; }
+</style>
+<meta name="description" content="新粗野主义：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="can" viewBox="0 0 240 440">
+      <rect x="20" y="30" width="210" height="400" rx="30" fill="#111"/>
+      <rect x="12" y="22" width="210" height="400" rx="30" fill="var(--can)" stroke="#111" stroke-width="4"/>
+      <path d="M12 150 H222 V300 H12Z" fill="var(--band)" stroke="#111" stroke-width="4"/>
+      <path d="M14 178 q25 -16 50 0 t50 0 t50 0 t56 0" fill="none" stroke="#111" stroke-width="4"/>
+      <text x="117" y="262" text-anchor="middle" font-family="Avant, MiSans" font-weight="700" font-size="62" fill="var(--bt)" letter-spacing="-2">BOM</text>
+      <text x="117" y="288" text-anchor="middle" font-family="Eras, MiSans" font-weight="700" font-size="16" fill="var(--bt)" letter-spacing="2">0 SUGAR · 330ML</text>
+      <rect x="36" y="8" width="162" height="26" rx="10" fill="#FFF4E0" stroke="#111" stroke-width="4"/>
+      <rect x="34" y="48" width="16" height="88" rx="8" fill="#fff" opacity=".55"/>
+      <rect x="34" y="318" width="16" height="80" rx="8" fill="#fff" opacity=".55"/>
+      <circle cx="172" cy="92" r="15" fill="#FFF4E0" stroke="#111" stroke-width="4"/>
+      <circle cx="194" cy="126" r="7" fill="#FFF4E0" stroke="#111" stroke-width="4"/>
+      <circle cx="166" cy="356" r="10" fill="#FFF4E0" stroke="#111" stroke-width="4"/>
+    </symbol>
+    <symbol id="burst" viewBox="-4 -4 216 216">
+      <polygon transform="translate(8 8)" fill="#111" points="100,2 114.2,19.2 133.5,7.9 141,29 163,24.9 162.8,47.3 184.9,51 177.1,72 196.5,83 182,100 196.5,117 177.1,128 184.9,149 162.8,152.7 163,175.1 141,171 133.5,192.1 114.2,180.8 100,198 85.8,180.8 66.5,192.1 59,171 37,175.1 37.2,152.7 15.1,149 22.9,128 3.5,117 18,100 3.5,83 22.9,72 15.1,51 37.2,47.3 37,24.9 59,29 66.5,7.9 85.8,19.2"/>
+      <polygon fill="var(--st)" stroke="#111" stroke-width="4" stroke-linejoin="round" points="100,2 114.2,19.2 133.5,7.9 141,29 163,24.9 162.8,47.3 184.9,51 177.1,72 196.5,83 182,100 196.5,117 177.1,128 184.9,149 162.8,152.7 163,175.1 141,171 133.5,192.1 114.2,180.8 100,198 85.8,180.8 66.5,192.1 59,171 37,175.1 37.2,152.7 15.1,149 22.9,128 3.5,117 18,100 3.5,83 22.9,72 15.1,51 37.2,47.3 37,24.9 59,29 66.5,7.9 85.8,19.2"/>
+    </symbol>
+  </defs>
+</svg>
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="abs dots" data-bleed></div>
+  <div class="abs disc box pop d1"></div>
+  <svg class="abs pop d3" style="left:1470px;top:236px;width:300px;height:550px;rotate:12deg;--can:var(--pink);--band:var(--cream);--bt:#111"><use href="#can"/></svg>
+  <svg class="abs pop d2" style="left:1176px;top:168px;width:380px;height:697px;rotate:-8deg;--can:var(--cobalt);--band:var(--lemon);--bt:#111"><use href="#can"/></svg>
+  <div class="abs logo"><i></i>EXAMPLE SODA</div>
+  <div class="abs hd-r">2027 新品发布会 · 上海</div>
+  <div class="abs kick box pop d1">NEW FLAVORS · 2027</div>
+  <h1 class="abs rise d2">气泡要<br><span class="hl">大声</span>说话。</h1>
+  <div class="abs sub box pop d4">示例气泡水 2027 新品发布会<br>三款新口味，外加一份 1,280 万罐的成绩单</div>
+  <div class="abs meta rise d6">2026.12.18 · 示例城市艺术中心 · 渠道与媒体专场</div>
+  <div class="abs star zero wig d5" style="--st:var(--grass)"><svg class="spin"><use href="#burst"/></svg><span>0 糖<br>0 卡</span></div>
+  <div class="abs new box wig d6">NEW!</div>
+  <svg class="abs arrow d5" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" data-bleed>
+    <path pathLength="1" d="M944 556 C 1010 620, 1090 566, 1168 470"/>
+    <path pathLength="1" d="M1134 478 L1170 466 L1172 504"/>
+  </svg>
+</section>
+
+
+<section class="slide s2">
+  <div class="abs logo"><i></i>EXAMPLE SODA</div>
+  <div class="abs hd-r">2027 新品发布会 · 上海</div>
+  <h2 class="abs rise">今天只讲四件事</h2>
+  <div class="abs note rise d6">重头戏在这</div>
+  <svg class="abs arrow d6" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" data-bleed>
+    <path pathLength="1" d="M900 236 C 880 300, 790 300, 760 362"/>
+    <path pathLength="1" d="M742 334 L758 366 L790 350"/>
+  </svg>
+  <div class="abs card box pop d1" style="left:96px;background:var(--lemon);rotate:-3deg">
+    <span class="tag box">P.03</span><span class="no">01</span>
+    <div class="ct"><h3>去年的成绩单</h3><p>卖了多少罐，<br>又是在哪里卖掉的</p></div>
+  </div>
+  <div class="abs card box pop d2" style="left:534px;background:var(--pink);rotate:2deg">
+    <span class="tag box">P.05</span><span class="no">02</span>
+    <div class="ct"><h3>三款新口味</h3><p>杨梅乌龙、海盐菠萝、<br>蓝柑接骨木</p></div>
+  </div>
+  <div class="abs card box pop d3" style="left:972px;background:var(--grass);rotate:-2deg">
+    <span class="tag box">P.06</span><span class="no">03</span>
+    <div class="ct"><h3>47 天上架</h3><p>一罐新品如何从配方<br>走到便利店货架</p></div>
+  </div>
+  <div class="abs card box pop d4" style="left:1410px;background:var(--cobalt);color:var(--cream);rotate:3deg">
+    <span class="tag box" style="background:var(--lemon);color:var(--ink)">P.08</span><span class="no">04</span>
+    <div class="ct"><h3>3 月 1 日首发</h3><p>渠道政策与<br>合作方式</p></div>
+  </div>
+  <div class="abs src">全场约 25 分钟 · 问答环节在最后</div>
+  <div class="abs pg">02 / 08</div>
+</section>
+
+
+<section class="slide s3 on-dark">
+  <div class="abs logo"><i></i>EXAMPLE SODA</div>
+  <div class="abs hd-r">01 · 去年的成绩单</div>
+  <h2 class="abs rise">2026 年卖出 1,280 万罐，是上一年的 3 倍</h2>
+  <div class="abs big pop d1">1,280</div>
+  <div class="abs unit pop d3">万罐</div>
+  <div class="abs star x3 wig d4" style="--st:var(--pink)"><svg class="spin"><use href="#burst"/></svg><span>×3.1</span></div>
+  <div class="abs stat box pop d4" style="left:96px;background:var(--cream);rotate:-3deg"><b>+214%</b><span>同比增长，2025 年为 408 万罐</span></div>
+  <div class="abs stat box pop d5" style="left:680px;background:var(--lemon);rotate:2deg"><b>4.8 / 5</b><span>示例线上商店 12.6 万条评价的均分</span></div>
+  <div class="abs stat box pop d6" style="left:1264px;background:var(--grass);rotate:-2deg"><b>31 城</b><span>进驻 4.2 万家便利店与 600 所高校</span></div>
+  <div class="abs src">数据：示例气泡水 2026 年出库数据，截至 12 月 15 日</div>
+  <div class="abs pg">03 / 08</div>
+</section>
+
+
+<section class="slide s4">
+  <div class="abs logo"><i></i>EXAMPLE SODA</div>
+  <div class="abs hd-r">01 · 去年的成绩单</div>
+  <h2 class="abs rise">便利店一个渠道，就卖掉了一半</h2>
+  <div class="abs row" style="top:336px"><span class="nm">便利店</span>
+    <span class="bar grow d1" style="width:1100px;background:var(--pink)">示例渠道甲 · 乙 · 丙 · 丁</span>
+    <span class="v rise d3" style="left:1420px">640<small>万罐</small></span></div>
+  <div class="abs row" style="top:456px"><span class="nm">线上</span>
+    <span class="bar grow d2" style="width:528px">天猫 · 抖音 · 小程序</span>
+    <span class="v rise d4" style="left:848px">307<small>万罐</small></span></div>
+  <div class="abs row" style="top:576px"><span class="nm">校园</span>
+    <span class="bar grow d3" style="width:308px;background:var(--grass)"></span>
+    <span class="v rise d5" style="left:628px">179<small>万罐</small></span></div>
+  <div class="abs row" style="top:696px"><span class="nm">餐饮</span>
+    <span class="bar grow d4" style="width:175px;background:var(--lemon)"></span>
+    <span class="v rise d6" style="left:495px">102<small>万罐</small></span></div>
+  <div class="abs row" style="top:816px"><span class="nm">其他</span>
+    <span class="bar grow d5" style="width:89px;background:var(--cobalt)"></span>
+    <span class="v rise d7" style="left:409px">52<small>万罐</small></span></div>
+  <div class="abs half box wig d6"><b>50%</b><span>的销量来自<br>便利店冷柜</span></div>
+  <svg class="abs arrow d7" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" data-bleed>
+    <path pathLength="1" d="M1560 600 C 1500 540, 1640 500, 1600 444"/>
+    <path pathLength="1" d="M1582 472 L1600 440 L1628 464"/>
+  </svg>
+  <div class="abs src">单位：万罐 · 2026 年全渠道合计 1,280 万罐</div>
+  <div class="abs pg">04 / 08</div>
+</section>
+
+
+<section class="slide s5">
+  <div class="abs logo"><i></i>EXAMPLE SODA</div>
+  <div class="abs hd-r">02 · 三款新口味</div>
+  <h2 class="abs rise">三款新口味，3 月 1 日同时上架</h2>
+  <div class="abs card box pop d1" style="left:96px;rotate:-3deg">
+    <div class="art" style="background:var(--pink)"><div class="dt dots"></div><span class="no">NO.01</span>
+      <svg class="can" style="--can:var(--pink);--band:var(--cream);--bt:#111"><use href="#can"/></svg></div>
+    <div class="tx"><h3>杨梅乌龙</h3><p>宁波荸荠种杨梅配浅焙乌龙，<br>酸得干净，回甘很长。</p></div>
+    <div class="spec"><span>330ML · 0 SUGAR</span><span>¥6.5</span></div>
+  </div>
+  <div class="abs card box pop d2" style="left:680px;rotate:2deg">
+    <div class="art" style="background:var(--lemon)"><div class="dt dots"></div><span class="no">NO.02</span>
+      <svg class="can" style="--can:var(--lemon);--band:var(--grass);--bt:#111"><use href="#can"/></svg></div>
+    <div class="tx"><h3>海盐菠萝</h3><p>徐闻菠萝汁含量 8%，一撮海盐<br>把甜压下去，冰到 4℃ 最好喝。</p></div>
+    <div class="spec"><span>330ML · 0 SUGAR</span><span>¥6.5</span></div>
+  </div>
+  <div class="abs card box pop d3" style="left:1264px;rotate:-2deg">
+    <div class="art" style="background:var(--cobalt)"><div class="dt dots"></div><span class="no">NO.03</span>
+      <svg class="can" style="--can:var(--cobalt);--band:var(--pink);--bt:#111"><use href="#can"/></svg></div>
+    <div class="tx"><h3>蓝柑接骨木</h3><p>库拉索蓝柑皮配接骨木花，<br>兑一份威士忌就是 Highball。</p></div>
+    <div class="spec"><span>330ML · 0 SUGAR</span><span>¥7.5</span></div>
+  </div>
+  <div class="abs ltd box wig d5">首发限定</div>
+  <div class="abs src" style="bottom:72px">建议零售价 · 便利店冷柜与示例线上商店同价</div>
+  <div class="abs pg">05 / 08</div>
+</section>
+
+
+<section class="slide s6">
+  <div class="abs logo"><i></i>EXAMPLE SODA</div>
+  <div class="abs hd-r">03 · 47 天上架</div>
+  <h2 class="abs rise">从配方到货架，只用了 47 天</h2>
+  <svg class="abs arrow d4" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" data-bleed>
+    <path pathLength="1" d="M260 620 C 260 720, 330 744, 440 736"/>
+    <path pathLength="1" d="M412 714 L442 736 L414 760"/>
+  </svg>
+  <svg class="abs arrow d5" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" data-bleed>
+    <path pathLength="1" d="M640 584 C 640 480, 700 456, 800 464"/>
+    <path pathLength="1" d="M772 442 L802 464 L774 488"/>
+  </svg>
+  <svg class="abs arrow d6" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" data-bleed>
+    <path pathLength="1" d="M980 620 C 980 720, 1050 744, 1160 736"/>
+    <path pathLength="1" d="M1132 714 L1162 736 L1134 760"/>
+  </svg>
+  <svg class="abs arrow d7" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" data-bleed>
+    <path pathLength="1" d="M1360 584 C 1360 480, 1420 456, 1508 464"/>
+    <path pathLength="1" d="M1480 442 L1510 464 L1482 488"/>
+  </svg>
+  <div class="abs step box pop d1" style="left:96px;top:336px;background:var(--cream);rotate:-3deg"><b>D1–12</b><h3>配方打样</h3><p>打样 23 版，<br>盲测留下 3 版</p></div>
+  <div class="abs step box pop d2" style="left:456px;top:600px;background:var(--lemon);rotate:2deg"><b>D13–20</b><h3>小批试饮</h3><p>2,000 罐送进<br>12 家门店试卖</p></div>
+  <div class="abs step box pop d3" style="left:816px;top:336px;background:var(--grass);rotate:-2deg"><b>D21–30</b><h3>包材定稿</h3><p>罐身插画三选一，<br>粉丝投票决定</p></div>
+  <div class="abs step box pop d4" style="left:1176px;top:600px;background:var(--cobalt);color:var(--cream);rotate:3deg"><b>D31–40</b><h3>灌装生产</h3><p>佛山代工厂，<br>首批 60 万罐</p></div>
+  <div class="abs step box pop d5" style="left:1524px;top:336px;background:var(--cream);rotate:-3deg"><b>D41–47</b><h3>铺货上架</h3><p>7 天进入<br>1.8 万家门店</p></div>
+  <div class="abs star fast wig d8" style="--st:var(--lemon)"><svg class="spin"><use href="#burst"/></svg><span>快一倍<small>行业平均 96 天</small></span></div>
+  <div class="abs src">D = 立项后第 N 天 · 以 2026 年秋季限定「桂花冷萃」为例</div>
+  <div class="abs pg">06 / 08</div>
+</section>
+
+
+<section class="slide s7">
+  <div class="abs logo"><i></i>EXAMPLE SODA</div>
+  <div class="abs hd-r">02 · 三款新口味</div>
+  <svg class="abs pop d2" style="left:1200px;top:520px;width:220px;height:200px" viewBox="0 0 220 200" data-bleed>
+    <path d="M8 34 L212 98 L40 150Z" fill="#111" transform="translate(8 8)"/>
+    <path d="M8 34 L212 98 L40 150Z" fill="#FFF4E0" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+  </svg>
+  <div class="abs bubble box pop d1">
+    <span class="qm">“</span>
+    <blockquote>汽水不用假装健康，<br>开罐那一秒<em>让人想笑</em>，<br>就够了。</blockquote>
+  </div>
+  <div class="abs face box pop d3">
+    <svg viewBox="0 0 380 380">
+      <path d="M40 400 C 50 300, 120 268, 190 268 C 260 268, 330 300, 340 400Z" fill="#3D5AFE" stroke="#111" stroke-width="4"/>
+      <path d="M150 300 L190 340 L230 300" fill="none" stroke="#111" stroke-width="4"/>
+      <rect x="162" y="226" width="56" height="56" fill="#FFD9BE" stroke="#111" stroke-width="4"/>
+      <path d="M94 196 C 86 96, 140 64, 190 64 C 250 64, 296 100, 288 196 L 300 250 L 250 236 L 250 150 L 132 150 L 132 236 L 82 250Z" fill="#111"/>
+      <ellipse cx="190" cy="176" rx="74" ry="86" fill="#FFD9BE" stroke="#111" stroke-width="4"/>
+      <path d="M116 150 C 140 104, 230 96, 266 146 C 230 128, 170 126, 116 150Z" fill="#111"/>
+      <circle cx="160" cy="176" r="22" fill="none" stroke="#111" stroke-width="5"/>
+      <circle cx="222" cy="176" r="22" fill="none" stroke="#111" stroke-width="5"/>
+      <path d="M182 176 L200 176" stroke="#111" stroke-width="5"/>
+      <circle cx="160" cy="178" r="5" fill="#111"/><circle cx="222" cy="178" r="5" fill="#111"/>
+      <circle cx="140" cy="214" r="10" fill="#FF8FB1"/><circle cx="242" cy="214" r="10" fill="#FF8FB1"/>
+      <path d="M170 222 C 180 238, 202 238, 212 222Z" fill="#111"/>
+      <circle cx="318" cy="72" r="14" fill="#FFF4E0" stroke="#111" stroke-width="4"/>
+      <circle cx="340" cy="112" r="8" fill="#FFF4E0" stroke="#111" stroke-width="4"/>
+      <circle cx="58" cy="96" r="10" fill="#FFF4E0" stroke="#111" stroke-width="4"/>
+    </svg>
+  </div>
+  <div class="abs name box pop d5"><b>示例调饮师</b><span>联合创始人 · 首席调饮师</span></div>
+  <div class="abs from rise d6">摘自《示例访谈》2026 年 11 月专访 · 谈新品为什么还坚持 0 糖</div>
+  <div class="abs pg">07 / 08</div>
+</section>
+
+
+<section class="slide s8 on-dark">
+  <div class="abs logo"><i></i>EXAMPLE SODA</div>
+  <div class="abs hd-r">04 · 3 月 1 日首发</div>
+  <svg class="abs pop d3" style="left:1200px;top:206px;width:240px;height:440px;rotate:-12deg;--can:var(--pink);--band:var(--cream);--bt:#111"><use href="#can"/></svg>
+  <svg class="abs pop d5" style="left:1560px;top:214px;width:240px;height:440px;rotate:12deg;--can:var(--cobalt);--band:var(--pink);--bt:#111"><use href="#can"/></svg>
+  <svg class="abs pop d4" style="left:1380px;top:150px;width:240px;height:440px;--can:var(--lemon);--band:var(--grass);--bt:#111"><use href="#can"/></svg>
+  <h2 class="abs rise d1">一起<br><span class="hl">冒个泡！</span></h2>
+  <div class="abs star cheers wig d6" style="--st:var(--lemon)"><svg class="spin"><use href="#burst"/></svg><span>干杯</span></div>
+  <div class="abs cta box pop d5" style="left:96px;background:var(--lemon);rotate:-3deg"><b><span class="lat">3.1</span> 全国首发</b><span>4.2 万家便利店冷柜同步上架</span></div>
+  <div class="abs cta box pop d6" style="left:680px;background:var(--pink);rotate:2deg"><b>渠道合作</b><span>hello@example.com · 首单 90 天账期</span></div>
+  <div class="abs cta box pop d7" style="left:1264px;background:var(--cream);rotate:-2deg"><b>媒体素材</b><span>新品图、罐身插画与视频已打包<br>example.com</span></div>
+  <div class="abs pg">08 / 08</div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

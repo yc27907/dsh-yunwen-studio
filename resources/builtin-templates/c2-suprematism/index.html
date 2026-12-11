@@ -1,0 +1,302 @@
+﻿<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>至上主义 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --paper: #F4F1EA; --ink: #151413; --red: #D2261C;
+  --yellow: #E9B425; --blue: #22408C; --green: #2E6A48; --grey: #7D776B;
+  --f-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-num: "Bahnschrift", "Arial Narrow", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --ease-glide: cubic-bezier(.16, 1, .3, 1);
+  --ease-cut: cubic-bezier(.2, 0, 0, 1);
+  --dur-glide: 1100ms; --stagger: 90ms;
+  --drift: 8px; --dur-drift: 8s;
+}
+.slide { background: var(--paper); color: var(--ink); font-family: var(--f-cn); }
+.abs { position: absolute; }
+
+.slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .28; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .32  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+
+.a-30 { --ux: .866; --uy: -.5; }
+.a30  { --ux: .866; --uy: .5; }
+
+
+.field { position: absolute; inset: 0; }
+.sh { position: absolute; background: var(--c);
+  left: calc(var(--x) * 1px - var(--w) * .5px); top: calc(var(--y) * 1px - var(--h) * .5px);
+  width: calc(var(--w) * 1px); height: calc(var(--h) * 1px);
+  transform: rotate(calc(var(--r, 0) * 1deg)); }
+.ci { border-radius: 50%; }
+.cx { background: none; }
+.cx::before, .cx::after { content: ""; position: absolute; background: var(--c); }
+.cx::before { left: 0; right: 0; top: 40%; height: 20%; }
+.cx::after { top: 0; bottom: 0; left: 40%; width: 20%; }
+.z8 { --d: 160; } .z4 { --d: 320; } .z2 { --d: 560; } .z1 { --d: 800; }
+
+.slide.is-active .sh { animation: glide var(--dur-glide) var(--ease-glide) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + 80ms); }
+@keyframes glide {
+  from { translate: calc(var(--ux) * var(--d) * 1px) calc(var(--uy) * var(--d) * 1px); opacity: 0; }
+  35% { opacity: 1; }
+}
+.slide.is-active .field { animation: drift var(--dur-drift) ease-in-out 1.2s infinite; }
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(calc(var(--ux) * var(--drift)), calc(var(--uy) * var(--drift))); }
+}
+
+
+.kicker { font: 700 20px/1.2 var(--f-num); letter-spacing: .18em; text-transform: uppercase; }
+.note { font: 400 16px/1.4 var(--f-num); letter-spacing: .08em; text-transform: uppercase; color: var(--grey); font-variant-numeric: tabular-nums; }
+.t-xl { font: 900 128px/1.04 var(--f-cn); letter-spacing: -.03em; }
+.t-l  { font: 900 80px/1.1 var(--f-cn); letter-spacing: -.02em; }
+.sub  { font: 700 32px/1.4 var(--f-cn); }
+.sub-s { font: 700 28px/1.4 var(--f-cn); }
+.no   { font: 700 240px/.8 var(--f-num); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.red { color: var(--red); }
+
+.lm { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+.lm > span { display: block; }
+.slide.is-active .lm > span { animation: lineUp 480ms var(--ease-cut) both; }
+@keyframes lineUp { from { transform: translateY(105%); } }
+.slide.is-active .a-fade { animation: fadeUp 420ms var(--ease-cut) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } }
+.d4 { animation-delay: 560ms !important; } .d5 { animation-delay: 680ms !important; }
+.d6 { animation-delay: 800ms !important; } .d7 { animation-delay: 920ms !important; }
+.d8 { animation-delay: 1040ms !important; } .d9 { animation-delay: 1160ms !important; }
+
+
+.corner-tl { left: 96px; top: 136px; }
+.corner-bl { left: 96px; bottom: 72px; }
+.corner-br { left: 1264px; bottom: 72px; }
+.corner .kicker { display: block; margin-bottom: 24px; }
+.corner .sub, .corner .sub-s { margin-top: 24px; }
+.corner .note { display: block; margin-top: 32px; }
+.corner .no { display: block; margin-bottom: 32px; }
+</style>
+<meta name="description" content="至上主义：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<main class="deck">
+
+
+<section class="slide s1 a-30">
+  <div class="field">
+    <div class="sh z2" style="--x:640;--y:765;--w:280;--h:56;--r:-30;--c:var(--red);--i:3"></div>
+    <div class="sh z2" style="--x:656;--y:872;--w:420;--h:56;--r:-30;--c:var(--yellow);--i:2"></div>
+    <div class="sh z1" style="--x:816;--y:710;--w:480;--h:16;--r:60;--c:var(--ink);--i:4"></div>
+    <div class="sh z8" style="--x:1180;--y:500;--w:760;--h:424;--r:-30;--c:var(--ink);--i:0"></div>
+    <div class="sh z4" style="--x:1645;--y:185;--w:160;--h:160;--r:-30;--c:var(--blue);--i:1"></div>
+    <div class="sh z1" style="--x:1844;--y:209;--w:80;--h:80;--r:-30;--c:var(--ink);--i:5"></div>
+    <div class="sh z1" style="--x:1414;--y:65;--w:40;--h:40;--r:-30;--c:var(--red);--i:6"></div>
+    <div class="sh z1 ci" style="--x:371;--y:898;--w:48;--h:48;--c:var(--ink);--i:7"></div>
+  </div>
+  <div class="abs corner corner-tl">
+    <span class="kicker a-fade d4">Example City · 2035</span>
+    <h1 class="t-xl"><span class="lm"><span class="d5">多出一层</span></span><span class="lm"><span class="d6">天空</span></span></h1>
+    <p class="sub a-fade d7">示例区域低空交通远景纲要</p>
+    <span class="note a-fade d8">Vision Paper / Rev.A / 2026.12</span>
+  </div>
+</section>
+
+
+<section class="slide s2 a30">
+  <div class="field">
+    <div class="sh z8 ci" style="--x:1240;--y:440;--w:640;--h:640;--c:var(--red);--i:0"></div>
+    <div class="sh z1" style="--x:1140;--y:613;--w:960;--h:16;--r:30;--c:var(--ink);--i:3"></div>
+    <div class="sh z4" style="--x:755;--y:160;--w:320;--h:160;--r:30;--c:var(--ink);--i:1"></div>
+    <div class="sh z4" style="--x:1720;--y:648;--w:320;--h:48;--r:30;--c:var(--yellow);--i:2"></div>
+    <div class="sh z1" style="--x:510;--y:65;--w:80;--h:80;--r:30;--c:var(--yellow);--i:5"></div>
+    <div class="sh z1" style="--x:1048;--y:52;--w:40;--h:40;--r:30;--c:var(--ink);--i:4"></div>
+    <div class="sh z1 ci" style="--x:1851;--y:862;--w:48;--h:48;--c:var(--green);--i:6"></div>
+  </div>
+  <div class="abs corner corner-bl">
+    <span class="kicker a-fade d4">Vision 2035</span>
+    <h2 class="t-l"><span class="lm"><span class="d5">十五分钟，抵达</span></span><span class="lm"><span class="d6">任何一座<span class="red">邻城</span></span></span></h2>
+    <span class="note a-fade d8">41 Cities · 15 Min · 2035</span>
+  </div>
+</section>
+
+
+<section class="slide s3 a-30">
+  <div class="field">
+    <div class="sh z1" style="--x:570;--y:271;--w:720;--h:16;--r:-30;--c:var(--ink);--i:3"></div>
+    <div class="sh z8" style="--x:760;--y:600;--w:560;--h:560;--r:-30;--c:var(--ink);--i:0"></div>
+    <div class="sh z4" style="--x:1314;--y:280;--w:480;--h:120;--r:-30;--c:var(--red);--i:1"></div>
+    <div class="sh z2" style="--x:1611;--y:155;--w:320;--h:48;--r:-30;--c:var(--yellow);--i:2"></div>
+    <div class="sh z2 cx" style="--x:223;--y:910;--w:160;--h:160;--r:-30;--c:var(--blue);--i:4"></div>
+    <div class="sh z1 ci" style="--x:1518;--y:393;--w:64;--h:64;--c:var(--ink);--i:5"></div>
+    <div class="sh z1" style="--x:182;--y:518;--w:40;--h:40;--r:-30;--c:var(--blue);--i:6"></div>
+  </div>
+  <div class="abs corner corner-br">
+    <span class="no a-fade d4">01</span>
+    <span class="kicker a-fade d5">Chapter 01 · Routes</span>
+    <h2 class="t-l"><span class="lm"><span class="d6">航线先于道路</span></span></h2>
+    <p class="sub-s a-fade d8">先划天空，再建起降点</p>
+  </div>
+</section>
+
+
+<section class="slide s4 a30">
+  <div class="field">
+    <div class="sh z1" style="--x:1220;--y:172;--w:1400;--h:6;--r:30;--c:var(--ink);--i:4"></div>
+    <div class="sh z8" style="--x:1100;--y:380;--w:760;--h:400;--r:30;--c:var(--blue);--i:0"></div>
+    <div class="sh z4 ci" style="--x:1620;--y:680;--w:240;--h:240;--c:var(--red);--i:1"></div>
+    <div class="sh z4" style="--x:486;--y:164;--w:400;--h:64;--r:30;--c:var(--ink);--i:2"></div>
+    <div class="sh z2" style="--x:846;--y:580;--w:240;--h:32;--r:30;--c:var(--yellow);--i:3"></div>
+    <div class="sh z1" style="--x:1842;--y:855;--w:80;--h:80;--r:30;--c:var(--ink);--i:5"></div>
+    <div class="sh z1 ci" style="--x:1715;--y:435;--w:48;--h:48;--c:var(--ink);--i:6"></div>
+    <div class="sh z1" style="--x:225;--y:175;--w:40;--h:40;--r:30;--c:var(--yellow);--i:7"></div>
+  </div>
+  <div class="abs corner corner-bl">
+    <span class="no a-fade d4">02</span>
+    <span class="kicker a-fade d5">Chapter 02 · Vertiports</span>
+    <h2 class="t-l"><span class="lm"><span class="d6">起降点即社区</span></span></h2>
+    <p class="sub-s a-fade d8">屋顶、停车楼与公园边缘</p>
+  </div>
+</section>
+
+
+<section class="slide s5 a-30">
+  <div class="field">
+    <div class="sh z1" style="--x:1040;--y:979;--w:1200;--h:2;--r:-30;--c:var(--ink);--i:5"></div>
+    <div class="sh z1" style="--x:330;--y:950;--w:80;--h:80;--r:-30;--c:var(--yellow);--i:0"></div>
+    <div class="sh z2" style="--x:503;--y:850;--w:160;--h:160;--r:-30;--c:var(--blue);--i:1"></div>
+    <div class="sh z4" style="--x:746;--y:710;--w:320;--h:320;--r:-30;--c:var(--red);--i:2"></div>
+    <div class="sh z8" style="--x:1179;--y:460;--w:640;--h:640;--r:-30;--c:var(--ink);--i:3"></div>
+    <div class="sh z1 ci" style="--x:1542;--y:250;--w:40;--h:40;--c:var(--ink);--i:4"></div>
+  </div>
+  <div class="abs corner corner-tl">
+    <span class="kicker a-fade d4">Interlude · 2026 → 2035</span>
+    <h2 class="t-l"><span class="lm"><span class="d5">航线每三年翻两番</span></span></h2>
+    <span class="note a-fade d7">12 → 48 → 192 → 768 Routes</span>
+  </div>
+</section>
+
+
+<section class="slide s6 a30">
+  <div class="field">
+    <div class="sh z2" style="--x:640;--y:118;--w:320;--h:48;--r:30;--c:var(--red);--i:3"></div>
+    <div class="sh z1 cx" style="--x:919;--y:250;--w:96;--h:96;--r:30;--c:var(--ink);--i:2"></div>
+    <div class="sh z8" style="--x:1300;--y:470;--w:560;--h:560;--c:var(--ink);--i:0"></div>
+    <div class="sh z4 ci" style="--x:1765;--y:785;--w:160;--h:160;--c:var(--yellow);--i:1"></div>
+    <div class="sh z1" style="--x:1816;--y:537;--w:64;--h:64;--r:30;--c:var(--blue);--i:4"></div>
+    <div class="sh z1" style="--x:951;--y:754;--w:480;--h:16;--r:30;--c:var(--ink);--i:5"></div>
+    <div class="sh z1 ci" style="--x:421;--y:193;--w:40;--h:40;--c:var(--ink);--i:6"></div>
+  </div>
+  <div class="abs corner corner-bl">
+    <span class="kicker a-fade d4">End · Example Lab</span>
+    <h2 class="t-l"><span class="lm"><span class="d5">天空是新的</span></span><span class="lm"><span class="d6"><span class="red">公共空间</span></span></span></h2>
+    <span class="note a-fade d8">hello@example.com · 2026.12</span>
+  </div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

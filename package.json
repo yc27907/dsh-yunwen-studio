@@ -1,9 +1,9 @@
 {
   "name": "dsh-yunwen-studio",
-  "version": "0.4.3",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "修改文章、编辑演示稿，导出 HTML 和可编辑 PPTX。",
+  "description": "修改文章、复用18款演示模板，导出HTML和可编辑PPTX。随包提供中文去AI写作skill。",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -44,6 +44,7 @@
     }
   },
   "scripts": {
-    "test:host": "node lib/self-test.js"
+    "test:host": "node lib/self-test.js",
+    "test:templates": "node scripts/check-builtin-browser.mjs"
   }
 }

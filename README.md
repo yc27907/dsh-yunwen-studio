@@ -1,10 +1,20 @@
 # dsh-yunwen-studio
 
-dsh-yunwen-studio（云文工作室）是 Windows DSH Desktop 插件，用来修改文章、编辑演示稿，并导出 HTML 和可编辑 PPTX。它使用 DSH 当前会话的模型，无需另外配置模型或 API。
+dsh-yunwen-studio（云文工作室）1.0.0 是 Windows DSH Desktop 插件，用来修改文章、编辑演示稿，并导出 HTML 和可编辑 PPTX。它使用 DSH 当前会话的模型，无需另外配置模型或 API。
+
+## 展示
+
+界面使用示例数据。
+
+![云文工作室创作台](docs/assets/studio-workspace.png)
+
+![模板素材库](docs/assets/template-library.png)
+
+![模板在插件内的实际预览](docs/assets/template-preview.png)
 
 ## 安装
 
-1. 从 [Releases](https://github.com/bedasshentai/dsh-yunwen-studio/releases) 下载发布包并解压。
+1. 从 [最新版本](https://github.com/bedasshentai/dsh-yunwen-studio/releases/latest) 或 [1.0.0](https://github.com/bedasshentai/dsh-yunwen-studio/releases/tag/v1.0.0) 下载发布包并解压。
 2. 在 DSH 插件管理中添加包含 `package.json` 的 `dsh-yunwen-studio` 目录，按提示完成安装；提示重启时，重启 DSH。
 3. 从侧栏打开“云文工作室”，查看依赖状态。
 
@@ -28,6 +38,14 @@ python -m pip install -r requirements.txt
 
 “表达审计”提供重复表达、衔接等问题的检查线索，以及会话模型的审读记录。可以先查看建议，再决定如何修改。
 
+## 内置写作技能
+
+安装包附带 `dsh-yunwen-humanizer`。在 DSH 会话中直接说：
+
+> 使用 dsh-yunwen-humanizer 润色下面这段文字，删去空话和重复，保留事实、引用、条件和原有语气。
+
+这项技能面向通用中文写作，不依赖个人语气档案。它帮助检查表达与原意，不判断作者身份，也不保证通过 AI 检测。
+
 ## 制作演示稿
 
 在会话中说明主题、受众、页数、素材和风格，例如：
@@ -44,11 +62,26 @@ python -m pip install -r requirements.txt
 
 保存新的规则会替换当前规则，并立即生效，历史版本会保留。其他会话更新后，已打开的面板可能需要刷新；遇到版本冲突时，先读取最新内容再保存。
 
-## 我的模板
+## 模板素材库
 
-可以把演示稿保存为模板，也可以导入 HTML 或 PPTX 作为参考。模板既能创建新项目，也能应用到现有项目，再由会话模型按当前内容重新编排。
+内置 18 款模板，可预览 HTML、从模板新建项目，或应用到现有项目。界面用“内置”和“本机”标明来源；你也可以把自己的演示稿保存为模板，或导入 HTML、PPTX 作为参考。
 
-应用模板时会加入参考版式和样例内容，保留文章与原稿，并创建可撤销版本。HTML 在插件内预览，PPTX 由系统默认程序打开。
+![18 款内置模板封面一览](docs/assets/bundled-templates.png)
+
+| 经典设计 | 现代排版 |
+| --- | --- |
+| 构成主义 | 瑞士国际主义 |
+| 至上主义 | 极简发布会 |
+| 工业图纸 | 杂志编辑 |
+| 罗德琴科 | 商务咨询 |
+| 数据瑞士 | 暗色科技 |
+| 夜间海报 | 新粗野主义 |
+| 苏联太空 | 日式留白 |
+| 磁带未来主义 | 新中式 |
+| | Bento网格 |
+| | 学术报告 |
+
+应用模板会加入参考版式和样例内容，保留文章与原稿，并创建可撤销版本。之后可让会话模型按当前内容重新编排。HTML 在插件内预览，PPTX 由系统默认程序打开。
 
 ## 导出说明
 
@@ -56,4 +89,4 @@ python -m pip install -r requirements.txt
 - 插件优先处理自身生成、带布局数据的 HTML。外部 HTML 可能需要重新编排，复杂 CSS 的导出效果可能与浏览器显示不同。
 - `fade`、`wipe`、`fly-up` 为近似入场动画，尚未达到网页动效的精确复刻。
 - 同一文字框内混用不同字号时，字号可能被统一并影响换行。字体替换、中文换行和复杂版式也需要在目标软件中检查。
-- 安装包不含字体。目标机器缺少所用字体时，显示效果可能发生变化。
+- 安装包不分发字体二进制。模板使用系统字体回退；目标机器缺少所用字体时，字形、间距和换行会有差异。

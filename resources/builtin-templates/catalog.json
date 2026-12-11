@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "templates": [
+    {
+      "id": "builtin-c1-constructivism",
+      "name": "构成主义",
+      "category": "经典设计",
+      "description": "以斜线、强对比色块和清晰层级呈现经营报告。",
+      "html": "c1-constructivism/index.html"
+    },
+    {
+      "id": "builtin-c2-suprematism",
+      "name": "至上主义",
+      "category": "经典设计",
+      "description": "用几何形状与大面积留白呈现愿景和章节。",
+      "html": "c2-suprematism/index.html"
+    },
+    {
+      "id": "builtin-c3-blueprint",
+      "name": "工业图纸",
+      "category": "经典设计",
+      "description": "以工程图纸、参数表和流程示意组织技术方案。",
+      "html": "c3-blueprint/index.html"
+    },
+    {
+      "id": "builtin-c4-rodchenko",
+      "name": "罗德琴科",
+      "category": "经典设计",
+      "description": "通过拼贴、对角线和醒目文字讲述品牌故事。",
+      "html": "c4-rodchenko/index.html"
+    },
+    {
+      "id": "builtin-c5-dataswiss",
+      "name": "数据瑞士",
+      "category": "经典设计",
+      "description": "以严格网格、信息图和大数字呈现运营分析。",
+      "html": "c5-dataswiss/index.html"
+    },
+    {
+      "id": "builtin-c6-nightposter",
+      "name": "夜间海报",
+      "category": "经典设计",
+      "description": "以暗色背景和海报文字组织活动介绍。",
+      "html": "c6-nightposter/index.html"
+    },
+    {
+      "id": "builtin-c7-sovietspace",
+      "name": "苏联太空",
+      "category": "经典设计",
+      "description": "结合复古太空图形与任务时间线呈现长期规划。",
+      "html": "c7-sovietspace/index.html"
+    },
+    {
+      "id": "builtin-c8-cassette",
+      "name": "磁带未来主义",
+      "category": "经典设计",
+      "description": "以磁带、仪表和终端图形呈现档案与流程数据。",
+      "html": "c8-cassette/index.html"
+    },
+    {
+      "id": "builtin-s01-swiss",
+      "name": "瑞士国际主义",
+      "category": "现代排版",
+      "description": "以网格、无衬线文字和导向图形组织系统说明。",
+      "html": "s01-swiss/index.html"
+    },
+    {
+      "id": "builtin-s02-apple",
+      "name": "极简发布会",
+      "category": "现代排版",
+      "description": "用留白、产品插画和大数字呈现产品发布。",
+      "html": "s02-apple/index.html"
+    },
+    {
+      "id": "builtin-s03-editorial",
+      "name": "杂志编辑",
+      "category": "现代排版",
+      "description": "以跨页、栏式正文和访谈呈现专题内容。",
+      "html": "s03-editorial/index.html"
+    },
+    {
+      "id": "builtin-s04-consulting",
+      "name": "商务咨询",
+      "category": "现代排版",
+      "description": "以结论标题、分析图表和实施路径呈现商业方案。",
+      "html": "s04-consulting/index.html"
+    },
+    {
+      "id": "builtin-s05-darktech",
+      "name": "暗色科技",
+      "category": "现代排版",
+      "description": "以暗色界面、架构图和性能曲线呈现技术复盘。",
+      "html": "s05-darktech/index.html"
+    },
+    {
+      "id": "builtin-s06-neobrutal",
+      "name": "新粗野主义",
+      "category": "现代排版",
+      "description": "以粗边框、高对比色彩和卡片呈现新品企划。",
+      "html": "s06-neobrutal/index.html"
+    },
+    {
+      "id": "builtin-s07-japanese",
+      "name": "日式留白",
+      "category": "现代排版",
+      "description": "以克制留白、竖排和器物图形呈现年度手记。",
+      "html": "s07-japanese/index.html"
+    },
+    {
+      "id": "builtin-s08-newchinese",
+      "name": "新中式",
+      "category": "现代排版",
+      "description": "以传统色、书法感文字和山水图形呈现茶事报告。",
+      "html": "s08-newchinese/index.html"
+    },
+    {
+      "id": "builtin-s09-bento",
+      "name": "Bento网格",
+      "category": "现代排版",
+      "description": "以模块卡片、数据组件和图表呈现产品年报。",
+      "html": "s09-bento/index.html"
+    },
+    {
+      "id": "builtin-s10-academic",
+      "name": "学术报告",
+      "category": "现代排版",
+      "description": "以研究问题、公式、实验图表和结论呈现学术示例。",
+      "html": "s10-academic/index.html"
+    }
+  ]
+}

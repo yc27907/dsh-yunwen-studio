@@ -1,0 +1,610 @@
+<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>杂志编辑 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --paper: #F6F1E7; --paper-2: #ECE4D4; --ink: #1A1A1A; --ink-2: #6B6459; --wine: #8C1C13;
+  --hair: rgba(26,26,26,.82);
+  --f-serif: "Songti SC", "SimSun", "Noto Serif CJK SC", serif, serif;
+  --f-latin: "Georgia", "Times New Roman", serif, "Songti SC", "SimSun", "Noto Serif CJK SC", serif, serif;
+  --f-wide: "Arial Black", "Segoe UI", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-cap: "Consolas", "Cascadia Mono", "Microsoft YaHei", monospace, "Songti SC", "SimSun", "Noto Serif CJK SC", serif, monospace;
+  --ease-page: cubic-bezier(.22,.61,.36,1);
+  --t-slow: 1400ms;
+}
+.slide { background: var(--paper); color: var(--ink); font-family: var(--f-serif); }
+.abs { position: absolute; }
+
+
+.slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .3; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .3  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+.slide::before { content: ""; position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; z-index: 40; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, rgba(26,26,26,0) 30%, rgba(26,26,26,.16) 49%, rgba(246,241,231,.7) 51%, rgba(246,241,231,0) 62%); }
+.slide.is-active::before { animation: turn 1300ms var(--ease-page) both; }
+@keyframes turn { from { opacity: 1; transform: translateX(70%); } to { opacity: 0; transform: translateX(-90%); } }
+
+
+.lab { font: 400 16px/16px var(--f-wide); letter-spacing: .24em; text-transform: uppercase; }
+.cap { font: 400 16px/24px var(--f-cap); letter-spacing: .02em; color: var(--ink-2); }
+.tag { font: 500 16px/16px var(--f-serif); letter-spacing: .12em; }
+.body { font: 400 24px/40px var(--f-serif); text-align: justify; }
+.body p + p { text-indent: 2em; }
+.it { font-family: var(--f-latin); font-style: italic; }
+.wine { color: var(--wine); }
+.hl { width: 1728px; height: 1px; background: var(--hair); transform-origin: left; }
+
+
+.rh { position: absolute; left: 96px; right: 96px; top: 72px; display: flex; justify-content: space-between; align-items: center; }
+.rh span { display: flex; align-items: center; gap: 16px; }
+.rh-rule { position: absolute; left: 96px; top: 104px; width: 1728px; height: 1px; background: var(--hair); }
+.ft-rule { position: absolute; left: 96px; top: 968px; width: 1728px; height: 1px; background: var(--hair); }
+.ft { position: absolute; left: 96px; right: 96px; top: 984px; display: flex; justify-content: space-between; align-items: center; }
+.ft span { display: flex; align-items: center; gap: 16px; }
+.folio { font: 700 16px/16px var(--f-latin); font-style: italic; letter-spacing: .04em; }
+
+
+.slide.is-active .a-in { animation: inSoft var(--t-slow) var(--ease-page) both; }
+@keyframes inSoft { from { opacity: 0; transform: translateX(28px); } }
+.slide.is-active .a-up { animation: inUp var(--t-slow) var(--ease-page) both; }
+@keyframes inUp { from { opacity: 0; transform: translateY(14px); } }
+.slide.is-active .a-page { animation: pageOpen 1600ms var(--ease-page) both; }
+@keyframes pageOpen { from { opacity: 0; clip-path: inset(0 0 0 100%); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+.slide.is-active .a-rule { animation: ruleX 1600ms var(--ease-page) both; }
+@keyframes ruleX { from { transform: scaleX(0); } }
+.slide.is-active .a-ruley { animation: ruleY 1600ms var(--ease-page) both; }
+@keyframes ruleY { from { transform: scaleY(0); } }
+.d1 { animation-delay: 150ms !important; } .d2 { animation-delay: 300ms !important; }
+.d3 { animation-delay: 450ms !important; } .d4 { animation-delay: 600ms !important; }
+.d5 { animation-delay: 750ms !important; } .d6 { animation-delay: 900ms !important; }
+.d7 { animation-delay: 1050ms !important; } .d8 { animation-delay: 1200ms !important; }
+
+
+.s1 .top { left: 96px; right: 96px; top: 72px; display: flex; justify-content: space-between; }
+.s1 .mast { left: 80px; top: 96px; font: 900 300px/300px var(--f-latin); letter-spacing: -.035em; }
+.s1 .mast i { font-style: italic; font-weight: 400; color: var(--wine); }
+.s1 .side { left: 1410px; top: 168px; width: 414px; }
+.s1 .side .cn { font: 900 64px/72px var(--f-serif); letter-spacing: .1em; }
+.s1 .side .sub { font: 400 24px/40px var(--f-serif); margin-top: 16px; }
+.s1 .side .lab { display: block; margin-top: 24px; color: var(--ink-2); }
+.s1 .rule2 { left: 96px; top: 424px; width: 1728px; height: 12px; border-top: 4px solid var(--ink); border-bottom: 1px solid var(--ink); transform-origin: left; }
+.s1 .kick { left: 96px; top: 480px; color: var(--wine); }
+.s1 .h { left: 96px; top: 512px; font: 900 64px/72px var(--f-serif); letter-spacing: -.01em; }
+.s1 .sf { left: 96px; top: 672px; width: 560px; font: 400 24px/40px var(--f-serif); }
+.s1 .lines { left: 96px; top: 784px; width: 560px; }
+.s1 .lines div { display: flex; align-items: baseline; gap: 16px; height: 56px; border-top: 1px solid var(--hair); padding-top: 12px; font: 400 24px/32px var(--f-serif); }
+.s1 .lines b { font: 400 24px/32px var(--f-latin); font-style: italic; color: var(--wine); width: 48px; }
+.s1 .art { left: 680px; top: 472px; width: 1144px; height: 480px; }
+.s1 .bot { left: 96px; right: 96px; top: 984px; display: flex; justify-content: space-between; }
+
+
+.s2 .kick { left: 96px; top: 152px; color: var(--wine); }
+.s2 .no { left: 76px; top: 168px; font: 900 360px/360px var(--f-latin); font-style: italic; color: var(--wine); letter-spacing: -.04em; }
+.s2 .h { left: 96px; top: 560px; font: 700 48px/64px var(--f-serif); }
+.s2 .meta { left: 96px; top: 784px; width: 560px; }
+.s2 .vr { left: 790px; top: 152px; width: 1px; height: 800px; background: var(--hair); transform-origin: top; }
+.s2 .toc { left: 826px; top: 152px; width: 998px; }
+.s2 .grp { display: flex; align-items: center; gap: 16px; height: 40px; border-bottom: 1px solid var(--ink); }
+.s2 .grp .lab { color: var(--wine); }
+.s2 .row { display: grid; grid-template-columns: 146px 1fr; height: 96px; padding-top: 20px; border-bottom: 1px solid rgba(26,26,26,.22); }
+.s2 .dep .row { height: 80px; }
+.s2 .row .n { font: 400 28px/36px var(--f-latin); font-style: italic; }
+.s2 .row .t { font: 700 28px/36px var(--f-serif); }
+.s2 .row .cap { display: block; margin-top: 4px; }
+.s2 .row.hot .n { color: var(--wine); }
+.s2 .dep { margin-top: 32px; }
+.s2 .dep .row .t { font-weight: 400; }
+.s2 .dep .row .t .cap { display: inline; margin: 0 0 0 16px; }
+
+
+.s3 .art { left: 0; top: 0; width: 944px; height: 1080px; }
+.s3 .rh { left: 1118px; }
+.s3 .rh-rule { left: 1118px; width: 706px; }
+.s3 .ft { left: 1118px; }
+.s3 .ft-rule { left: 1118px; width: 706px; }
+.s3 .kick { left: 1118px; top: 184px; color: var(--wine); }
+.s3 .en { left: 1114px; top: 216px; font: 400 88px/104px var(--f-latin); font-style: italic; }
+.s3 .h { left: 1118px; top: 344px; font: 900 88px/104px var(--f-serif); letter-spacing: -.02em; }
+.s3 .sf { left: 1118px; top: 592px; width: 706px; font: 400 28px/48px var(--f-serif); }
+.s3 .by { left: 1118px; top: 768px; display: flex; gap: 40px; }
+.s3 .by b { font-weight: 700; margin-left: 8px; }
+.s3 .fig { left: 1118px; top: 880px; width: 706px; }
+
+
+.s4 .h { left: 96px; top: 144px; font: 700 48px/64px var(--f-serif); letter-spacing: -.01em; }
+.s4 .hr { left: 96px; top: 232px; }
+.s4 .col { top: 264px; width: 560px; }
+.s4 .c1 { left: 96px; } .s4 .c2 { left: 680px; } .s4 .c3 { left: 1264px; }
+.s4 .vr { top: 264px; width: 1px; height: 680px; background: rgba(26,26,26,.35); transform-origin: top; }
+.s4 .drop { float: left; font: 900 120px/112px var(--f-serif); color: var(--wine); margin: 4px 16px 0 -4px; }
+.s4 .pq { margin: 24px 0 24px; padding: 24px 0 24px; border-top: 4px solid var(--wine); border-bottom: 1px solid var(--hair); }
+.s4 .pq p { font: 900 48px/64px var(--f-serif); color: var(--wine); text-indent: 0 !important; text-align: left; }
+.s4 .pic { width: 560px; height: 264px; display: block; }
+.s4 .c3 .cap { margin: 16px 0 24px; }
+.s4 .cont { font: 400 16px/40px var(--f-cap); color: var(--ink-2); text-indent: 0 !important; text-align: right; }
+
+
+.s5 .qm { left: 72px; top: 200px; font: 900 400px/400px var(--f-latin); color: var(--wine); }
+.s5 .vr { left: 376px; top: 344px; width: 1px; height: 240px; background: var(--wine); transform-origin: top; }
+.s5 .q { left: 388px; top: 344px; font: 900 72px/104px var(--f-serif); letter-spacing: -.01em; }
+.s5 .q em { font-style: normal; color: var(--wine); }
+.s5 .short { left: 388px; top: 648px; width: 120px; height: 2px; background: var(--ink); transform-origin: left; }
+.s5 .who { left: 388px; top: 680px; }
+.s5 .who b { display: block; font: 700 24px/40px var(--f-serif); }
+.s5 .ctx { left: 1118px; top: 680px; width: 706px; }
+
+
+.s6 .h { left: 96px; top: 136px; font: 700 48px/64px var(--f-serif); }
+.s6 .src { left: 96px; top: 208px; }
+.s6 .cell { top: 264px; width: 414px; height: 296px; border-top: 2px solid var(--ink); padding-top: 24px; }
+.s6 .cell .lab { color: var(--ink-2); }
+.s6 .cell .n { display: block; margin-top: 16px; font: 400 144px/144px var(--f-latin); letter-spacing: -.03em; }
+.s6 .cell .n small { font: 700 24px/24px var(--f-serif); letter-spacing: 0; margin-left: 8px; }
+.s6 .cell .d { display: block; margin-top: 16px; font: 400 24px/40px var(--f-serif); width: 380px; }
+.s6 .cell.hot { border-top-color: var(--wine); }
+.s6 .cell.hot .n { color: var(--wine); }
+.s6 .mixT { left: 96px; top: 600px; display: flex; align-items: baseline; gap: 24px; }
+.s6 .mixT b { font: 700 24px/40px var(--f-serif); }
+.s6 .bar { left: 96px; top: 656px; width: 1728px; height: 64px; display: flex; }
+.s6 .bar i { display: block; height: 64px; border-right: 2px solid var(--paper); }
+.s6 .bar .seg { transform-origin: left; }
+.s6 .blab { left: 96px; top: 736px; width: 1728px; height: 40px; }
+.s6 .blab span { position: absolute; top: 0; font: 400 24px/40px var(--f-serif); white-space: nowrap; }
+.s6 .blab span em { font: 400 24px/40px var(--f-latin); font-style: italic; margin-left: 8px; }
+.s6 .open { left: 96px; top: 824px; width: 1728px; border-top: 1px solid var(--hair); padding-top: 24px; display: flex; }
+.s6 .open .lead { width: 438px; font: 700 24px/40px var(--f-serif); }
+.s6 .yrs { display: flex; gap: 48px; }
+.s6 .yr { display: flex; align-items: center; gap: 16px; }
+.s6 .yr em { font: 400 24px/40px var(--f-latin); font-style: italic; }
+.s6 .yr .sq { display: flex; gap: 8px; }
+.s6 .yr .sq i { width: 24px; height: 24px; background: var(--ink); display: block; }
+.s6 .yr.hot .sq i { background: var(--wine); }
+.s6 .note { left: 534px; top: 912px; }
+
+
+.s7 .art { left: 96px; top: 152px; width: 560px; height: 712px; }
+.s7 .fig { left: 96px; top: 880px; width: 560px; }
+.s7 .kick { left: 826px; top: 152px; color: var(--wine); }
+.s7 .h { left: 826px; top: 184px; font: 900 56px/72px var(--f-serif); letter-spacing: -.01em; }
+.s7 .meta { left: 826px; top: 272px; }
+.s7 .hr { left: 826px; top: 320px; width: 998px; }
+.s7 .qa { left: 826px; top: 352px; width: 998px; }
+.s7 .qa dl { display: grid; grid-template-columns: 146px 852px; margin-bottom: 32px; }
+.s7 .qa dt, .s7 .qa dd { font: 400 24px/40px var(--f-serif); }
+.s7 .qa .m { font: 400 24px/40px var(--f-latin); font-style: italic; color: var(--wine); }
+.s7 .qa dt.t { font-weight: 700; margin-bottom: 8px; }
+.s7 .qa dd { text-align: justify; color: #2b2925; }
+
+
+.s8 .kick { left: 96px; top: 152px; color: var(--wine); }
+.s8 .no { left: 76px; top: 168px; font: 900 360px/360px var(--f-latin); font-style: italic; color: var(--wine); letter-spacing: -.04em; }
+.s8 .h { left: 96px; top: 560px; font: 900 64px/80px var(--f-serif); }
+.s8 .sf { left: 96px; top: 736px; width: 560px; font: 400 24px/40px var(--f-serif); }
+.s8 .date { left: 96px; top: 880px; }
+.s8 .art { left: 680px; top: 152px; width: 560px; height: 560px; }
+.s8 .fig { left: 680px; top: 728px; width: 560px; }
+.s8 .vr { left: 1252px; top: 152px; width: 1px; height: 800px; background: rgba(26,26,26,.35); transform-origin: top; }
+.s8 .colo { left: 1264px; top: 152px; width: 560px; }
+.s8 .colo .lab { display: block; height: 40px; border-bottom: 1px solid var(--ink); color: var(--wine); }
+.s8 .colo div { display: grid; grid-template-columns: 146px 1fr; height: 56px; align-items: center; border-bottom: 1px solid rgba(26,26,26,.22); }
+.s8 .colo div .cap { color: var(--ink-2); }
+.s8 .colo div b { font: 400 24px/40px var(--f-serif); }
+.s8 .bc { left: 1264px; top: 768px; }
+.s8 .bcn { left: 1264px; top: 904px; }
+</style>
+<meta name="description" content="杂志编辑：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="abs top a-up"><span class="lab">Vol.9 &nbsp;No.47 &nbsp;December 2026</span><span class="tag">城市阅读月刊 · 定价 48 元</span></div>
+  <h1 class="abs mast a-up d1">Mar<i>g</i>in</h1>
+  <div class="abs side a-in d2"><div class="cn">页边</div><div class="sub">写给城市里慢下来的人</div><span class="lab">Since 2018</span></div>
+  <div class="abs rule2 a-rule d2"></div>
+  <div class="abs lab kick a-up d3">Cover Story</div>
+  <h2 class="abs h a-up d4">书店没有死，<br>它搬进了巷子</h2>
+  <p class="abs sf a-up d5">6 座城市，38 家独立书店，三年田野调查。</p>
+  <div class="abs lines a-up d6">
+    <div><b>012</b>示例书店：32 平方米里的 2,400 册书</div>
+    <div><b>036</b>数字：长三角 38 家书店的账本</div>
+    <div><b>058</b>旧物：一张借书卡的四十年</div>
+  </div>
+  <svg class="abs art a-page d3" id="art1" viewBox="0 0 1144 480"></svg>
+  <div class="abs bot"><span class="cap">第 47 期 · 总第 112 期 · 每月 5 日出版</span><span class="cap">封面插图 / 示例画师《示例街区，下午四点》</span></div>
+</section>
+
+
+<section class="slide s2">
+  <div class="rh"><span><b class="lab">Margin</b><span class="tag">页边 · 第 47 期</span></span><span><span class="tag">目录</span><b class="lab">Contents</b></span></div>
+  <div class="rh-rule"></div>
+  <div class="abs lab kick a-up">Issue</div>
+  <div class="abs no a-up d1">47</div>
+  <h2 class="abs h a-up d2">书店的出路，<br>在离主干道<br>两百米的地方</h2>
+  <p class="abs cap meta a-up d3">本期 96 页 · 专题 4 篇 · 栏目 4 篇<br>编者按《慢一点的城市》见第 006 页</p>
+  <div class="abs vr a-ruley d1"></div>
+  <div class="abs toc">
+    <div class="grp a-in d2"><span class="lab">Feature</span><span class="tag">专题 · 巷子里的书店</span></div>
+    <div class="row hot a-in d3"><span class="n">012</span><span class="t">书店没有死，它搬进了巷子<span class="cap">6 座城市、38 家独立书店的田野调查</span></span></div>
+    <div class="row a-in d3"><span class="n">030</span><span class="t">租金地图<span class="cap">离主干道每远 100 米，月租下降约 18%</span></span></div>
+    <div class="row a-in d4"><span class="n">036</span><span class="t">数字里的巷子书店<span class="cap">面积、客流与收入结构</span></span></div>
+    <div class="row a-in d4"><span class="n">044</span><span class="t">示例店主访谈：我们卖的是停留的时间<span class="cap">苏州示例街区，示例书店主理人</span></span></div>
+    <div class="dep">
+      <div class="grp a-in d5"><span class="lab">Departments</span><span class="tag">栏目</span></div>
+      <div class="row a-in d6"><span class="n">006</span><span class="t">编者按<span class="cap">慢一点的城市</span></span></div>
+      <div class="row a-in d6"><span class="n">058</span><span class="t">旧物<span class="cap">一张借书卡的四十年</span></span></div>
+      <div class="row a-in d7"><span class="n">066</span><span class="t">书单<span class="cap">十二月，写给夜晚的九本书</span></span></div>
+      <div class="row a-in d7"><span class="n">080</span><span class="t">下期<span class="cap">澡堂还在，邻居散了</span></span></div>
+    </div>
+  </div>
+  <div class="ft-rule"></div>
+  <div class="ft"><span><b class="folio">004</b><span class="tag">页边 · 2026 年 12 月</span></span><span class="lab">Margin Monthly</span></div>
+</section>
+
+
+<section class="slide s3">
+  <svg class="abs art a-page" id="art3" viewBox="0 0 944 1080" data-bleed></svg>
+  <div class="rh"><span><b class="lab">Feature</b><span class="tag">专题</span></span><span class="tag">巷子里的书店 · 01 / 04</span></div>
+  <div class="rh-rule"></div>
+  <div class="abs lab kick a-in d2">Feature — 01</div>
+  <div class="abs en a-in d3">Into the Lanes</div>
+  <h2 class="abs h a-in d4">书店没有死，<br>它搬进了巷子</h2>
+  <p class="abs sf a-in d5">过去三年，我们走访了长三角 6 座城市的 38 家独立书店。它们越开越小、越开越偏，却比十年前的大书店活得更久。</p>
+  <div class="abs by tag a-in d6"><span>文<b>示例编辑</b></span><span>插图<b>示例画师</b></span><span>调研<b>示例编辑部</b></span></div>
+  <p class="abs cap fig a-in d7">FIG.1　苏州示例街区，距平江路路口 140 米。示例书店的木招牌只有 28 厘米宽。</p>
+  <div class="ft-rule"></div>
+  <div class="ft"><span class="tag">页边 · 第 47 期</span><b class="folio">012</b></div>
+</section>
+
+
+<section class="slide s4">
+  <div class="rh"><span><b class="lab">Feature</b><span class="tag">书店没有死，它搬进了巷子</span></span><span class="tag">文 / 示例编辑</span></div>
+  <div class="rh-rule"></div>
+  <h2 class="abs h a-up">租金把书店推进了巷子，停留让它活了下来</h2>
+  <div class="abs hl hr a-rule d1"></div>
+  <div class="abs vr a-ruley d2" style="left:668px"></div>
+  <div class="abs vr a-ruley d2" style="left:1252px"></div>
+  <div class="abs col c1 body a-up d2">
+    <p><span class="drop">平</span>江路往北走到第三个路口，右转进示例街区，再走一百四十米，才能看到示例书店的木招牌。店里只有 32 平方米，书架顶到天花板，一共放着 2,400 册书。开店头一年，主理人示例店主每天在门口数路过的人：工作日平均 61 个，周末 180 个出头。</p>
+    <p>这个数字放在商场里不值一提。但示例店主发现，愿意走进巷子的人，进店比例接近三成，平均停留 26 分钟。</p>
+    <p>这段经营故事为公开排版示例。店主比较不同街区的空间与成本后，选择了适合阅读和交流的小店铺。</p>
+  </div>
+  <div class="abs col c2 body a-up d4">
+    <p>过去三年，我们走访了上海、杭州、苏州、南京、宁波、合肥的 38 家独立书店。其中 24 家开在离主干道 200 米以外的巷子、里弄或老小区底商，占 63%。</p>
+    <div class="pq"><p>离主干道每远 100 米，<br>月租下降约 18%。</p></div>
+    <p>租金是最直接的理由。在苏州姑苏区，临街铺面每平方米月租在 280 元上下，拐进巷子三百米，降到 155 元左右。受访书店的平均面积只有 46 平方米。</p>
+  </div>
+  <div class="abs col c3 a-up d6">
+    <svg class="pic" id="art4" viewBox="0 0 560 264"></svg>
+    <p class="cap">FIG.2　示例书店南墙书架，按作者出生地排序：从苏州出发，越往右越远。</p>
+    <div class="body">
+      <p>但租金只解释了一半。更多店主提到“节奏”：巷子里的人走得慢，愿意停下来。书店于是把收入押在停留上，咖啡、读书会、写作课，非图书收入平均占到 41%。</p>
+      <p>“书只是理由，”示例店主说，“人是为了别的东西来的。”</p>
+      <p class="cont">（下转第 016 页）</p>
+    </div>
+  </div>
+  <div class="ft-rule"></div>
+  <div class="ft"><span><b class="folio">014</b><span class="tag">页边 · 第 47 期</span></span><span><span class="tag">专题 · 巷子里的书店</span><b class="folio">015</b></span></div>
+</section>
+
+
+<section class="slide s5">
+  <div class="rh"><span><b class="lab">Feature</b><span class="tag">专题 · 巷子里的书店</span></span><span class="tag">引语 · 南京</span></div>
+  <div class="rh-rule"></div>
+  <div class="abs qm a-up" data-bleed>“</div>
+  <div class="abs vr a-ruley d2"></div>
+  <blockquote class="abs q a-in d2">一家书店能不能活，不看卖了多少书，<br>看有<em>多少人记得回来的路</em>。</blockquote>
+  <div class="abs short a-rule d4"></div>
+  <div class="abs who a-up d5"><b>示例店主乙</b><span class="cap">「示例二楼」书店主理人 · 示例城市 · 示例街区</span></div>
+  <p class="abs body ctx a-up d6">这段访谈为公开内容示例。社区读者参与活动、推荐新书，也让这间楼上的书店成为可以再次相聚的地方。</p>
+  <div class="ft-rule"></div>
+  <div class="ft"><span class="tag">页边 · 第 47 期</span><b class="folio">021</b></div>
+</section>
+
+
+<section class="slide s6">
+  <div class="rh"><span><b class="lab">Data</b><span class="tag">数字里的巷子书店</span></span><span class="tag">专题 · 03 / 04</span></div>
+  <div class="rh-rule"></div>
+  <h2 class="abs h a-up">小、偏、杂：巷子书店靠非图书收入活下来</h2>
+  <p class="abs cap src a-up d1">样本：长三角 6 城 38 家独立书店 · 调查期 2024.01–2026.10 · 面积为营业面积</p>
+  <div class="abs cell a-in d2" style="left:96px"><span class="lab">Sample</span><span class="n">38<small>家</small></span><span class="d">受访独立书店，分布在上海、杭州、苏州等 6 座城市</span></div>
+  <div class="abs cell hot a-in d3" style="left:534px"><span class="lab">Off Main Street</span><span class="n">63<small>%</small></span><span class="d">开在离主干道 200 米以外的巷子里，共 24 家</span></div>
+  <div class="abs cell a-in d4" style="left:972px"><span class="lab">Floor Area</span><span class="n">46<small>㎡</small></span><span class="d">平均营业面积；最小的一家只有 18 平方米</span></div>
+  <div class="abs cell a-in d5" style="left:1410px"><span class="lab">Events</span><span class="n">9<small>场 / 月</small></span><span class="d">每家每月平均举办的读书会、讲座与写作课</span></div>
+  <div class="abs mixT a-up d5"><span class="lab">Revenue Mix</span><b>收入结构：41% 不来自卖书</b></div>
+  <div class="abs bar">
+    <i class="seg a-rule d5" style="width:1020px;background:var(--ink)"></i>
+    <i class="seg a-rule d6" style="width:397px;background:var(--wine)"></i>
+    <i class="seg a-rule d7" style="width:207px;background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 10px)"></i>
+    <i class="seg a-rule d8" style="width:104px;background:var(--paper-2);border-right:0"></i>
+  </div>
+  <div class="abs blab a-up d7">
+    <span style="left:0">图书<em>59%</em></span>
+    <span style="left:1020px" class="wine">咖啡饮品<em>23%</em></span>
+    <span style="left:1417px">活动与课程<em>12%</em></span>
+    <span style="right:0">文创<em>6%</em></span>
+  </div>
+  <div class="abs open a-up d8">
+    <span class="lead">21 家开业于 2023 年以后</span>
+    <div class="yrs">
+      <div class="yr"><em>2023</em><span class="sq"><i></i><i></i><i></i><i></i></span></div>
+      <div class="yr"><em>2024</em><span class="sq"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="yr hot"><em>2025</em><span class="sq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="yr"><em>2026</em><span class="sq"><i></i><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+  <p class="abs cap note a-up d8">每格 = 1 家新开书店 · 2026 年数据截至 10 月 · 同期受访城市内关闭 9 家</p>
+  <div class="ft-rule"></div>
+  <div class="ft"><span><b class="folio">036</b><span class="tag">页边 · 第 47 期</span></span><span class="cap">来源：示例编辑部实地调研与店主自报账目</span></div>
+</section>
+
+
+<section class="slide s7">
+  <div class="rh"><span><b class="lab">Interview</b><span class="tag">访谈</span></span><span class="tag">专题 · 04 / 04</span></div>
+  <div class="rh-rule"></div>
+  <svg class="abs art a-page d1" id="art7" viewBox="0 0 560 728" preserveAspectRatio="xMidYMid slice"></svg>
+  <p class="abs cap fig a-up d3">FIG.3　示例店主，1988 年生于苏州。2019 年在示例街区开设示例书店。</p>
+  <div class="abs lab kick a-in d2">Interview — 示例店主</div>
+  <h2 class="abs h a-in d3">我们卖的，是停留的时间</h2>
+  <p class="abs cap meta a-in d4">采访 / 示例编辑　2026 年 10 月 · 示例城市 · 示例街区</p>
+  <div class="abs hl hr a-rule d4"></div>
+  <div class="abs qa">
+    <dl class="a-in d5"><dt class="m">Q.</dt><dt class="t">为什么把店开在巷子里？</dt><dd class="m">A.</dd><dd>一开始只是因为便宜。平江路临街铺子一个月的房租，够我在巷子里撑三个月。后来发现巷子会替你筛选客人：愿意拐进来的人，本来就不赶时间。</dd></dl>
+    <dl class="a-in d6"><dt class="m">Q.</dt><dt class="t">2,400 册书，怎么选？</dt><dd class="m">A.</dd><dd>每一本都是我或店员读过的。我们不卖排行榜，也不按出版社分类。南墙那一面按作者出生地排，从苏州出发，越往右越远。</dd></dl>
+    <dl class="a-in d7"><dt class="m">Q.</dt><dt class="t">店能赚钱吗？</dt><dd class="m">A.</dd><dd>第三年开始打平。书的毛利很薄，咖啡和每周两次的读书会撑起一半流水。一位客人平均待 26 分钟，这 26 分钟才是我们真正在卖的东西。</dd></dl>
+  </div>
+  <div class="ft-rule"></div>
+  <div class="ft"><span><b class="folio">044</b><span class="tag">页边 · 第 47 期</span></span><span class="lab">Margin Monthly</span></div>
+</section>
+
+
+<section class="slide s8">
+  <div class="rh"><span><b class="lab">Margin</b><span class="tag">页边 · 第 47 期</span></span><span><span class="tag">下期 · 版权</span><b class="lab">Colophon</b></span></div>
+  <div class="rh-rule"></div>
+  <div class="abs lab kick a-up">Next Issue</div>
+  <div class="abs no a-up d1">48</div>
+  <h2 class="abs h a-up d2">澡堂还在，<br>邻居散了</h2>
+  <p class="abs sf a-up d3">上海、成都、沈阳最后的 17 家国营浴室，和那些每天下午三点准时出现的常客。</p>
+  <p class="abs cap date a-up d4">2027 年 1 月 5 日出版 · 第 48 期</p>
+  <svg class="abs art a-page d2" id="art8" viewBox="0 0 560 560"></svg>
+  <p class="abs cap fig a-up d4">FIG.4　沈阳铁西区一家浴室的池边瓷砖，铺于 1983 年。</p>
+  <div class="abs vr a-ruley d3"></div>
+  <div class="abs colo a-in d4">
+    <span class="lab">Colophon</span>
+    <div><span class="cap">出品</span><b>示例文化工作室</b></div>
+    <div><span class="cap">主编</span><b>示例主编</b></div>
+    <div><span class="cap">执行主编</span><b>示例编辑</b></div>
+    <div><span class="cap">艺术总监</span><b>示例设计</b></div>
+    <div><span class="cap">插图</span><b>示例画师</b></div>
+    <div><span class="cap">校对</span><b>示例校对</b></div>
+    <div><span class="cap">订阅</span><b>年订 12 期 · 480 元</b></div>
+  </div>
+  <svg class="abs bc a-in d6" id="bc" width="400" height="120" viewBox="0 0 400 120"></svg>
+  <p class="abs cap bcn a-in d6">9 772026 047008　·　总第 112 期</p>
+  <div class="ft-rule"></div>
+  <div class="ft"><span><b class="folio">080</b><span class="tag">页边 · 2026 年 12 月</span></span><span class="lab">See You in January</span></div>
+</section>
+
+</main>
+<script>
+
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const C = { paper: '#F6F1E7', paper2: '#ECE4D4', ink: '#1A1A1A', wine: '#8C1C13', grey: '#B9AF9C' };
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const el = (p, tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const html = (p, str) => p.insertAdjacentHTML('beforeend', str);
+
+  function dots(p, x0, y0, w, h, step, f, fill, clip) {
+    const g = el(p, 'g', clip ? { 'clip-path': `url(#${clip})`, fill } : { fill });
+    for (let y = y0 + step / 2, row = 0; y < y0 + h; y += step, row++)
+      for (let x = x0 + step / 2 + (row % 2 ? step / 2 : 0); x < x0 + w; x += step) {
+        const r = f(x, y) * step * 0.52;
+        if (r > .35) el(g, 'circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(2) });
+      }
+    return g;
+  }
+
+  function shelf(p, x, y, w, h, pal, clip) {
+    const g = el(p, 'g', clip ? { 'clip-path': `url(#${clip})` } : {});
+    let cx = x;
+    while (cx < x + w) {
+      const bw = 9 + Math.round(rnd() * 20), bh = h * (.62 + rnd() * .36);
+      const col = pal[Math.floor(rnd() * pal.length)];
+      if (rnd() < .06 && cx + 40 < x + w) {
+        el(g, 'rect', { x: cx + 4, y: y + h - bh, width: bw, height: bh, fill: col, transform: `rotate(-14 ${cx + 4} ${y + h})` });
+        cx += bw + 18; continue;
+      }
+      el(g, 'rect', { x: cx, y: y + h - bh, width: bw - 2, height: bh, fill: col });
+      if (bw > 20 && rnd() < .5) el(g, 'rect', { x: cx + 3, y: y + h - bh + 10, width: bw - 8, height: 2, fill: C.paper, opacity: .5 });
+      cx += bw;
+    }
+    return g;
+  }
+
+
+  const a1 = document.getElementById('art1');
+  html(a1, `<defs>
+    <clipPath id="c1in"><path d="M232 480 V236 A158 158 0 0 1 548 236 V480Z"/></clipPath>
+    <clipPath id="c1moon"><circle cx="890" cy="196" r="140"/></clipPath>
+    <clipPath id="c1sky"><rect x="0" y="0" width="1144" height="416"/></clipPath></defs>
+    <rect width="1144" height="480" fill="${C.paper2}"/>`);
+  dots(a1, 0, 0, 1144, 416, 14, (x, y) => Math.max(0, .55 - y / 760) * (0.4 + x / 1900), C.ink, 'c1sky');
+  html(a1, `<path d="M200 480 V236 A190 190 0 0 1 580 236 V480Z" fill="${C.ink}"/>
+    <path d="M232 480 V236 A158 158 0 0 1 548 236 V480Z" fill="${C.wine}"/>`);
+  [[168, 92], [268, 92], [368, 92]].forEach(([y, h]) => shelf(a1, 232, y, 316, h - 8, [C.paper, C.paper2, C.ink, C.grey, '#D9CDB6'], 'c1in'));
+  html(a1, `<g fill="${C.ink}" clip-path="url(#c1in)"><rect x="232" y="252" width="316" height="8"/><rect x="232" y="352" width="316" height="8"/><rect x="232" y="452" width="316" height="8"/></g>`);
+  html(a1, `<circle cx="890" cy="196" r="140" fill="${C.paper}"/>`);
+  dots(a1, 750, 56, 280, 280, 10, (x, y) => Math.min(1, Math.max(0, ((x - 820) + (y - 140)) / 260 + .15)), C.ink, 'c1moon');
+  html(a1, `<line x1="890" y1="0" x2="890" y2="56" stroke="${C.ink}" stroke-width="1"/>
+    <rect x="0" y="416" width="1144" height="64" fill="${C.ink}"/>
+    <path d="M580 416 L1144 416 L1144 480 L760 480Z" fill="${C.wine}" opacity=".9"/>
+    <g fill="${C.ink}"><circle cx="702" cy="300" r="13"/><path d="M686 318 Q702 310 718 318 L724 392 L680 392Z"/><rect x="684" y="390" width="14" height="28"/><rect x="706" y="390" width="14" height="28"/></g>
+    <line x1="0" y1="416" x2="1144" y2="416" stroke="${C.paper}" stroke-width="1" opacity=".5"/>`);
+
+
+  const a3 = document.getElementById('art3');
+  html(a3, `<defs><clipPath id="c3l"><path d="M0 0 L392 210 L392 820 L0 1080Z"/></clipPath>
+    <clipPath id="c3sky"><path d="M0 0 L944 0 L552 210 L392 210Z"/></clipPath></defs>
+    <rect width="944" height="1080" fill="${C.paper2}"/>`);
+  dots(a3, 0, 0, 944, 220, 12, (x, y) => .12 + y / 900, C.ink, 'c3sky');
+  html(a3, `<path d="M0 0 L392 210 L392 820 L0 1080Z" fill="#CFC4AF"/>`);
+  dots(a3, 0, 0, 392, 1080, 11, (x, y) => Math.min(1, .25 + (392 - x) / 520 + Math.abs(y - 540) / 2400), C.ink, 'c3l');
+  html(a3, `<path d="M944 0 L552 210 L552 820 L944 1080Z" fill="${C.ink}"/>
+    <g stroke="${C.paper}" stroke-opacity=".14" stroke-width="1">${Array.from({ length: 22 }, (_, i) => { const y = 40 + i * 48; const yy = 210 + (y - 0) * (610 / 1080); return `<line x1="944" y1="${y}" x2="552" y2="${yy.toFixed(0)}"/>`; }).join('')}</g>
+    <rect x="392" y="210" width="160" height="610" fill="${C.paper}"/>
+    <path d="M436 820 V700 A36 36 0 0 1 508 700 V820Z" fill="${C.wine}"/>
+    <rect x="446" y="716" width="52" height="3" fill="${C.paper}" opacity=".6"/><rect x="446" y="752" width="52" height="3" fill="${C.paper}" opacity=".6"/><rect x="446" y="788" width="52" height="3" fill="${C.paper}" opacity=".6"/>
+    <rect x="452" y="650" width="40" height="22" fill="${C.ink}"/>
+    <path d="M0 1080 L392 820 L552 820 L944 1080Z" fill="${C.paper}"/>
+    <g stroke="${C.ink}" stroke-opacity=".5" stroke-width="1">${[0, 180, 360, 472, 584, 764, 944].map(x => `<line x1="${x}" y1="1080" x2="${392 + (x / 944) * 160}" y2="820"/>`).join('')}
+    ${[850, 890, 945, 1010].map(y => { const t = (y - 820) / 260; return `<line x1="${392 - 392 * t}" y1="${y}" x2="${552 + 392 * t}" y2="${y}"/>`; }).join('')}</g>
+    <path d="M552 440 L640 412 L640 520 L552 540Z" fill="${C.wine}"/>
+    <line x1="552" y1="430" x2="652" y2="398" stroke="${C.paper}" stroke-width="2"/>
+    <g fill="${C.ink}"><circle cx="472" cy="762" r="7"/><path d="M463 772 Q472 768 481 772 L484 808 L460 808Z"/></g>`);
+
+
+  const a4 = document.getElementById('art4');
+  html(a4, `<rect width="560" height="264" fill="${C.ink}"/>`);
+  shelf(a4, 0, 16, 560, 112, [C.paper, C.paper2, '#D9CDB6', C.grey, '#3A3733'], null);
+  shelf(a4, 0, 140, 560, 112, [C.paper, C.paper2, '#D9CDB6', C.grey, '#3A3733'], null);
+  html(a4, `<rect x="0" y="128" width="560" height="12" fill="#2C2926"/><rect x="0" y="252" width="560" height="12" fill="#2C2926"/>
+    <rect x="300" y="34" width="22" height="94" fill="${C.wine}"/>`);
+  dots(a4, 0, 0, 560, 264, 8, (x, y) => Math.max(0, (x - 300) / 500) * .9, C.ink, null);
+
+
+  const a7 = document.getElementById('art7');
+  html(a7, `<defs><clipPath id="c7a"><path d="M110 728 V300 A170 170 0 0 1 450 300 V728Z"/></clipPath></defs>
+    <rect width="560" height="728" fill="${C.ink}"/>
+    <path d="M110 728 V300 A170 170 0 0 1 450 300 V728Z" fill="${C.paper2}"/>`);
+  dots(a7, 110, 130, 340, 598, 9, (x, y) => Math.min(1, Math.hypot(x - 280, y - 330) / 360), C.ink, 'c7a');
+  html(a7, `<g fill="${C.ink}"><circle cx="280" cy="318" r="40"/>
+    <path d="M212 392 Q280 356 348 392 L366 640 L194 640Z"/><rect x="214" y="636" width="56" height="92"/><rect x="290" y="636" width="56" height="92"/></g>
+    <rect x="312" y="470" width="44" height="60" fill="${C.wine}" transform="rotate(-8 334 500)"/>
+    <circle cx="474" cy="96" r="18" fill="${C.wine}"/><line x1="474" y1="0" x2="474" y2="78" stroke="${C.paper}" stroke-opacity=".4"/>`);
+
+
+  const a8 = document.getElementById('art8');
+  html(a8, `<defs><clipPath id="c8s"><rect x="0" y="0" width="560" height="300"/></clipPath></defs>
+    <rect width="560" height="560" fill="${C.paper2}"/>
+    <g stroke="${C.ink}" stroke-opacity=".35" stroke-width="1">${Array.from({ length: 24 }, (_, i) => `<line x1="${i * 24}" y1="280" x2="${i * 24}" y2="560"/>`).join('')}${Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="${280 + i * 24}" x2="560" y2="${280 + i * 24}"/>`).join('')}</g>
+    <rect x="60" y="372" width="440" height="140" rx="70" fill="${C.ink}"/>
+    <g stroke="${C.paper}" stroke-opacity=".5" stroke-width="2" fill="none"><path d="M120 420 q30 -10 60 0 t60 0 t60 0 t60 0 t60 0"/><path d="M140 456 q30 -10 60 0 t60 0 t60 0 t60 0"/></g>
+    <rect x="404" y="40" width="56" height="240" fill="${C.wine}"/>`);
+  dots(a8, 0, 0, 560, 300, 12, (x, y) => Math.max(0, (.75 - Math.abs(x - 250) / 360) * (y / 300)) , C.ink, 'c8s');
+
+
+  const bc = document.getElementById('bc');
+  let bx = 0, out = '';
+  while (bx < 392) { const w = [2, 2, 4, 2, 6, 2, 4][Math.floor(rnd() * 7)]; if (rnd() > .42) out += `<rect x="${bx}" y="0" width="${w}" height="${bx < 8 || bx > 380 || Math.abs(bx - 196) < 6 ? 120 : 108}"/>`; bx += w + 2; }
+  bc.innerHTML = `<g fill="${C.ink}">${out}</g>`;
+})();
+</script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>新中式 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --paper: #F2EADB; --paper-2: #E8DCC6; --ink: #1F1D1A; --ink-soft: #6B645A;
+  --cinnabar: #B23A2E; --dai: #3E5C5A; --ochre: #A66A3F; --gold: #B8975A;
+  --f-brush: "STKaiti", "KaiTi", "Songti SC", serif, "Songti SC", "SimSun", "Noto Serif CJK SC", serif, serif;
+  --f-serif: "Songti SC", "SimSun", "Noto Serif CJK SC", serif, serif;
+  --f-latin: "Arial Black", "Segoe UI", sans-serif, "Songti SC", "SimSun", "Noto Serif CJK SC", serif, sans-serif;
+  --ease-ink: cubic-bezier(.22,.61,.36,1);
+  --ease-soft: cubic-bezier(.33,0,.2,1);
+  --dur-ink: 1600ms; --dur-fade: 1200ms;
+}
+.slide { background: var(--paper); color: var(--ink); font-family: var(--f-serif); font-weight: 400; }
+.abs { position: absolute; }
+.v { writing-mode: vertical-rl; text-orientation: mixed; }
+
+
+.slide::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 55%, rgba(166,106,63,.10) 100%); }
+.slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75 .18' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .22  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.dark { background: var(--dai); color: var(--paper); }
+.dark::before { background: radial-gradient(ellipse 80% 70% at 40% 40%, transparent 40%, rgba(31,29,26,.35) 100%); }
+
+
+.frame { left: 0; top: 0; pointer-events: none; z-index: 40; }
+
+
+.h1 { font: 900 56px/1.3 var(--f-serif); letter-spacing: .02em; }
+.body { font: 400 26px/1.75 var(--f-serif); }
+.label { font: 400 18px/1.6 var(--f-serif); letter-spacing: .2em; color: var(--ink-soft); }
+.latin { font: 400 14px/1.4 var(--f-latin); letter-spacing: .3em; text-transform: uppercase; }
+.red { color: var(--cinnabar); }
+
+
+.hd { position: absolute; left: 96px; right: 96px; top: 72px; display: flex; justify-content: space-between; align-items: baseline; color: var(--ink-soft); }
+.hd .l { font: 400 18px/1 var(--f-serif); letter-spacing: .24em; }
+.hd .l::before { content: ""; display: inline-block; width: 10px; height: 10px; background: var(--cinnabar); margin-right: 16px; vertical-align: 2px; }
+.ft { position: absolute; left: 96px; right: 96px; bottom: 72px; display: flex; justify-content: space-between; align-items: baseline; }
+.ft .src { font: 400 16px/1 var(--f-serif); letter-spacing: .08em; color: var(--ink-soft); }
+.ft .pg { font: 400 16px/1 var(--f-latin); letter-spacing: .2em; color: var(--ink); }
+.ft .pg i { font: 600 18px/1 var(--f-serif); font-style: normal; letter-spacing: .2em; color: var(--cinnabar); margin-left: 16px; }
+.dark .ft .src, .dark .hd { color: rgba(242,234,219,.6); }
+.dark .ft .pg { color: var(--paper); }
+.dark .ft .pg i { color: var(--gold); }
+
+
+.seal text { font-family: var(--f-serif); font-weight: 900; fill: var(--paper); text-anchor: middle; dominant-baseline: central; }
+
+
+.a-ink { -webkit-mask-image: radial-gradient(#000 40%, transparent 50%); mask-image: radial-gradient(#000 40%, transparent 50%);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 300% 300%; mask-size: 300% 300%;
+  -webkit-mask-position: var(--mx, 50%) var(--my, 50%); mask-position: var(--mx, 50%) var(--my, 50%); }
+.slide.is-active .a-ink { animation: inkSpread var(--dur-ink) var(--ease-ink) both; }
+@keyframes inkSpread {
+  from { -webkit-mask-size: 0% 0%; mask-size: 0% 0%; filter: blur(18px); opacity: 0; }
+  35% { opacity: 1; }
+  to { -webkit-mask-size: 300% 300%; mask-size: 300% 300%; filter: blur(0); opacity: 1; } }
+.slide.is-active .a-fade { animation: fadeIn var(--dur-fade) var(--ease-soft) both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } }
+.slide.is-active .a-brush { animation: brushV 1400ms var(--ease-soft) both; }
+@keyframes brushV { from { clip-path: inset(-10% -10% 100% -10%); filter: blur(6px); } to { clip-path: inset(-10% -10% -10% -10%); filter: blur(0); } }
+.slide.is-active .a-brush-h { animation: brushH 1400ms var(--ease-soft) both; }
+@keyframes brushH { from { clip-path: inset(-10% 100% -10% -10%); filter: blur(6px); } to { clip-path: inset(-10% -10% -10% -10%); filter: blur(0); } }
+.slide.is-active .a-seal { animation: sealIn 700ms cubic-bezier(.3,0,.2,1) both; }
+@keyframes sealIn { from { opacity: 0; transform: scale(1.18); } 60% { opacity: 1; } }
+.slide.is-active .a-grow { animation: growY 1100ms var(--ease-soft) both; }
+@keyframes growY { from { transform: scaleY(0); } }
+.slide.is-active .a-line { animation: lineX 1200ms var(--ease-soft) both; }
+@keyframes lineX { from { transform: scaleX(0); } }
+.slide.is-active .a-mist { animation: mist 14s ease-in-out infinite alternate both; }
+@keyframes mist { from { transform: translateX(-40px); } to { transform: translateX(0); } }
+.d1 { animation-delay: 200ms !important; } .d2 { animation-delay: 400ms !important; }
+.d3 { animation-delay: 600ms !important; } .d4 { animation-delay: 800ms !important; }
+.d5 { animation-delay: 1000ms !important; } .d6 { animation-delay: 1200ms !important; }
+.d7 { animation-delay: 1400ms !important; } .d8 { animation-delay: 1600ms !important; }
+
+
+.s1 .sun { left: 1150px; top: 196px; width: 168px; height: 168px; border-radius: 50%;
+  background: radial-gradient(circle, var(--cinnabar) 0 60%, rgba(178,58,46,.55) 66%, rgba(178,58,46,0) 72%); }
+.s1 .mist { left: 700px; top: 640px; width: 1300px; height: 220px;
+  background: radial-gradient(ellipse 50% 40% at 50% 50%, rgba(242,234,219,.85), rgba(242,234,219,0)); }
+.s1 .title { left: 242px; top: 152px; font: 400 184px/1 var(--f-brush); color: var(--ink); }
+.s1 .sub { left: 96px; top: 168px; font: 600 32px/1 var(--f-serif); letter-spacing: .42em; }
+.s1 .seal { left: 96px; top: 568px; width: 72px; height: 72px; }
+.s1 .side { left: 1774px; top: 168px; color: var(--ink-soft); }
+.s1 .meta { left: 96px; bottom: 72px; }
+.s1 .meta .latin { color: var(--gold); margin-bottom: 12px; display: block; }
+
+
+.s2 .h1 { left: 96px; top: 160px; }
+.s2 .rule { top: 344px; width: 1px; height: 600px; background: rgba(184,151,90,.7); transform-origin: top; }
+.s2 .col { top: 344px; width: 244px; height: 600px; }
+.s2 .no { position: absolute; left: 0; top: 0; font: 900 72px/1 var(--f-serif); }
+.s2 .ct { position: absolute; left: 0; top: 120px; font: 600 36px/1 var(--f-serif); letter-spacing: .24em; }
+.s2 .cp { position: absolute; left: 64px; top: 124px; }
+.s2 .col .seal { position: absolute; left: 0; top: 408px; width: 56px; height: 56px; }
+.s2 .fan { left: 1556px; top: 640px; width: 268px; height: 268px; border-radius: 50%; overflow: hidden;
+  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--gold); }
+.s2 .fan svg { position: absolute; left: 0; top: 0; }
+.s2 .fan .sun { position: absolute; left: 70px; top: 64px; width: 40px; height: 40px; border-radius: 50%; background: var(--cinnabar); }
+
+
+.s3 .moon { left: 1288px; top: 120px; width: 400px; height: 400px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242,234,219,.16) 0 58%, rgba(242,234,219,.05) 66%, rgba(242,234,219,0) 72%); }
+.s3 .kick { left: 96px; top: 240px; font: 600 32px/1 var(--f-serif); letter-spacing: .3em; color: var(--gold); }
+.s3 .kick .latin { font-size: 14px; margin-left: 24px; vertical-align: 6px; }
+.s3 .title { left: 88px; top: 320px; font: 400 180px/1.1 var(--f-brush); color: var(--paper); white-space: nowrap; }
+.s3 .lead { left: 96px; top: 568px; width: 712px; color: rgba(242,234,219,.82); }
+
+
+.s4 .h1 { left: 96px; top: 152px; }
+.s4 .band { left: 648px; top: 344px; width: 572px; height: 536px;
+  background: radial-gradient(ellipse 60% 70% at 50% 70%, rgba(178,58,46,.10), rgba(178,58,46,0) 75%); }
+.s4 .bar { bottom: 200px; width: 72px; background: var(--dai); transform-origin: bottom; filter: url(#roughBar); }
+.s4 .bar.hot { background: var(--ink); }
+.s4 .val { width: 72px; text-align: center; font: 600 24px/1 var(--f-serif); color: var(--ink-soft); }
+.s4 .val.hot { color: var(--ink); }
+.s4 .date { top: 900px; width: 72px; text-align: center; font: 400 18px/1 var(--f-serif); letter-spacing: .04em; color: var(--ink-soft); }
+.s4 .base { left: 96px; top: 880px; width: 1386px; height: 1px; background: var(--ink); transform-origin: left; }
+.s4 .lx { left: 812px; top: 372px; width: 0; height: 508px; border-left: 2px dashed var(--cinnabar); }
+.s4 .lxt { left: 762px; top: 936px; width: 104px; text-align: center; font: 600 18px/1 var(--f-serif); letter-spacing: .2em; color: var(--cinnabar); }
+.s4 .brk { left: 680px; top: 360px; width: 510px; height: 14px; border: 2px solid var(--cinnabar); border-bottom: 0; }
+.s4 .brkt { left: 680px; top: 312px; font: 700 24px/1 var(--f-serif); color: var(--cinnabar); letter-spacing: .04em; }
+.s4 .note { left: 1556px; top: 344px; width: 268px; font: 400 24px/1.75 var(--f-serif); }
+.s4 .note .label { display: block; margin-bottom: 16px; }
+
+
+.s5 .h1 { left: 96px; top: 152px; width: 1728px; }
+.s5 .card { top: 312px; width: 560px; height: 568px; border: 1px solid var(--gold); }
+.s5 .card::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(184,151,90,.55); pointer-events: none; }
+.s5 .card.hot { background: rgba(232,220,198,.7); }
+.s5 .cup { position: absolute; left: 48px; top: 48px; width: 152px; height: 152px; border-radius: 50%;
+  background: var(--paper); box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 10px rgba(184,151,90,.12); }
+.s5 .cup::before { content: ""; position: absolute; inset: 22px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, rgba(242,234,219,.55) 0 8%, transparent 9%),
+              radial-gradient(circle at 42% 38%, transparent 30%, rgba(31,29,26,var(--deep)) 100%),
+              radial-gradient(circle at 42% 38%, var(--gold), var(--ochre) 62%); }
+.s5 .orig { position: absolute; left: 232px; top: 64px; }
+.s5 .card .seal { position: absolute; right: 48px; top: 56px; width: 64px; height: 64px; }
+.s5 .name { position: absolute; left: 48px; top: 240px; font: 900 40px/1.2 var(--f-serif); letter-spacing: .06em; }
+.s5 .desc { position: absolute; left: 48px; top: 304px; width: 464px; font: 400 24px/1.75 var(--f-serif); color: var(--ink-soft); }
+.s5 .stats { position: absolute; left: 48px; top: 432px; width: 464px; display: flex; border-top: 1px solid rgba(184,151,90,.7); padding-top: 24px; }
+.s5 .stats div { flex: 1; }
+.s5 .stats .label { display: block; letter-spacing: .12em; margin-bottom: 8px; }
+.s5 .stats b { font: 700 40px/1.1 var(--f-serif); letter-spacing: -.01em; }
+.s5 .stats b small { font: 400 18px/1 var(--f-serif); margin-left: 4px; color: var(--ink-soft); }
+
+
+.s6 .blot { left: -40px; top: 120px; width: 1040px; height: 720px;
+  background: radial-gradient(ellipse 46% 44% at 44% 52%, rgba(62,92,90,.26), rgba(62,92,90,.08) 62%, rgba(62,92,90,0) 78%); --mx: 40%; }
+.s6 .n { left: 76px; top: 176px; font: 900 440px/1 var(--f-serif); letter-spacing: -.04em; color: var(--ink); }
+.s6 .pct { left: 568px; top: 236px; font: 900 160px/1 var(--f-serif); color: var(--cinnabar); }
+.s6 .h1 { left: 1118px; top: 272px; width: 706px; }
+.s6 .body { left: 1118px; top: 456px; width: 640px; }
+.s6 .trend { left: 96px; top: 760px; display: flex; gap: 24px; }
+.s6 .trend div { width: 268px; border-top: 1px solid var(--gold); padding-top: 16px; font: 400 26px/1.4 var(--f-serif); color: var(--ink-soft); }
+.s6 .trend div b { font-weight: 700; color: var(--ink); margin-left: 16px; }
+.s6 .trend div.now { border-top: 2px solid var(--cinnabar); }
+.s6 .trend div.now b { color: var(--cinnabar); }
+
+
+.s7 .sun { left: 330px; top: 220px; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, var(--cinnabar) 0 60%, rgba(178,58,46,.5) 66%, rgba(178,58,46,0) 72%); }
+.s7 .q { top: 176px; font: 400 80px/1 var(--f-brush); letter-spacing: .08em; color: var(--ink); }
+.s7 .q1 { left: 1648px; } .s7 .q2 { left: 1504px; }
+.s7 .who { left: 1384px; top: 184px; font: 600 26px/1 var(--f-serif); letter-spacing: .4em; }
+.s7 .who2 { left: 1336px; top: 186px; }
+.s7 .seal { left: 1378px; top: 320px; width: 64px; height: 64px; }
+
+
+.s8 .title { left: 88px; top: 288px; font: 400 136px/1.2 var(--f-brush); color: var(--ink); white-space: nowrap; }
+.s8 .lead { left: 96px; top: 656px; }
+.s8 .contact { left: 96px; top: 744px; }
+.s8 .contact .latin { display: block; color: var(--gold); margin-top: 12px; }
+.s8 .bigseal { left: 1264px; top: 264px; width: 432px; height: 432px; --mx: 40%; --my: 40%; }
+</style>
+<meta name="description" content="新中式：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="inkEdge" x="-5%" y="-10%" width="110%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.035" numOctaves="3" seed="2" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.1" result="b"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="5" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.9 -.05" result="ga"/>
+      <feComposite in="b" in2="ga" operator="in"/>
+    </filter>
+    <filter id="sealRough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="3" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="11" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 9.4" result="holes"/>
+      <feComposite in="d" in2="holes" operator="in"/>
+    </filter>
+    <filter id="roughBar" x="-10%" y="-5%" width="120%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06 0.012" numOctaves="2" seed="9" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="abs sun a-ink d2"></div>
+  <svg class="abs a-ink" style="left:0;top:0;--mx:70%;--my:80%" width="1920" height="1080" data-bleed
+    data-mtn='[{"base":820,"color":"#3E5C5A","op":0.42,"seed":3,"peaks":[[960,150,110],[1180,290,120],[1420,390,150],[1640,300,110],[1880,360,150]]},
+               {"base":960,"color":"#3E5C5A","op":0.7,"seed":8,"peaks":[[1080,160,90],[1300,250,100],[1540,440,105],[1760,320,120],[1960,260,120]]},
+               {"base":1110,"color":"#1F1D1A","op":0.92,"seed":13,"peaks":[[1240,120,120],[1480,250,95],[1690,380,100],[1900,300,120]]}]'></svg>
+  <div class="abs mist a-mist" data-bleed></div>
+  <h1 class="abs title v a-brush d1">示例茶事</h1>
+  <div class="abs sub v a-fade d3">丙午年度茶事报告</div>
+  <svg class="abs seal a-seal d6" viewBox="0 0 100 100"><g filter="url(#sealRough)"><rect x="3" y="3" width="94" height="94" rx="4" fill="#B23A2E"/>
+    <text x="71" y="29" font-size="36">示</text><text x="71" y="71" font-size="36">例</text><text x="29" y="29" font-size="36">茶</text><text x="29" y="71" font-size="36">事</text></g></svg>
+  <div class="abs side v label a-fade d5">岩骨花香　一年只采一季</div>
+  <div class="abs meta a-fade d6"><span class="latin">Example Tea · Annual Report 2026</span><span class="label">示例茶区　二〇二六年十二月七日　大雪</span></div>
+</section>
+
+
+<section class="slide s2">
+  <div class="hd"><span class="l">示例茶事　丙午年度茶事报告</span><span class="latin">Example · Annual 2026</span></div>
+  <h2 class="abs h1 a-fade">五章，从一座山讲到一杯茶</h2>
+  <div class="abs rule a-grow d1" style="left:364px"></div>
+  <div class="abs rule a-grow d2" style="left:656px"></div>
+  <div class="abs rule a-grow d3" style="left:948px"></div>
+  <div class="abs rule a-grow d4" style="left:1240px"></div>
+  <div class="abs rule a-grow d5" style="left:1532px"></div>
+  <div class="abs col a-fade d1" style="left:96px"><span class="no">壹</span><span class="ct v">一年回看</span><span class="cp v label">三至八页</span></div>
+  <div class="abs col a-fade d2" style="left:388px"><span class="no red">贰</span><span class="ct v">山场与采制</span><span class="cp v label">九至二十页</span>
+    <svg class="seal" viewBox="0 0 100 100"><g filter="url(#sealRough)"><rect x="3" y="3" width="94" height="94" rx="4" fill="#B23A2E"/>
+      <text x="50" y="29" font-size="40">重</text><text x="50" y="71" font-size="40">点</text></g></svg></div>
+  <div class="abs col a-fade d3" style="left:680px"><span class="no">叁</span><span class="ct v">三款主茶</span><span class="cp v label">廿一至廿八页</span></div>
+  <div class="abs col a-fade d4" style="left:972px"><span class="no">肆</span><span class="ct v">茶客与复购</span><span class="cp v label">廿九至卅四页</span></div>
+  <div class="abs col a-fade d5" style="left:1264px"><span class="no">伍</span><span class="ct v">丁未年计划</span><span class="cp v label">卅五至卅八页</span></div>
+  <div class="abs fan a-ink d5">
+    <span class="sun"></span>
+    <svg width="268" height="268" data-mtn='[{"base":190,"color":"#3E5C5A","op":0.45,"seed":4,"peaks":[[40,50,26],[120,96,30],[210,70,30]]},
+      {"base":240,"color":"#3E5C5A","op":0.75,"seed":6,"peaks":[[70,60,22],[170,112,24],[260,70,30]]},
+      {"base":290,"color":"#1F1D1A","op":0.9,"seed":12,"peaks":[[20,40,30],[130,58,26],[230,90,26]]}]'></svg>
+  </div>
+  <div class="ft"><span class="src">界栏之间为一章　朱印为本次汇报重点</span><span class="pg">02<i>雨水</i></span></div>
+</section>
+
+
+<section class="slide s3 dark">
+  <div class="abs moon a-ink"></div>
+  <svg class="abs a-ink d1" style="left:0;top:0;--mx:75%;--my:90%" width="1920" height="1080" data-bleed
+    data-mtn='[{"base":860,"color":"#1F1D1A","op":0.28,"seed":21,"peaks":[[760,120,140],[1040,260,130],[1300,330,140],[1560,270,120],[1860,380,150]]},
+               {"base":990,"color":"#1F1D1A","op":0.5,"seed":22,"peaks":[[300,90,160],[900,160,120],[1180,300,110],[1440,220,100],[1720,400,110],[1960,280,120]]},
+               {"base":1120,"color":"#1F1D1A","op":0.85,"seed":23,"peaks":[[120,80,200],[1000,100,140],[1360,180,120],[1600,260,100],[1860,200,140]]}]'></svg>
+  <div class="abs kick a-fade d2">第贰章<span class="latin">Chapter 02 · Mountain &amp; Craft</span></div>
+  <h2 class="abs title a-brush-h d3">山场与采制</h2>
+  <p class="abs body lead a-fade d5">四百一十二亩茶园散在九处山场。今年春茶晚开四天，七成鲜叶在立夏前后十天内采完。</p>
+  <div class="ft"><span class="src">　</span><span class="pg">03<i>惊蛰</i></span></div>
+</section>
+
+
+<section class="slide s4">
+  <div class="hd"><span class="l">第贰章　山场与采制</span><span class="latin">Example · Annual 2026</span></div>
+  <h2 class="abs h1 a-fade">近七成鲜叶，在立夏前后十天内采下</h2>
+  <div class="abs band a-ink d3"></div>
+  <div class="abs lx a-fade d6"></div>
+  <div class="abs brk a-fade d6"></div>
+  <div class="abs brkt a-fade d6">52.8 千斤　占全季 69%</div>
+
+  <div class="abs bar a-grow d1" style="left:242px;height:58px"></div>
+  <div class="abs bar a-grow d1" style="left:388px;height:127px"></div>
+  <div class="abs bar a-grow d2" style="left:534px;height:216px"></div>
+  <div class="abs bar hot a-grow d2" style="left:680px;height:343px"></div>
+  <div class="abs bar hot a-grow d3" style="left:826px;height:440px"></div>
+  <div class="abs bar hot a-grow d3" style="left:972px;height:393px"></div>
+  <div class="abs bar hot a-grow d4" style="left:1118px;height:285px"></div>
+  <div class="abs bar a-grow d4" style="left:1264px;height:169px"></div>
+  <div class="abs bar a-grow d5" style="left:1410px;height:83px"></div>
+  <div class="abs val a-fade d4" style="left:242px;top:790px">2.1</div>
+  <div class="abs val a-fade d4" style="left:388px;top:721px">4.6</div>
+  <div class="abs val a-fade d4" style="left:534px;top:632px">7.8</div>
+  <div class="abs val hot a-fade d5" style="left:680px;top:505px">12.4</div>
+  <div class="abs val hot a-fade d5" style="left:826px;top:408px">15.9</div>
+  <div class="abs val hot a-fade d5" style="left:972px;top:455px">14.2</div>
+  <div class="abs val hot a-fade d5" style="left:1118px;top:563px">10.3</div>
+  <div class="abs val a-fade d5" style="left:1264px;top:679px">6.1</div>
+  <div class="abs val a-fade d5" style="left:1410px;top:765px">3.0</div>
+  <div class="abs base a-line"></div>
+  <div class="abs date" style="left:242px">4/24</div><div class="abs date" style="left:388px">4/27</div>
+  <div class="abs date" style="left:534px">4/30</div><div class="abs date" style="left:680px">5/03</div>
+  <div class="abs date" style="left:826px">5/06</div><div class="abs date" style="left:972px">5/09</div>
+  <div class="abs date" style="left:1118px">5/12</div><div class="abs date" style="left:1264px">5/15</div>
+  <div class="abs date" style="left:1410px">5/18</div>
+  <div class="abs lxt a-fade d6">立夏 5/5</div>
+  <p class="abs note a-fade d7"><span class="label">采摘批次 · 每三日一批</span>四月下旬连阴七天，开采比去年晚了四天。五月中旬回暖过快，叶片老得也快，窗口只剩十天。</p>
+  <div class="ft"><span class="src">单位：千斤鲜叶　九处山场合计 76.4 千斤　来源：示例茶事采制记录</span><span class="pg">04<i>春分</i></span></div>
+</section>
+
+
+<section class="slide s5">
+  <div class="hd"><span class="l">第叁章　三款主茶</span><span class="latin">Example · Annual 2026</span></div>
+  <h2 class="abs h1 a-fade">肉桂只占一成三的产量，却贡献了四分之一的收入</h2>
+  <div class="abs card hot a-fade d1" style="left:96px">
+    <span class="cup" style="--deep:.5"></span><span class="orig label">正岩 · 牛栏坑</span>
+    <svg class="seal a-seal d5" viewBox="0 0 100 100"><g filter="url(#sealRough)"><rect x="3" y="3" width="94" height="94" rx="4" fill="#B23A2E"/>
+      <text x="50" y="29" font-size="40">主</text><text x="50" y="71" font-size="40">推</text></g></svg>
+    <div class="name">牛栏坑肉桂</div>
+    <p class="desc">桂皮辛香打头，岩韵最显，三泡后回甘。</p>
+    <div class="stats"><div><span class="label">成品</span><b>1,200<small>斤</small></b></div><div><span class="label">定价</span><b>¥2,680</b></div><div><span class="label">收入占比</span><b class="red">25.7%</b></div></div>
+  </div>
+  <div class="abs card a-fade d2" style="left:680px">
+    <span class="cup" style="--deep:.3"></span><span class="orig label">正岩 · 慧苑坑</span>
+    <div class="name">慧苑老枞水仙</div>
+    <p class="desc">六十年老枞，木质香带青苔气，耐泡九道。</p>
+    <div class="stats"><div><span class="label">成品</span><b>2,400<small>斤</small></b></div><div><span class="label">定价</span><b>¥1,580</b></div><div><span class="label">收入占比</span><b>30.2%</b></div></div>
+  </div>
+  <div class="abs card a-fade d3" style="left:1264px">
+    <span class="cup" style="--deep:.4"></span><span class="orig label">正岩 · 拼配</span>
+    <div class="name">正岩大红袍</div>
+    <p class="desc">肉桂与水仙拼配，焙火足而不燥，宜日常。</p>
+    <div class="stats"><div><span class="label">成品</span><b>5,640<small>斤</small></b></div><div><span class="label">定价</span><b>¥980</b></div><div><span class="label">收入占比</span><b>44.1%</b></div></div>
+  </div>
+  <div class="ft"><span class="src">定价为 250 克礼盒零售价　三款合计成品 9,240 斤</span><span class="pg">05<i>清明</i></span></div>
+</section>
+
+
+<section class="slide s6">
+  <div class="hd"><span class="l">第肆章　茶客与复购</span><span class="latin">Example · Annual 2026</span></div>
+  <div class="abs blot a-ink" data-bleed></div>
+  <div class="abs n a-fade d1">63</div>
+  <div class="abs pct a-fade d3">%</div>
+  <h2 class="abs h1 a-fade d3">六成三的茶客，<br>第二年还会回来</h2>
+  <p class="abs body a-fade d4">去年首购的 4,870 位茶客里，3,068 位今年再次下单，人均复购 2.4 次。拉一位新客的成本，是留住一位老客的 5.6 倍。</p>
+  <div class="abs trend">
+    <div class="a-fade d5">二〇二四年<b>51%</b></div>
+    <div class="a-fade d6">二〇二五年<b>57%</b></div>
+    <div class="now a-fade d7">二〇二六年<b>63%</b></div>
+  </div>
+  <div class="ft"><span class="src">复购：首购后 12 个月内再次下单　来源：示例茶事会员系统</span><span class="pg">06<i>谷雨</i></span></div>
+</section>
+
+
+<section class="slide s7">
+  <div class="hd"><span class="l">第贰章　山场与采制</span><span class="latin">Example · Annual 2026</span></div>
+  <div class="abs sun a-ink d1"></div>
+  <svg class="abs a-ink" style="left:0;top:0;--mx:30%;--my:80%" width="1920" height="1080" data-bleed
+    data-mtn='[{"base":800,"color":"#3E5C5A","op":0.38,"seed":31,"peaks":[[-40,300,150],[260,240,110],[560,460,120],[820,300,110],[1060,140,120]]},
+               {"base":930,"color":"#3E5C5A","op":0.68,"seed":32,"peaks":[[80,380,110],[380,300,90],[640,560,95],[900,260,100],[1140,120,110]]},
+               {"base":1100,"color":"#1F1D1A","op":0.9,"seed":33,"peaks":[[-20,420,120],[220,240,100],[480,300,90],[760,200,110],[1000,90,130]]}]'></svg>
+  <blockquote class="abs q q1 v a-brush d2">茶是山写的字</blockquote>
+  <blockquote class="abs q q2 v a-brush d4">人只负责不写错</blockquote>
+  <div class="abs who v a-fade d6">示例茶师</div>
+  <div class="abs who2 v label a-fade d6">示例茶事首席焙茶师　焙火二十六年</div>
+  <svg class="abs seal a-seal d7" viewBox="0 0 100 100"><g filter="url(#sealRough)"><rect x="3" y="3" width="94" height="94" rx="4" fill="#B23A2E"/>
+    <text x="50" y="29" font-size="40">示</text><text x="50" y="71" font-size="40">例</text></g></svg>
+  <div class="ft"><span class="src">二〇二六年五月六日　记于示例焙房</span><span class="pg">07<i>立夏</i></span></div>
+</section>
+
+
+<section class="slide s8">
+  <svg class="abs a-ink" style="left:0;top:0;--mx:50%;--my:100%" width="1920" height="1080" data-bleed
+    data-mtn='[{"base":1060,"color":"#3E5C5A","op":0.22,"seed":41,"peaks":[[200,90,160],[620,140,150],[1060,110,140],[1480,180,150],[1860,130,150]]},
+               {"base":1140,"color":"#3E5C5A","op":0.35,"seed":42,"peaks":[[420,120,140],[900,90,130],[1300,160,120],[1700,120,140]]}]'></svg>
+  <h2 class="abs title a-brush-h d1">明年谷雨，<br>山中再见。</h2>
+  <p class="abs body lead a-fade d4">丁未年春茶预约，将于二〇二七年立春开放。</p>
+  <div class="abs contact label a-fade d5">示例茶事　示例茶区 · 示例地点　000-0000-0000<span class="latin">example.com</span></div>
+  <svg class="abs seal bigseal a-ink d2" viewBox="0 0 100 100"><g filter="url(#sealRough)"><rect x="3" y="3" width="94" height="94" rx="3" fill="#B23A2E"/>
+    <text x="71" y="29" font-size="36">示</text><text x="71" y="71" font-size="36">例</text><text x="29" y="29" font-size="36">茶</text><text x="29" y="71" font-size="36">事</text></g></svg>
+  <div class="ft"><span class="src">　</span><span class="pg">08<i>小满</i></span></div>
+</section>
+
+</main>
+<script>
+
+(function () {
+  function rnd(seed) { let s = seed * 9301 + 49297; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+  document.querySelectorAll('svg[data-mtn]').forEach((svg, si) => {
+    const layers = JSON.parse(svg.dataset.mtn);
+    const W = +svg.getAttribute('width');
+    const step = W > 600 ? 6 : 2;
+    let defs = '<defs>', body = '';
+    layers.forEach((L, i) => {
+      const r = rnd(L.seed || i + 1), ph = [r() * 6.3, r() * 6.3, r() * 6.3];
+      const top = L.base - Math.max(...L.peaks.map((p) => p[1]));
+      defs += `<linearGradient id="mg${si}_${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${top}" x2="0" y2="${L.base}">` +
+        `<stop offset="0" stop-color="${L.color}" stop-opacity="${L.op}"/>` +
+        `<stop offset=".35" stop-color="${L.color}" stop-opacity="${(L.op * 0.78).toFixed(3)}"/>` +
+        `<stop offset="1" stop-color="${L.color}" stop-opacity="0"/></linearGradient>`;
+      const k = W / 1920;
+      let d = `M${-40 * k} ${L.base + 60}`;
+      for (let x = -40 * k; x <= W + 40 * k; x += step) {
+        let s = 0;
+        for (const [px, h, w] of L.peaks) { const t = (x - px) / w; s += Math.pow(h * Math.exp(-t * t), 4); }
+        const hh = Math.pow(s, 0.25);
+        const n = (Math.sin(x / (34 * k) + ph[0]) * 4 + Math.sin(x / (11 * k) + ph[1]) * 1.6 + Math.sin(x / (83 * k) + ph[2]) * 7) * k;
+        d += ` L${x.toFixed(1)} ${(L.base - hh - n * Math.min(1, hh / (60 * k) + 0.2)).toFixed(1)}`;
+      }
+      d += ` L${W + 40 * k} ${L.base + 60} Z`;
+      body += `<path d="${d}" fill="url(#mg${si}_${i})" filter="url(#inkEdge)"/>`;
+    });
+    svg.innerHTML = defs + '</defs>' + body;
+  });
+
+  const fret = (x, y, sx, sy) => `<path transform="translate(${x} ${y}) scale(${sx} ${sy})" d="M0 0 H30 V30 H6 V6 H22 V22 H14 V14" />`;
+  const frame = `<svg class="abs frame" width="1920" height="1080" data-bleed fill="none" stroke-width="1.2">` +
+    `<rect x="40" y="40" width="1840" height="1000" />` + fret(48, 48, 1, 1) + fret(1872, 48, -1, 1) + fret(48, 1032, 1, -1) + fret(1872, 1032, -1, -1) + `</svg>`;
+  document.querySelectorAll('.slide').forEach((s) => {
+    s.insertAdjacentHTML('beforeend', frame);
+    s.lastElementChild.setAttribute('stroke', 'rgba(184,151,90,.8)');
+  });
+})();
+</script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+</body>
+</html>

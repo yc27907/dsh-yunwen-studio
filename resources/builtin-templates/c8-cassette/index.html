@@ -1,0 +1,714 @@
+<!doctype html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>磁带未来主义 · 公开示例</title>
+
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0b; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+         visibility: hidden; opacity: 0; }
+.slide.is-active { visibility: visible; opacity: 1; z-index: 2; }
+
+html:not(.fonts-ready) .deck { visibility: hidden; }
+
+.deck-counter { position: fixed; right: 14px; bottom: 10px; z-index: 99; font: 12px/1 monospace;
+                color: #fff8; background: #0006; padding: 4px 8px; border-radius: 3px; pointer-events: none; }
+
+
+html.static *, html.static *::before, html.static *::after {
+  animation-delay: 0s !important; animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+}
+html.static .deck-counter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+</style>
+<style>
+:root {
+  --shell: #D9D1C0; --shell-2: #C7BEAB; --shell-dark: #2C2A27; --screen: #0C100D;
+  --phosphor: #7DFF9A; --label: #E8692A; --ink: #1E1D1B; --paper: #F4EFE3;
+  --s1: #C8362B; --s2: #E8692A; --s3: #F2A93B; --s4: #E9CF6A;
+  --glow: 0 0 6px rgba(125,255,154,.6), 0 0 18px rgba(125,255,154,.25);
+  --f-brand: "Trebuchet MS", "Segoe UI", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-body: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --f-screen: "Consolas", "Cascadia Mono", "Microsoft YaHei", monospace, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, monospace;
+  --f-label: "Bahnschrift", "Arial Narrow", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif;
+  --ease-mech: cubic-bezier(.6,0,.4,1);
+  --type: 24ms;
+}
+.slide { background: var(--shell-dark); color: var(--ink); font-family: var(--f-body); }
+.abs { position: absolute; }
+
+
+.case { position: absolute; left: 24px; top: 24px; width: 1872px; height: 1032px; border-radius: 24px; background: var(--shell);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 0 rgba(0,0,0,.10), inset 0 0 0 1px rgba(0,0,0,.10); overflow: hidden; }
+.case::after { content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: multiply; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .37  0 0 0 0 .3  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.screw { position: absolute; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #EAE4D6, var(--shell-2) 55%, #A39A87);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), 0 1px 0 rgba(255,255,255,.7); }
+.screw::before, .screw::after { content: ""; position: absolute; left: 5.5px; top: 2px; width: 1px; height: 8px; background: rgba(30,29,27,.75); }
+.screw::after { transform: rotate(90deg); }
+.sc-tl { left: 56px; top: 56px; transform: rotate(18deg); } .sc-tr { left: 1852px; top: 56px; transform: rotate(-31deg); }
+.sc-bl { left: 56px; top: 1012px; transform: rotate(52deg); } .sc-br { left: 1852px; top: 1012px; transform: rotate(7deg); }
+
+
+.brand { font: 600 120px/.92 var(--f-brand); letter-spacing: -.01em; }
+.h1 { font: 700 56px/1.2 var(--f-brand); letter-spacing: -.005em; }
+.e { font-weight: 600; }
+.body { font: 400 26px/1.6 var(--f-body); }
+.label { font: 700 16px/1.2 var(--f-label); letter-spacing: .14em; text-transform: uppercase; }
+.muted { color: rgba(30,29,27,.62); }
+.ph { color: var(--phosphor); text-shadow: var(--glow); font-family: var(--f-screen); font-weight: 400; }
+
+
+.screen { position: absolute; border-radius: 16px; background: var(--screen); overflow: hidden;
+  box-shadow: 0 0 0 8px var(--shell-dark), 0 0 0 10px rgba(0,0,0,.25), 0 -2px 0 10px rgba(0,0,0,.18), 0 3px 0 11px rgba(255,255,255,.55); }
+.screen::before { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(158deg, rgba(255,255,255,.07), rgba(255,255,255,0) 38%); }
+.screen::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit;
+  background: repeating-linear-gradient(0deg, #0000 0 2px, #0003 2px 3px),
+              radial-gradient(ellipse 115% 95% at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.55) 100%);
+  box-shadow: inset 0 0 60px #000a; }
+.crt { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.flash { position: absolute; inset: 0; z-index: 4; background: #EFFFF3; opacity: 0; pointer-events: none; }
+.slide.is-active .crt.on { animation: crtOn 900ms linear both; }
+@keyframes crtOn {
+  0%   { transform: scale(.55, .004); background: #EFFFF3; }
+  22%  { transform: scale(1, .004); background: #EFFFF3; }
+  50%  { transform: scale(1, 1); background: #EFFFF3; }
+  70%  { background: var(--screen); }
+  100% { transform: none; }
+}
+.slide.is-active .flash.on { animation: flash 900ms linear both; }
+@keyframes flash { 0%, 45% { opacity: 0; } 55% { opacity: .85; } 100% { opacity: 0; } }
+
+
+.tl { display: block; white-space: pre; }
+.slide.is-active .tl { animation: type calc(var(--n) * var(--type)) steps(var(--n)) var(--d, 0ms) both; }
+@keyframes type { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px -40px -20px -20px); } }
+.cur { display: inline-block; width: .58em; height: 1em; background: var(--phosphor); box-shadow: var(--glow); vertical-align: -.14em; }
+.slide.is-active .cur { animation: blink 1060ms steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.slide.is-active .flicker { animation: flicker 120ms steps(1) 1 both; }
+@keyframes flicker { 0% { opacity: .3; } 33% { opacity: 1; } 66% { opacity: .3; } 100% { opacity: 1; } }
+
+
+.row { display: flex; align-items: baseline; white-space: nowrap; }
+.lead { flex: 1; height: .5em; margin: 0 .5em; align-self: baseline;
+  background: radial-gradient(circle, var(--phosphor) 0 1.6px, transparent 2.2px) 0 100% / 14px 6px repeat-x;
+  filter: drop-shadow(0 0 3px rgba(125,255,154,.6)); }
+
+
+.key { position: absolute; width: 72px; height: 48px; border-radius: 6px;
+  background: linear-gradient(180deg, #3B3834, var(--shell-dark) 45%);
+  box-shadow: 0 4px 0 #161513, 0 7px 10px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.14);
+  display: grid; place-items: center; }
+.key svg { display: block; }
+.keylab { position: absolute; font: 700 16px/1 var(--f-label); letter-spacing: .14em; }
+.led { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #7A6F62;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+.led.on { background: radial-gradient(circle at 40% 35%, #FFD2B0, var(--label) 55%); box-shadow: 0 0 8px var(--label), 0 0 2px var(--label); }
+.stripes i { display: block; height: 16px; }
+.stripes i:nth-child(1) { background: var(--s1); } .stripes i:nth-child(2) { background: var(--s2); }
+.stripes i:nth-child(3) { background: var(--s3); } .stripes i:nth-child(4) { background: var(--s4); }
+.grille { position: absolute; height: 112px;
+  background: repeating-linear-gradient(180deg, #A79E8B 0 1px, var(--shell-2) 1px 4px, transparent 4px 12px); }
+.plate { position: absolute; border-radius: 6px; background: var(--shell-dark); color: var(--shell); display: flex; align-items: center; gap: 48px;
+  padding: 0 32px 0 56px; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 1px 0 rgba(255,255,255,.5); }
+.plate::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 24px; background: var(--label); border-radius: 6px 0 0 6px; }
+.plate .sp { flex: 1; }
+.ft { position: absolute; left: 96px; right: 96px; top: 960px; display: flex; justify-content: space-between; color: rgba(30,29,27,.62); }
+
+.slide.is-active .a-fade { animation: stepIn 240ms steps(3) both; }
+@keyframes stepIn { from { opacity: 0; } }
+.d1 { animation-delay: 150ms !important; } .d2 { animation-delay: 300ms !important; } .d3 { animation-delay: 450ms !important; }
+.d4 { animation-delay: 600ms !important; } .d5 { animation-delay: 750ms !important; } .d6 { animation-delay: 900ms !important; }
+
+
+.s1 .term { left: 64px; top: 56px; font-size: 32px; line-height: 48px; }
+.s1 .load { left: 64px; top: 608px; font-size: 32px; line-height: 48px; display: flex; gap: 24px; align-items: center; }
+.s1 .bar { width: 720px; height: 24px; background: repeating-linear-gradient(90deg, var(--phosphor) 0 16px, transparent 16px 24px);
+  filter: drop-shadow(0 0 4px rgba(125,255,154,.7)); }
+.slide.is-active.s1 .bar { animation: type 1200ms steps(30) 5400ms both; }
+.s1 .brand { left: 1386px; top: 104px; }
+.s1 .kick { left: 1392px; top: 360px; }
+.s1 .title { left: 1392px; top: 392px; font: 700 56px/1.2 var(--f-body); }
+.s1 .note { left: 1392px; top: 808px; }
+
+
+.s2 { background: var(--shell); }
+.s2 .screen { left: 24px; top: 24px; width: 1872px; height: 1032px; }
+.s2 .top { left: 72px; right: 72px; top: 48px; font-size: 24px; line-height: 32px; display: flex; justify-content: space-between; opacity: .6; }
+.s2 .mm { left: 72px; top: 120px; font-size: 36px; line-height: 48px; }
+.s2 .rule { left: 72px; top: 188px; width: 1728px; height: 2px; background: var(--phosphor); opacity: .4; box-shadow: var(--glow); transform-origin: left; }
+.slide.is-active.s2 .rule { animation: type 600ms steps(24) 200ms both; }
+.s2 .sub { left: 72px; top: 216px; font-size: 24px; line-height: 32px; opacity: .72; }
+.s2 .menu { left: 72px; top: 296px; width: 1040px; font-size: 36px; }
+.s2 .menu .row { height: 88px; align-items: center; padding: 0 32px; }
+.s2 .menu .k { width: 4ch; }
+.s2 .menu .lead { align-self: center; height: 6px; background-position: 0 50%; }
+.s2 .hi { left: 72px; top: 296px; width: 1040px; height: 88px; background: var(--phosphor); mix-blend-mode: difference;
+  box-shadow: 0 0 18px rgba(125,255,154,.35); }
+.slide.is-active.s2 .hi { animation: hop 2400ms steps(1, end) 1500ms both; }
+@keyframes hop { 0% { transform: translateY(0); } 14% { transform: translateY(88px); } 28% { transform: translateY(176px); }
+  42% { transform: translateY(264px); } 56% { transform: translateY(352px); } 70%, 100% { transform: translateY(0); } }
+.s2 .stat { left: 1192px; top: 296px; width: 608px; font-size: 24px; line-height: 56px; }
+.s2 .stat .t { opacity: .6; }
+.s2 .vault { left: 1192px; top: 736px; font-size: 24px; line-height: 32px; }
+.s2 .prompt { left: 72px; top: 936px; font-size: 24px; line-height: 32px; }
+.s2 .hint { right: 72px; top: 940px; font-size: 18px; line-height: 24px; opacity: .6; }
+
+
+.s3 .tape { left: 320px; top: 140px; width: 1280px; height: 800px; filter: drop-shadow(0 30px 40px rgba(0,0,0,.45)); }
+.s3 .side { left: 424px; top: 228px; font: 700 24px/1 var(--f-label); letter-spacing: .14em; }
+.s3 .spec { left: 576px; top: 232px; }
+.s3 .ttl { left: 424px; top: 300px; font: 700 72px/1.15 var(--f-body); letter-spacing: -.01em; }
+.s3 .sub { left: 424px; top: 418px; font: 400 24px/1.4 var(--f-body); color: rgba(30,29,27,.72); }
+.s3 .no { left: 1288px; top: 214px; width: 208px; text-align: right; font: 700 160px/1 "Trebuchet MS", "Segoe UI", sans-serif, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif, sans-serif; color: var(--label); letter-spacing: -.02em; }
+.s3 .sec { left: 424px; top: 500px; }
+.s3 .rec { left: 1096px; top: 500px; width: 400px; text-align: right; }
+.s3 .reel { transform-box: fill-box; transform-origin: center; }
+.slide.is-active.s3 .reel.l { animation: spin 4s linear infinite; }
+.slide.is-active.s3 .reel.r { animation: spin 6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+
+.s5 .cap { left: 96px; top: 256px; }
+.s5 .house { left: 96px; top: 296px; width: 880px; height: 288px; border-radius: 12px; background: var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.08), inset 0 -3px 0 rgba(0,0,0,.4), 0 2px 0 rgba(255,255,255,.6); }
+.s5 .win { position: absolute; top: 24px; width: 160px; height: 240px; border-radius: 4px; background: var(--shell-dark); overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.6); }
+.s5 .win::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,0) 24%, rgba(0,0,0,0) 49.6%, rgba(0,0,0,.55) 50%, rgba(0,0,0,0) 50.6%, rgba(0,0,0,0) 76%, rgba(0,0,0,.6)); }
+.s5 .strip { display: block; font: 700 200px/240px var(--f-label); color: var(--shell); text-align: center; transform: translateY(calc(var(--i) * -240px)); }
+.s5 .strip span { display: block; height: 240px; }
+.slide.is-active.s5 .strip { animation: roll var(--t) steps(var(--i)) 300ms both; }
+@keyframes roll { from { transform: translateY(0); } }
+.s5 .unit { left: 1000px; top: 520px; }
+.s5 .rkl { left: 96px; top: 640px; }
+.s5 .meta { left: 200px; top: 674px; line-height: 1.6; }
+.s5 .h1 { left: 1118px; top: 296px; width: 706px; }
+.s5 .body { left: 1118px; top: 464px; width: 680px; }
+.s5 .lvl { left: 1118px; top: 640px; }
+.s5 .lights { left: 1118px; top: 676px; display: flex; }
+.s5 .lights div { width: 56px; position: relative; height: 56px; }
+.s5 .lights .led { left: 0; top: 0; }
+.s5 .lights span { position: absolute; left: 0; top: 30px; font: 700 16px/1 var(--f-label); letter-spacing: .06em; color: rgba(30,29,27,.62); }
+.slide.is-active.s5 .lights .led.on { animation: stepIn 1ms steps(1) both; }
+
+
+.s6 .h1 { left: 120px; top: 96px; }
+.s6 .screen { left: 120px; top: 200px; width: 1200px; height: 680px; }
+.s6 .osc { position: absolute; left: 0; top: 0; }
+.s6 .ax { font-size: 18px; line-height: 24px; }
+.slide.is-active.s6 .trace { animation: sweep 2200ms linear 400ms both; }
+@keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.s6 .dot { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: #EFFFF3;
+  box-shadow: 0 0 8px 3px var(--phosphor), 0 0 24px 6px rgba(125,255,154,.45);
+  offset-path: path("M80 401.6 L128 388.8 L176 376 L224 368 L272 360 L320 353.6 L368 350.4 L416 347.2 L464 308.8 L512 259.84 L560 235.2 L608 217.6 L656 208 L704 260.8 L752 203.2 L800 190.4 L848 182.4 L896 177.6 L944 184 L992 187.2 L1040 176 L1088 168 L1136 180.8");
+  offset-distance: 100%; offset-rotate: 0deg; }
+.slide.is-active.s6 .dot { animation: ride 2200ms linear 400ms both; }
+@keyframes ride { from { offset-distance: 0%; } }
+.s6 .vu { left: 1392px; width: 408px; height: 320px; border-radius: 12px; background: var(--shell-dark);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 #161513, 0 2px 0 1px rgba(255,255,255,.4); }
+.s6 .vu svg { position: absolute; left: 24px; top: 24px; border-radius: 6px; }
+.s6 .vu .ch { position: absolute; left: 24px; top: 244px; color: var(--shell); }
+.s6 .vu .rd { position: absolute; left: 24px; top: 268px; font: 700 40px/40px var(--f-label); color: var(--shell); letter-spacing: .02em; }
+.s6 .vu .rd small { font-size: 16px; letter-spacing: .14em; margin-left: 8px; opacity: .7; }
+.s6 .vu .lamp { left: 370px; top: 256px; }
+.s6 .needle { transform-box: view-box; transform-origin: 180px 232px; transform: rotate(var(--a)); }
+.slide.is-active.s6 .needle { animation: needle 1400ms var(--ease-mech) 600ms both; }
+@keyframes needle { 0% { transform: rotate(-50deg); } 62% { transform: rotate(calc(var(--a) + 6deg)); }
+  80% { transform: rotate(calc(var(--a) - 2deg)); } 100% { transform: rotate(var(--a)); } }
+
+
+.s7 .h1 { left: 96px; top: 96px; }
+.s7 .screen { top: 200px; width: 800px; height: 680px; }
+.s7 .A { left: 96px; } .s7 .B { left: 1024px; }
+.s7 .in { position: absolute; inset: 0; font-size: 32px; line-height: 48px; }
+.s7 .A .in { opacity: .6; }
+.slide.is-active.s7 .B .in { animation: bright 1200ms var(--ease-mech) 400ms both; }
+@keyframes bright { from { opacity: .6; } }
+.s7 .hd { position: absolute; left: 48px; right: 48px; top: 40px; display: flex; justify-content: space-between; }
+.s7 .rl { position: absolute; left: 48px; right: 48px; top: 104px; height: 2px; background: var(--phosphor); opacity: .35; }
+.s7 .big { position: absolute; left: 48px; top: 136px; font-size: 96px; line-height: 104px; }
+.s7 .big small { font-size: 32px; margin-left: 16px; }
+.s7 .tag { position: absolute; left: 400px; top: 160px; background: var(--phosphor); color: var(--screen); text-shadow: none; padding: 4px 16px;
+  box-shadow: 0 0 14px rgba(125,255,154,.45); }
+.s7 .capt { position: absolute; left: 48px; top: 248px; }
+.s7 .rows { position: absolute; left: 48px; right: 48px; top: 336px; line-height: 64px; }
+.s7 .meter { position: absolute; left: 48px; top: 584px; }
+.s7 .fl { left: 896px; width: 128px; text-align: center; }
+.s7 .slot { left: 954px; top: 264px; width: 12px; height: 560px; border-radius: 6px; background: var(--screen);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.6); }
+.s7 .knob { left: 916px; top: 464px; width: 88px; height: 48px; border-radius: 6px;
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 6px, rgba(0,0,0,.14) 6px 8px), linear-gradient(180deg, #E6DFD0, var(--shell-2));
+  box-shadow: 0 4px 0 #9C937F, 0 8px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.7); }
+.s7 .knob::after { content: ""; position: absolute; left: 8px; right: 8px; top: 23px; height: 2px; background: var(--label); }
+.slide.is-active.s7 .knob { animation: push 1200ms var(--ease-mech) 400ms both; }
+@keyframes push { from { transform: translateY(336px); } }
+
+
+.s9 .screen { left: 120px; top: 120px; width: 1200px; height: 720px; }
+.s9 .term { left: 64px; top: 64px; font-size: 40px; line-height: 64px; }
+.s9 .tail { left: 64px; top: 600px; font-size: 40px; line-height: 64px; opacity: .45; }
+.s9 .brandS { left: 1390px; top: 112px; font: 600 56px/1 var(--f-brand); letter-spacing: -.005em; }
+.s9 .org { left: 1392px; top: 192px; font: 400 26px/1.6 var(--f-body); }
+.s9 .ext { left: 1392px; top: 290px; }
+.s9 .ledlab { left: 1416px; top: 602px; }
+.s9 .eject { position: absolute; left: 1392px; top: 640px; width: 408px; height: 192px; border: 0; border-radius: 10px; cursor: pointer;
+  background: linear-gradient(180deg, #3B3834, var(--shell-dark) 40%);
+  box-shadow: 0 8px 0 #161513, 0 12px 18px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.14);
+  color: var(--shell); font: 700 40px/1 var(--f-label); letter-spacing: .14em; text-align: left; padding: 0 32px; transition: transform 80ms, box-shadow 80ms; }
+.s9 .eject:active { transform: translateY(8px); box-shadow: 0 0 0 #161513, inset 0 1px 0 rgba(255,255,255,.14); }
+.s9 .eject svg { position: absolute; right: 32px; top: 48px; }
+.s9 .eject .t { position: absolute; left: 32px; bottom: 32px; }
+.s9 .crt.off { animation: crtOff 600ms linear forwards !important; }
+@keyframes crtOff { 0% { transform: none; filter: none; } 45% { transform: scale(1, .004); filter: brightness(3); }
+  80% { transform: scale(.004, .004); filter: brightness(4); } 100% { transform: scale(0, 0); opacity: 0; } }
+</style>
+<meta name="description" content="磁带未来主义：公开排版示例，内容与数据仅供演示。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<main class="deck">
+
+
+<section class="slide s1">
+  <div class="case"></div>
+  <i class="screw sc-tl"></i><i class="screw sc-tr"></i><i class="screw sc-bl"></i><i class="screw sc-br"></i>
+  <div class="screen" style="left:120px;top:120px;width:1200px;height:720px">
+    <div class="crt on">
+      <div class="abs ph term">
+        <span class="tl" style="--n:30;--d:900ms">TAPE VAULT OS V2.6 / 示例声音档案馆</span>
+        <span class="tl" style="--n:1;--d:1600ms"> </span>
+        <span class="tl" style="--n:40;--d:1700ms">&gt; SYSTEM BOOT ....................... OK</span>
+        <span class="tl" style="--n:40;--d:2700ms">&gt; HEAD AZIMUTH ALIGN ................ OK</span>
+        <span class="tl" style="--n:40;--d:3700ms">&gt; MOUNT /VAULT-03 ............... 48,216</span>
+        <span class="tl" style="--n:25;--d:4700ms">&gt; LOADING REPORT_2026.DAT</span>
+        <span class="tl" style="--n:3;--d:5350ms">&gt; <i class="cur"></i></span>
+      </div>
+      <div class="abs ph load"><span>LOAD</span><span class="bar"></span><span class="tl" style="--n:4;--d:6600ms">100%</span></div>
+    </div>
+    <div class="flash on"></div>
+  </div>
+
+  <div class="abs brand a-fade d2">TAPE<br>VAULT</div>
+  <div class="abs label kick a-fade d3">Annual Report · 2026 年度报告</div>
+  <h1 class="abs title a-fade d4">四万盘老磁带，<br>两年救回来</h1>
+
+  <span class="keylab" style="left:1392px;top:600px">PLAY</span>
+  <span class="keylab" style="left:1488px;top:600px">REC</span>
+  <span class="keylab" style="left:1584px;top:600px">EJECT</span>
+  <span class="keylab" style="left:1688px;top:600px">POWER</span>
+  <div class="key" style="left:1392px;top:624px"><svg width="18" height="20"><path d="M2 1 L17 10 L2 19Z" fill="#D9D1C0"/></svg></div>
+  <div class="key" style="left:1488px;top:624px"><svg width="18" height="18"><circle cx="9" cy="9" r="8" fill="#E8692A"/></svg></div>
+  <div class="key" style="left:1584px;top:624px"><svg width="22" height="20"><path d="M11 1 L21 12 L1 12Z M1 15 H21 V19 H1Z" fill="#D9D1C0"/></svg></div>
+  <i class="led on" style="left:1688px;top:641px"></i>
+
+  <div class="abs stripes" style="left:1392px;top:720px;width:408px"><i></i><i></i><i></i><i></i></div>
+  <div class="abs label note muted">Stereo · Type II · Dolby NR · 96K/24Bit</div>
+
+  <div class="plate label" style="left:120px;top:896px;width:1680px;height:64px">
+    <span>Model TV-2026</span><span>示例声音档案馆 · 数字化中心</span><span class="sp"></span><span>Serial 0048216</span><span>2026.12.10</span>
+  </div>
+</section>
+
+
+<section class="slide s2">
+  <div class="screen">
+    <div class="crt">
+      <div class="abs ph top"><span>TAPE VAULT OS V2.6 ─ REPORT_2026.DAT</span><span>2026.12.10 23:19</span></div>
+      <div class="abs ph mm"><span class="tl" style="--n:9;--d:0ms">MAIN MENU</span></div>
+      <div class="abs rule"></div>
+      <div class="abs ph sub"><span class="tl" style="--n:24;--d:300ms">// 共 5 段，重点在 [2] 流水线与 [3] 产能</span></div>
+      <div class="abs ph menu">
+        <div class="row tl" style="--n:12;--d:500ms"><span class="k">[1]</span><span>馆藏普查</span><span class="lead"></span><span>03</span></div>
+        <div class="row tl" style="--n:12;--d:700ms"><span class="k">[2]</span><span>数字化流水线</span><span class="lead"></span><span>09</span></div>
+        <div class="row tl" style="--n:12;--d:900ms"><span class="k">[3]</span><span>产能与质量</span><span class="lead"></span><span>15</span></div>
+        <div class="row tl" style="--n:12;--d:1100ms"><span class="k">[4]</span><span>两种方法对比</span><span class="lead"></span><span>21</span></div>
+        <div class="row tl" style="--n:12;--d:1300ms"><span class="k">[5]</span><span>2027 计划</span><span class="lead"></span><span>27</span></div>
+      </div>
+      <div class="abs hi"></div>
+      <div class="abs ph stat">
+        <div class="t tl" style="--n:13;--d:800ms">SYSTEM STATUS</div>
+        <div class="row tl" style="--n:20;--d:1000ms"><span>REELS</span><span class="lead"></span><span>48,216</span></div>
+        <div class="row tl" style="--n:20;--d:1150ms"><span>HOURS</span><span class="lead"></span><span>61,730 H</span></div>
+        <div class="row tl" style="--n:20;--d:1300ms"><span>STORAGE</span><span class="lead"></span><span>128 TB ×2</span></div>
+        <div class="row tl" style="--n:20;--d:1450ms"><span>FORMAT</span><span class="lead"></span><span>WAV 96K/24</span></div>
+        <div class="row tl" style="--n:20;--d:1600ms"><span>PASS RATE</span><span class="lead"></span><span>94.2%</span></div>
+        <div class="row tl" style="--n:20;--d:1750ms"><span>LINES</span><span class="lead"></span><span>2 ONLINE</span></div>
+      </div>
+      <div class="abs ph vault"><span class="tl" style="--n:28;--d:1900ms">VAULT 68%  ■■■■■■■□□□  / 70,800</span></div>
+      <div class="abs ph prompt">&gt; <i class="cur"></i></div>
+      <div class="abs ph hint">SELECT ▲▼    ENTER ◀┘</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide s3">
+  <svg class="abs tape" width="1280" height="800" viewBox="0 0 1280 800">
+    <defs>
+      <clipPath id="win"><rect x="448" y="532" width="384" height="128" rx="10"/></clipPath>
+    </defs>
+    <rect width="1280" height="800" rx="32" fill="#D9D1C0"/>
+    <rect x="1.5" y="1.5" width="1277" height="797" rx="31" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="3"/>
+    <rect x="20" y="20" width="1240" height="760" rx="20" fill="none" stroke="#C7BEAB" stroke-width="3"/>
+
+    <rect x="64" y="56" width="1152" height="400" rx="12" fill="#F4EFE3"/>
+    <rect x="64" y="400" width="1152" height="12" fill="#C8362B"/><rect x="64" y="412" width="1152" height="12" fill="#E8692A"/>
+    <rect x="64" y="424" width="1152" height="12" fill="#F2A93B"/><rect x="64" y="436" width="1152" height="12" fill="#E9CF6A"/>
+
+    <rect x="176" y="484" width="928" height="224" rx="112" fill="#2C2A27"/>
+    <rect x="448" y="532" width="384" height="128" rx="10" fill="#1E1D1B"/>
+    <g clip-path="url(#win)">
+      <circle cx="360" cy="596" r="172" fill="#E8692A" fill-opacity=".2"/>
+      <circle cx="360" cy="596" r="172" fill="none" stroke="#1E1D1B" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 5"/>
+      <circle cx="920" cy="596" r="124" fill="#E8692A" fill-opacity=".2"/>
+      <rect x="448" y="532" width="384" height="40" fill="#FFFFFF" fill-opacity=".05"/>
+    </g>
+    <rect x="448" y="532" width="384" height="128" rx="10" fill="none" stroke="#C7BEAB" stroke-opacity=".35" stroke-width="2"/>
+    <g fill="#0C100D" stroke="#C7BEAB" stroke-width="3">
+      <circle cx="360" cy="596" r="100"/><circle cx="920" cy="596" r="100"/>
+    </g>
+    <g class="reel l">
+      <circle cx="360" cy="596" r="58" fill="#F4EFE3"/>
+      <circle cx="360" cy="596" r="38" fill="#0C100D"/>
+      <g fill="#F4EFE3">
+        <rect x="354" y="558" width="12" height="16"/><rect x="354" y="558" width="12" height="16" transform="rotate(60 360 596)"/>
+        <rect x="354" y="558" width="12" height="16" transform="rotate(120 360 596)"/><rect x="354" y="558" width="12" height="16" transform="rotate(180 360 596)"/>
+        <rect x="354" y="558" width="12" height="16" transform="rotate(240 360 596)"/><rect x="354" y="558" width="12" height="16" transform="rotate(300 360 596)"/>
+      </g>
+      <circle cx="360" cy="546" r="5" fill="#2C2A27"/>
+    </g>
+    <g class="reel r">
+      <circle cx="920" cy="596" r="58" fill="#F4EFE3"/>
+      <circle cx="920" cy="596" r="38" fill="#0C100D"/>
+      <g fill="#F4EFE3">
+        <rect x="914" y="558" width="12" height="16"/><rect x="914" y="558" width="12" height="16" transform="rotate(60 920 596)"/>
+        <rect x="914" y="558" width="12" height="16" transform="rotate(120 920 596)"/><rect x="914" y="558" width="12" height="16" transform="rotate(180 920 596)"/>
+        <rect x="914" y="558" width="12" height="16" transform="rotate(240 920 596)"/><rect x="914" y="558" width="12" height="16" transform="rotate(300 920 596)"/>
+      </g>
+      <circle cx="920" cy="546" r="5" fill="#2C2A27"/>
+    </g>
+
+    <polygon points="352,716 928,716 992,800 288,800" fill="#C7BEAB"/>
+    <rect x="352" y="722" width="576" height="5" fill="#1E1D1B" fill-opacity=".85"/>
+    <g fill="#2C2A27"><circle cx="420" cy="764" r="14"/><circle cx="860" cy="764" r="14"/>
+      <rect x="496" y="752" width="24" height="24" rx="3"/><rect x="760" y="752" width="24" height="24" rx="3"/>
+      <rect x="600" y="740" width="80" height="44" rx="4"/></g>
+
+    <g fill="#C7BEAB" stroke="#1E1D1B" stroke-opacity=".3" stroke-width="1.5">
+      <circle cx="40" cy="40" r="10"/><circle cx="1240" cy="40" r="10"/><circle cx="40" cy="760" r="10"/><circle cx="1240" cy="760" r="10"/><circle cx="640" cy="470" r="9"/>
+    </g>
+    <g stroke="#1E1D1B" stroke-opacity=".7" stroke-width="1.5">
+      <path d="M34 40h12M40 34v12"/><path d="M1234 36l12 8M1236 46l8-12"/><path d="M35 755l10 10M45 755l-10 10"/>
+      <path d="M1234 760h12M1240 754v12"/><path d="M635 465l10 10M645 465l-10 10"/>
+    </g>
+  </svg>
+  <div class="abs side">SIDE A</div>
+  <div class="abs label spec muted">C-90 · Type II · EQ 70</div>
+  <h2 class="abs ttl">一盘磁带，<span class="e" style="font-family:'Eras','OPPO';font-weight:600">38</span> 分钟入库</h2>
+  <p class="abs sub">清洗 → 烘烤 → 磁头校准 → 双轨同录 → 元数据复核</p>
+  <div class="abs no">02</div>
+  <div class="abs label sec">Section 02 / 05 · 数字化流水线</div>
+  <div class="abs label rec">NR On · Rec 2026.03</div>
+</section>
+
+
+<section class="slide s5">
+  <div class="case"></div>
+  <i class="screw sc-tl"></i><i class="screw sc-tr"></i><i class="screw sc-bl"></i><i class="screw sc-br"></i>
+  <div class="abs label cap">Tape Counter · 已入库盘数</div>
+  <div class="abs house" data-bleed>
+    <div class="win" style="left:24px"><span class="strip" style="--i:14;--t:2400ms"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></div>
+    <div class="win" style="left:192px"><span class="strip" style="--i:18;--t:2100ms"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></div>
+    <div class="win" style="left:360px"><span class="strip" style="--i:12;--t:1800ms"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></div>
+    <div class="win" style="left:528px"><span class="strip" style="--i:11;--t:1500ms"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></div>
+    <div class="win" style="left:696px"><span class="strip" style="--i:16;--t:1200ms"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></div>
+  </div>
+  <div class="abs label unit">Reels</div>
+  <span class="keylab" style="left:96px;top:640px">RESET</span>
+  <div class="key" style="left:96px;top:664px"><svg width="20" height="20"><path d="M10 3 A7 7 0 1 0 17 10" fill="none" stroke="#D9D1C0" stroke-width="3"/><path d="M8 0 L14 3 L8 7Z" fill="#D9D1C0"/></svg></div>
+  <div class="abs label meta muted">截至 2026.11.30<br>计划 40,000 · 馆藏 70,800</div>
+
+  <h2 class="abs h1">四万八千盘已入库，<br>比计划多出两成</h2>
+  <p class="abs body a-fade d2">原计划两年完成 40,000 盘。2025 年 9 月第二条流水线投产，两条线并行后，月均入库从约 1,450 盘升到约 2,440 盘。</p>
+  <div class="abs label lvl">目标完成度 · 每灯 20%</div>
+  <div class="abs lights">
+    <div><i class="led on d1"></i><span>20</span></div><div><i class="led on d2"></i><span>40</span></div>
+    <div><i class="led on d3"></i><span>60</span></div><div><i class="led on d4"></i><span>80</span></div>
+    <div><i class="led on d5"></i><span>100</span></div><div><i class="led on d6"></i><span>120</span></div>
+    <div><i class="led"></i><span>140</span></div>
+  </div>
+  <div class="ft label"><span>§03 产能与质量 · 来源：数字化中心生产日志</span><span>04 / 07</span></div>
+</section>
+
+
+<section class="slide s6">
+  <div class="case"></div>
+  <i class="screw sc-tl"></i><i class="screw sc-tr"></i><i class="screw sc-bl"></i><i class="screw sc-br"></i>
+  <h2 class="abs h1">第二条线投产后，月产能提高到 <span class="e">1.7</span> 倍</h2>
+  <div class="screen">
+    <div class="crt">
+      <svg class="osc" width="1200" height="680" viewBox="0 0 1200 680">
+        <defs>
+          <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse" y="40">
+            <path d="M80 0 V80 M0 0 H80" fill="none" stroke="#7DFF9A" stroke-opacity=".15" stroke-width="1"/>
+          </pattern>
+          <filter id="gl" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="1200" height="680" fill="url(#grid)"/>
+        <path d="M80 600 H1136" stroke="#7DFF9A" stroke-opacity=".5" stroke-width="2"/>
+        <path d="M464 88 V600" stroke="#7DFF9A" stroke-opacity=".55" stroke-width="2" stroke-dasharray="6 8"/>
+        <g class="trace" filter="url(#gl)">
+          <polyline fill="none" stroke="#7DFF9A" stroke-width="3" stroke-linejoin="round"
+            points="80,401.6 128,388.8 176,376 224,368 272,360 320,353.6 368,350.4 416,347.2 464,308.8 512,259.84 560,235.2 608,217.6 656,208 704,260.8 752,203.2 800,190.4 848,182.4 896,177.6 944,184 992,187.2 1040,176 1088,168 1136,180.8"/>
+          <g fill="#7DFF9A">
+            <rect x="76" y="397.6" width="8" height="8"/><rect x="124" y="384.8" width="8" height="8"/><rect x="172" y="372" width="8" height="8"/>
+            <rect x="220" y="364" width="8" height="8"/><rect x="268" y="356" width="8" height="8"/><rect x="316" y="349.6" width="8" height="8"/>
+            <rect x="364" y="346.4" width="8" height="8"/><rect x="412" y="343.2" width="8" height="8"/><rect x="460" y="304.8" width="8" height="8"/>
+            <rect x="508" y="255.84" width="8" height="8"/><rect x="556" y="231.2" width="8" height="8"/><rect x="604" y="213.6" width="8" height="8"/>
+            <rect x="652" y="204" width="8" height="8"/><rect x="700" y="256.8" width="8" height="8"/><rect x="748" y="199.2" width="8" height="8"/>
+            <rect x="796" y="186.4" width="8" height="8"/><rect x="844" y="178.4" width="8" height="8"/><rect x="892" y="173.6" width="8" height="8"/>
+            <rect x="940" y="180" width="8" height="8"/><rect x="988" y="183.2" width="8" height="8"/><rect x="1036" y="172" width="8" height="8"/>
+            <rect x="1084" y="164" width="8" height="8"/><rect x="1132" y="176.8" width="8" height="8"/>
+          </g>
+        </g>
+      </svg>
+      <div class="dot"></div>
+      <div class="abs ph ax" style="left:32px;top:24px">CH-1  每月入库盘数  2025.01–2026.11</div>
+      <div class="abs ph ax" style="right:32px;top:24px;opacity:.6">500 / DIV · TRIG AUTO</div>
+      <div class="abs ph ax" style="left:24px;top:108px;opacity:.6">3000</div>
+      <div class="abs ph ax" style="left:24px;top:268px;opacity:.6">2000</div>
+      <div class="abs ph ax" style="left:24px;top:428px;opacity:.6">1000</div>
+      <div class="abs ph ax" style="left:48px;top:588px;opacity:.6">0</div>
+      <div class="abs ph ax" style="left:80px;top:616px;opacity:.6">2025.01</div>
+      <div class="abs ph ax" style="left:656px;top:616px;opacity:.6">2026.01</div>
+      <div class="abs ph ax" style="left:1064px;top:616px;opacity:.6">2026.11</div>
+      <div class="abs ph ax" style="left:480px;top:88px">LINE-2 ON 2025.09</div>
+      <div class="abs ph ax" style="left:984px;top:128px">PEAK 2,700</div>
+      <div class="abs ph ax" style="left:96px;top:440px;opacity:.75">单线均值 1,449 / 月</div>
+      <div class="abs ph ax" style="left:640px;top:288px;opacity:.75">2026.02 春节停线 9 天</div>
+    </div>
+  </div>
+
+  <div class="abs vu" style="top:200px">
+    <svg width="360" height="200" viewBox="0 0 360 200">
+      <defs><radialGradient id="face1" cx="50%" cy="100%" r="90%"><stop offset="0" stop-color="#F4EFE3"/><stop offset="1" stop-color="#E9CF6A"/></radialGradient></defs>
+      <rect width="360" height="200" fill="url(#face1)"/>
+      <path d="M65.1 135.6 A150 150 0 0 1 294.9 135.6" fill="none" stroke="#1E1D1B" stroke-width="2"/>
+      <path d="M269.6 111.7 A150 150 0 0 1 294.9 135.6" fill="none" stroke="#C8362B" stroke-width="8"/>
+      <g stroke="#1E1D1B" stroke-width="2">
+        <path d="M65.1 135.6 L53.6 125.9 M97.6 106.6 L89.4 94.1 M136.9 88.3 L132.6 73.9 M180 82 L180 67 M223.1 88.3 L227.4 73.9 M262.4 106.6 L270.6 94.1 M294.9 135.6 L306.4 125.9"/>
+      </g>
+      <g font-family="DIN, OPPO, sans-serif" font-weight="700" font-size="16" fill="#1E1D1B" text-anchor="middle">
+        <text x="40" y="118">0</text><text x="80" y="84">5</text><text x="128" y="62">10</text><text x="180" y="54">15</text>
+        <text x="232" y="62">20</text><text x="280" y="84">25</text><text x="320" y="118">30</text>
+        <text x="112" y="170" letter-spacing="2">×100 盘/月</text>
+      </g>
+      <g class="needle" style="--a:31.4deg"><path d="M180 232 L180 64" stroke="#1E1D1B" stroke-width="3"/></g>
+      <rect y="180" width="360" height="20" fill="#2C2A27"/>
+    </svg>
+    <div class="label ch">CH-1 · 双线月均 25.09–26.11</div>
+    <div class="rd">2,442<small>REELS/MO</small></div>
+    <i class="abs led on lamp"></i>
+  </div>
+
+  <div class="abs vu" style="top:560px">
+    <svg width="360" height="200" viewBox="0 0 360 200">
+      <defs><radialGradient id="face2" cx="50%" cy="100%" r="90%"><stop offset="0" stop-color="#F4EFE3"/><stop offset="1" stop-color="#E9CF6A"/></radialGradient></defs>
+      <rect width="360" height="200" fill="url(#face2)"/>
+      <path d="M65.1 135.6 A150 150 0 0 1 294.9 135.6" fill="none" stroke="#1E1D1B" stroke-width="2"/>
+      <g stroke="#1E1D1B" stroke-width="2">
+        <path d="M65.1 135.6 L53.6 125.9 M105 102.1 L97.5 89.1 M154 84.3 L151.4 69.5 M206 84.3 L208.6 69.5 M255 102.1 L262.5 89.1 M294.9 135.6 L306.4 125.9"/>
+      </g>
+      <path d="M270 124.8 L288 103.3" stroke="#C8362B" stroke-width="4"/>
+      <g font-family="DIN, OPPO, sans-serif" font-weight="700" font-size="16" fill="#1E1D1B" text-anchor="middle">
+        <text x="40" y="118">50</text><text x="89" y="78">60</text><text x="148" y="56">70</text><text x="212" y="56">80</text>
+        <text x="271" y="78">90</text><text x="320" y="118">100</text>
+        <text x="112" y="170" letter-spacing="2">一次通过率 %</text>
+      </g>
+      <g class="needle" style="--a:38.4deg"><path d="M180 232 L180 64" stroke="#1E1D1B" stroke-width="3"/></g>
+      <rect y="180" width="360" height="20" fill="#2C2A27"/>
+    </svg>
+    <div class="label ch">CH-2 · 目标 95%（红刻线）</div>
+    <div class="rd">94.2<small>% PASS</small></div>
+    <i class="abs led on lamp"></i>
+  </div>
+  <div class="ft label"><span>§03 产能与质量 · 2026.12 数据截至 11 月 · 合计 48,216 盘</span><span>05 / 07</span></div>
+</section>
+
+
+<section class="slide s7">
+  <div class="case"></div>
+  <i class="screw sc-tl"></i><i class="screw sc-tr"></i><i class="screw sc-bl"></i><i class="screw sc-br"></i>
+  <h2 class="abs h1">流程没变，单盘耗时从 <span class="e">96</span> 分钟压到 <span class="e">38</span> 分钟</h2>
+
+  <div class="screen A">
+    <div class="in ph">
+      <div class="hd"><span>CH-A  现状 · 2024</span><span>人工单机</span></div>
+      <div class="rl"></div>
+      <div class="big">96<small>MIN</small></div>
+      <div class="capt">单盘平均耗时（含清洗烘烤）</div>
+      <div class="rows">
+        <div class="row"><span>日产能 / 人</span><span class="lead"></span><span>5 盘</span></div>
+        <div class="row"><span>一次通过率</span><span class="lead"></span><span>71%</span></div>
+        <div class="row"><span>元数据</span><span class="lead"></span><span>手工录入</span></div>
+      </div>
+      <div class="meter">LOAD ■■■■□□□□□□</div>
+    </div>
+  </div>
+
+  <div class="abs label fl" style="top:216px">Fader</div>
+  <svg class="abs" style="left:896px;top:264px" width="128" height="560" viewBox="0 0 128 560">
+    <g stroke="#1E1D1B" stroke-opacity=".55" stroke-width="2">
+      <path d="M20 1 H44 M84 1 H108 M20 280 H44 M84 280 H108 M20 559 H44 M84 559 H108"/>
+      <path d="M30 56 H44 M30 112 H44 M30 168 H44 M30 224 H44 M30 336 H44 M30 392 H44 M30 448 H44 M30 504 H44 M84 56 H98 M84 112 H98 M84 168 H98 M84 224 H98 M84 336 H98 M84 392 H98 M84 448 H98 M84 504 H98"/>
+    </g>
+  </svg>
+  <div class="abs slot"></div>
+  <div class="abs knob"></div>
+  <div class="abs label fl" style="top:848px">−60%</div>
+
+  <div class="screen B">
+    <div class="in ph">
+      <div class="hd"><span>CH-B  目标 · 2026</span><span>双线自动</span></div>
+      <div class="rl"></div>
+      <div class="big">38<small>MIN</small></div>
+      <div class="tag">▼ 60%</div>
+      <div class="capt">单盘平均耗时（含清洗烘烤）</div>
+      <div class="rows">
+        <div class="row"><span>日产能 / 人</span><span class="lead"></span><span>12 盘</span></div>
+        <div class="row"><span>一次通过率</span><span class="lead"></span><span>94.2%</span></div>
+        <div class="row"><span>元数据</span><span class="lead"></span><span>OCR + 人工复核</span></div>
+      </div>
+      <div class="meter">LOAD ■■■■■■■■■■</div>
+    </div>
+  </div>
+  <div class="ft label"><span>§04 两种方法对比 · 口径：单盘 C-60/C-90 混合，2024 全年 vs 2026 1–11 月</span><span>06 / 07</span></div>
+</section>
+
+
+<section class="slide s9">
+  <div class="case"></div>
+  <i class="screw sc-tl"></i><i class="screw sc-tr"></i><i class="screw sc-bl"></i><i class="screw sc-br"></i>
+  <div class="screen">
+    <div class="crt flicker" id="endcrt">
+      <div class="abs ph term">
+        <span class="tl" style="--n:18;--d:200ms">&gt; PLAYBACK COMPLETE</span>
+        <span class="tl" style="--n:22;--d:700ms">&gt; 48,216 盘 / 61,730 小时 已入库</span>
+        <span class="tl" style="--n:12;--d:1500ms">&gt; THANK YOU.</span>
+        <span class="tl" style="--n:1;--d:1800ms"> </span>
+        <span class="tl" style="--n:25;--d:1900ms">&gt; PRESS [EJECT] TO EXIT <i class="cur"></i></span>
+      </div>
+      <div class="abs ph tail">TAPE END ─ 07 / 07</div>
+    </div>
+  </div>
+  <div class="abs brandS">TAPE VAULT</div>
+  <div class="abs org">示例声音档案馆<br>示例数字化中心</div>
+  <div class="abs label ext muted">示例联系 · Mon–Fri 09:00–17:30</div>
+  <div class="grille" style="left:1392px;top:360px;width:408px"></div>
+  <div class="abs stripes" style="left:1392px;top:512px;width:408px"><i></i><i></i><i></i><i></i></div>
+  <i class="led on" style="left:1392px;top:603px"></i>
+  <div class="abs label ledlab">Tape End · 走带结束</div>
+  <button class="eject" type="button" aria-label="EJECT">
+    <svg width="64" height="56" viewBox="0 0 64 56"><path d="M32 0 L64 36 H0Z M0 44 H64 V56 H0Z" fill="#E8692A"/></svg>
+    <span class="t">EJECT</span>
+  </button>
+  <div class="plate label" style="left:120px;top:896px;width:1680px;height:64px">
+    <span>Model TV-2026</span><span>Report_2026.DAT · Side A End</span><span class="sp"></span><span>Serial 0048216</span><span>2026.12.10</span>
+  </div>
+</section>
+
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.has('static');
+  if (isStatic) document.documentElement.classList.add('static');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-past', k < i);
+    });
+    cur = i;
+    const counter = document.querySelector('.deck-counter');
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (push) history.replaceState(null, '', `${location.search}#${i + 1}`);
+  }
+
+  function replay() {
+    const el = slides[cur];
+    el.classList.remove('is-active');
+    void el.offsetWidth;
+    el.classList.add('is-active');
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - wheelLock < 700) return;
+    wheelLock = now;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    go(cur + (e.clientX > innerWidth / 3 ? 1 : -1));
+  });
+
+  const c = document.createElement('div');
+  c.className = 'deck-counter';
+  document.body.appendChild(c);
+
+  fit();
+  const p = parseInt(params.get('p') || location.hash.slice(1), 10);
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fonts-ready');
+    go(Number.isFinite(p) ? p - 1 : 0, false);
+  });
+  window.__deck = { go, count: slides.length };
+})();
+</script>
+<script>
+  document.querySelector('.s9 .eject').addEventListener('click', () => {
+    document.getElementById('endcrt').classList.toggle('off');
+  });
+</script>
+</body>
+</html>
