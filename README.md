@@ -15,7 +15,7 @@
 ## 安装
 
 1. 从 [最新版本](https://github.com/bedasshentai/dsh-yunwen-studio/releases/latest) 或 [1.0.0](https://github.com/bedasshentai/dsh-yunwen-studio/releases/tag/v1.0.0) 下载发布包并解压。
-2. 在 DSH 插件管理中添加包含 `package.json` 的 `dsh-yunwen-studio` 目录，按提示完成安装，如果提示重启，重启 DSH 即可。
+2. 将解压后的 `dsh-yunwen-studio` 文件夹放在 DSH 安装目录的 `plugins` 下，再从 DSH 插件管理添加这个包含 `package.json` 的目录，按提示完成安装，如果提示重启，重启 DSH 即可。
 3. 从侧栏打开“云文工作室”，查看依赖状态。
 
 当前版本按 DSH 0.2.2-rc.5 接口适配，面向 Windows DSH Desktop，其他平台还没有完成适配验证。
@@ -82,6 +82,10 @@ python -m pip install -r requirements.txt
 | | 学术报告 |
 
 应用模板时会加入参考版式和样例内容，同时保留文章与原稿，并保存一个可撤销版本，之后可以让会话模型按当前内容重新编排。HTML 在插件内预览，PPTX 则由系统默认程序打开。
+
+模板库顶部显示本机的实际保存位置，点击“打开本机模板文件夹”即可进入，模板卡片上的编号对应 `originals/<编号>.json`，其中保存 HTML 或 deck、制作流程和资产清单，字体、图片、脚本及 PPTX 则放在 `assets/<编号>/` 中。
+
+Windows Desktop 默认把模板集中放在 DSH 安装目录的 `templates/yunwen-studio` 下，插件代码与模板分开保存，旧版模板会在启动时自动复制并更新资源引用，旧文件保留供回溯。项目和个人写作资料继续使用原有数据目录，显式配置了数据目录或模板目录时，插件会遵循该配置。
 
 ## 导出说明
 

@@ -7,6 +7,7 @@ window.__ModuleLoader__.load({
     const h = React.createElement;
     const { useState, useEffect, useRef } = React;
     const copy = {
+      openTemplateDirectory:['打开本机模板文件夹','Open local template folder'],templateDirectoryOpened:['已交给资源管理器打开','Sent to the file manager'],templateFileLocation:['模板编号','Template ID'],
       globalStyle:["写作习惯",'Shared writing style'], globalRules:["写作习惯（每行一条）",'Shared style rules (one per line)'],
       globalHint:["所有会话和项目共用这份写作习惯，保存后直接生效。",'All sessions and projects share the active profile. Model learning and corrections replace the style directly.'],
       styleMeta:["共 {count} 条，版本 {version}",'Active rules: {count} · revision {version}'],
@@ -433,6 +434,7 @@ window.__ModuleLoader__.load({
            const templateCards=filteredTemplates.map(item=>h('article',{className:'record template-card',key:item.id},
              h('div',{className:'row template-meta'},h('small',{className:'muted'},categoryLabel(categoryOf(item))),h('span',{className:'badge'},t(item.builtIn?'templateBundled':'templateLocal'))),
               h('h3',null,h('button',{type:'button',className:'template-title',disabled:busy,onClick:()=>openTemplatePreview(item),'aria-label':t('previewTemplate')+' '+String(item.name||item.id)},String(item.name||item.id))),h('p',{className:'muted'},String(item.description||'')),
+               h('small',null,t('templateFileLocation')+'：',h('code',{className:'path'},item.id)),
               typeof item.designProcess==='string'&&item.designProcess.trim()&&h('details',null,h('summary',null,t('viewProcess')),h('div',{className:'learning-rules',style:{userSelect:'text',whiteSpace:'pre-wrap'}},item.designProcess)),
              h('div',{className:'actions'},btn('previewTemplate',()=>openTemplatePreview(item),false,true),
                btn('openPptx',()=>openTemplatePptx(item.id),!(item.assets||[]).some(asset=>/\.pptx$/i.test(String(asset.name||asset.path||'')))),
@@ -466,6 +468,8 @@ const globalStyle = card('globalStyle', h(React.Fragment,null,
               btn('delete',()=>run(async()=>{await rpc('delete_learning',{id:record.id});await refreshCatalog();},'saved'))))));
           const library = h('div',{className:'stack'},globalStyle,
             card('templates',h(React.Fragment,null,
+              boot?.templateDirectory&&h('p',{className:'path'},boot.templateDirectory),
+              btn('openTemplateDirectory',()=>run(async()=>{await rpc('template_directory',{});},'templateDirectoryOpened'),!hasConnection),
               btn('captureTemplate',()=>run(async()=>{const saved=await saveCurrent();await rpc('template_capture',{projectId:saved.id,name:saved.title,expectedVersion:saved.version});await refreshCatalog();},'templateCaptured'),!project?.id||(!deck&&!html.trim())),
               field('templateCategory',h('select',{value:activeTemplateCategory,'aria-label':t('templateCategory'),onChange:event=>setTemplateCategory(event.target.value)},h('option',{value:''},t('allCategories')),templateCategories.map(category=>h('option',{key:category,value:category},categoryLabel(category))))),
                templateCards.length?h('div',{className:'template-grid'},templateCards):h('p',{className:'empty'},t(templates.length?'noCategoryTemplates':'noTemplates')))),
